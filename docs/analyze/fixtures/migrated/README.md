@@ -13,6 +13,6 @@
 约定：
 
 - 文件内容 = `MigrationResult.schema`；顶层 `_expected` 为测试断言数据，比较前需剥离。
-- 测试断言：`result.ok === _expected.ok`；`JSON.stringify(result.schema) === JSON.stringify(剥离 _expected 后的文件内容)`；`result.warnings.map(code)` 与 `_expected.warnings` 一致（顺序按文档遍历序）。
+- 测试断言：`result.ok === _expected.ok`；`JSON.stringify(result.schema) === JSON.stringify(剥离 _expected 后的文件内容)`；`result.warnings` 的 `code` 与 `path` 序列与 `_expected.warnings` 一致（顺序按文档遍历序）。
 - 幂等断言：对输出再次调用 `migrateSchema()`，`schema` 不变且 `warnings` 为空。
 - 缺失的样例（含真实上传值、非空联动配置、含 `rules` 字符串的历史表单）仍为阻塞项，见 `../../README.md` §阻塞项。
