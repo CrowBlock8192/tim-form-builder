@@ -88,6 +88,8 @@ export interface DataSourceOption {
   value: string | number | boolean
   disabled?: boolean
   children?: DataSourceOption[]
+  /** 迁移时保留的旧选项附加键，归 `legacy` 命名空间。 */
+  extensions?: JsonObject
 }
 
 export interface DataSourceSpec {
