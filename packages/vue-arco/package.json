@@ -1,0 +1,44 @@
+{
+  "name": "@tim/form-builder-vue-arco",
+  "version": "0.0.0",
+  "description": "表单设计器与渲染器的 Arco Design 适配层：字段视图、布局、属性编辑器与样式（显式导入 Arco，不依赖自动导入插件）",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css",
+    "**/*.scss"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@tim/form-builder-core": "workspace:*",
+    "@tim/form-builder-vue": "workspace:*"
+  },
+  "peerDependencies": {
+    "@arco-design/web-vue": ">=2.59.0",
+    "vue": ">=3.3.0"
+  },
+  "devDependencies": {
+    "@arco-design/web-vue": "~2.59.0",
+    "typescript": "~5.9.3",
+    "vue": "~3.3.13"
+  }
+}
