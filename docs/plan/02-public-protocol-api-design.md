@@ -323,3 +323,18 @@ type MigrationResult =
 2. 已接受渲染器默认内部维护值，同时支持 `modelValue` 受控模式。
 3. 复杂联动由独立功能任务实现，本版预留位置。场景已补充至第 4.5.1 节。
 4. 已接受从首个稳定版本开始计算旧格式一个主版本周期的兼容期。
+
+## 12. 步骤 01 审计后的修正与交付
+
+以下修正来自 `docs/analyze/` 的源码审计，正文保留原样以便对照：
+
+| 位置 | 原文 | 修正 |
+|---|---|---|
+| §3 第 2 段 | "挂载时对空位填充默认值" | Arco 控件默认值不写入 `formModel`，未触碰字段为 `undefined` |
+| §3 第 2 段 | "`getValue()` 在失败时抛出" | 失败时返回 `undefined`，不抛出 |
+| §4.3 | "`getValue()` 的提交前校验语义由调用方先调用 `validate()` 再取值实现" | 维持；新 API 不提供抛出式取值 |
+| §4.5 | "联动配置存在预留结构，远程数据源执行链尚不完整" | 旧版不存在任何可运行的联动；`remote` 实际把 Ref 赋给了 options |
+| §4.9 | "`icon` 等编辑器信息可由注册表恢复" | 维持，迁移时丢弃 `icon` 与 `category` |
+| §5 | "`utils/serialize.js`" | 该文件不存在；序列化散落在业务页面且仅取顶层字段 |
+
+§5 交付清单已产出：`docs/analyze/form-builder-schema-spec.md`、`form-builder-api-contract.md`、`form-builder-migration-spec.md`、`fixtures/migrated/`。步骤 01 提出的 22 个协议问题已在 Schema 规范 §1 逐项决议，需要业务确认的 4 项（P1–P4）均有默认值，不阻塞步骤 03。
