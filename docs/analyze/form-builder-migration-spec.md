@@ -24,7 +24,7 @@ migrateSchema(input: unknown): MigrationResult
 | `formConfig.size` | `form.size` | — |
 | `formConfig.labelAlign` | `form.labelAlign` | — |
 | `formConfig.labelSpan` / `wrapperSpan` | `form.extensions.arco.labelSpan` / `wrapperSpan` | 仅有值时写入 |
-| `formConfig.autoLabel` | `form.extensions.legacy.autoLabel` | 警告 `legacy.autoLabelUnknownConsumer` |
+| `formConfig.autoLabel` | 丢弃 | 静默；该键无任何消费方（用户已确认取消） |
 | `dataSourcesConfig.remote[]` 非空 | `extensions.legacy.dataSourcesConfig` | 警告 `legacy.linkageUnsupported` |
 | `dataSourcesConfig.variable{}` 非空 | 同上 | 同上 |
 | `widgetActionConfig[]` 非空 | `extensions.legacy.widgetActionConfig` | 同上 |
@@ -83,9 +83,9 @@ migrateSchema(input: unknown): MigrationResult
 | `switch` | `checkedValue` → `props.checkedValue`（旧值可能是非法 direction 字符串，若非 JSON 标量则丢弃并警告 `legacy.switchValueDropped`）；`defaultChecked: true` → `defaultValue = checkedValue ?? true` | — |
 | `rate` | `count` `allowHalf` `size` | — |
 | `slider` | `min` `max` `step` `showSteps`；`marks` 为空对象 → 省略 | `range` 存在 → 警告 `legacy.sliderRangeUnsupported` |
-| `date-picker` | `mode` 以 `-range` 结尾 → 去后缀 + `range: true`；`showTime` `format` `placeholder`；`valueFormat` 缺省按规范 §1 Q-02 补齐 | `defaultValue === ''` → 省略；range 模式 `defaultValue` 非数组 → 转数组 |
+| `date-picker` | `mode` 以 `-range` 结尾 → 去后缀 + `range: true`；`showTime` `format` `placeholder`；`valueFormat` 缺省补为 `'timestamp'` | `defaultValue === ''` → 省略；`defaultValue` 为字符串日期时解析为毫秒时间戳（解析失败 → 警告 `legacy.defaultValueUnparsed` 并省略）；range 模式 `defaultValue` 非数组 → 转数组 |
 | `cascader` | `placeholder`；`limit > 1` → `multiple`；`strict` → `checkStrictly`；`source`（树形） | — |
-| `upload` | `widgetType` → `listType`（非 `picture` 一律 `text`）；`limit > 0` → `multiple: true`，`limit` 保留；`accept` 数组内 `'xlsx'` 对应旧 `'docx'` 标签无法区分，原样保留并警告 `legacy.acceptMismatch`；`name` `draggable` `tip` 同名 | `dataSourceType: 'remote'` → 警告 `legacy.uploadRemoteUnsupported`；`actionPrefix` `action` `requestMethod` `customHeaders` `customData` `headers` `data` `hasToken` `withCookie` `autoDelete` `rules` → `extensions.legacy.upload`，警告 `legacy.uploadHostConfigKept`（这些由 `services` 接管） |
+| `upload` | `widgetType` → `listType`（非 `picture` 一律 `text`）；`limit > 0` → `multiple: true`，`limit` 保留；`accept` 中的 `.xlsx` **替换为 `.docx`**（旧选项表只有 `.doc`/`.xls`/`.xlsx` 且不可自由输入，`.xlsx` 必来自"docx"标签）并警告 `legacy.acceptMismatch`；`name` `draggable` `tip` 同名 | `dataSourceType: 'remote'` → 警告 `legacy.uploadRemoteUnsupported`；`actionPrefix` `action` `requestMethod` `customHeaders` `customData` `headers` `data` `hasToken` `withCookie` `autoDelete` `rules` → `extensions.legacy.upload`，警告 `legacy.uploadHostConfigKept`（这些由 `services` 接管） |
 | `button` | `type` → `variant`，`status` `shape` `size`；`hideLabel` 丢弃 | 挂载注入的键若缺失，按注册表默认工厂补齐，不算警告 |
 | `typography` | `type` → `variant`；`'null'` → 省略 | 同上 |
 | `divider` | `orientation` `type` → `lineType`；`label` → 节点 `label` | 同上 |
@@ -106,10 +106,10 @@ migrateSchema(input: unknown): MigrationResult
 | `legacy.ruleShapeUnsupported` | `rules` 解析结果既非数组也非空对象 |
 | `legacy.switchValueDropped` | `checkedValue` 非标量被丢弃 |
 | `legacy.sliderRangeUnsupported` | 滑块 range 模式 |
-| `legacy.acceptMismatch` | 上传 `accept` 含历史错误映射 |
+| `legacy.acceptMismatch` | 上传 `accept` 中的 `.xlsx` 已替换为 `.docx`，请核对 |
+| `legacy.defaultValueUnparsed` | 字符串形式的默认值无法解析 |
 | `legacy.uploadRemoteUnsupported` | 上传远程直传 |
 | `legacy.uploadHostConfigKept` | 上传宿主相关配置转入 `extensions.legacy.upload` |
-| `legacy.autoLabelUnknownConsumer` | `autoLabel` 消费方不明 |
 
 ## 6. 值迁移（运行时，不在 `migrateSchema` 内）
 
@@ -119,7 +119,7 @@ Schema 迁移不触碰业务数据。存量值在渲染/提交时由宿主处理
 |---|---|---|
 | `UploadFileItem[]`（Arco 对象） | `UploadedFile[]` | 宿主提供 `services.mapLegacyUploadValue`：`file.url` 或 `file.response?.url` 或 `file.response`（字符串）作为 `url`，`file.name` 作为 `name`；无法识别的项丢弃并 `console.warn`。**真实结构待样例（阻塞项 B1/B2）** |
 | 逗号拼接的 URL 字符串（业务库中） | `UploadedFile[]` | 宿主拆分；`name` 缺失时取 URL 最后一段 |
-| `Date` 对象 / ISO 字符串 | `valueFormat` 字符串 | 渲染器接受 ISO 字符串作为输入，输出按 `valueFormat` |
+| `Date` 对象 / ISO 字符串 / 后端时间戳 | 毫秒时间戳 `number`（`valueFormat: 'timestamp'` 缺省） | 渲染器接受三种输入，输出按 `valueFormat`；后端若为秒级时间戳由宿主适配层换算 |
 | 仅顶层的 `[{key,value,label,option?}]` | 全字段 `FormValues` | 宿主序列化改为遍历 `schema.nodes` 的全部 `field` 节点 |
 
 ## 7. 幂等与边界

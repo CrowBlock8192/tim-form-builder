@@ -1,6 +1,6 @@
 {
 	"schemaVersion": 1,
-	"form": { "layout": "vertical", "size": "medium", "labelAlign": "left", "extensions": { "legacy": { "autoLabel": true } } },
+	"form": { "layout": "vertical", "size": "medium", "labelAlign": "left" },
 	"nodes": [
 		{
 			"kind": "layout",
@@ -27,6 +27,6 @@
 	"_expected": {
 		"ok": true,
 		"errors": [],
-		"warnings": [{ "code": "legacy.autoLabelUnknownConsumer", "path": "/form/extensions/legacy/autoLabel" }]
+		"warnings": []
 	}
 }

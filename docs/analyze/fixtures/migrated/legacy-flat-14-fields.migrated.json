@@ -1,6 +1,6 @@
 {
 	"schemaVersion": 1,
-	"form": { "layout": "vertical", "size": "medium", "labelAlign": "left", "extensions": { "legacy": { "autoLabel": true } } },
+	"form": { "layout": "vertical", "size": "medium", "labelAlign": "left" },
 	"nodes": [
 		{ "kind": "field", "id": "mvKLufTV", "type": "input" },
 		{ "kind": "field", "id": "0rM58G5Y", "type": "textarea" },
@@ -19,7 +19,7 @@
 			"type": "radio",
 			"source": { "kind": "static", "options": [{ "label": "单选项1", "value": "radio 1" }, { "label": "单选项2", "value": "radio 2" }] }
 		},
-		{ "kind": "field", "id": "y25qwbud", "type": "date-picker", "props": { "showTime": true, "valueFormat": "YYYY-MM-DD HH:mm:ss" } },
+		{ "kind": "field", "id": "y25qwbud", "type": "date-picker", "props": { "showTime": true } },
 		{ "kind": "field", "id": "y0JV9JFb", "type": "slider" },
 		{
 			"kind": "field",
@@ -78,14 +78,12 @@
 	"_expected": {
 		"ok": true,
 		"errors": [],
-		"warnings": [
-			{ "code": "legacy.autoLabelUnknownConsumer", "path": "/form/extensions/legacy/autoLabel" },
-			{ "code": "legacy.uploadHostConfigKept", "path": "/nodes/13/extensions/legacy/upload" }
-		],
+		"warnings": [{ "code": "legacy.uploadHostConfigKept", "path": "/nodes/13/extensions/legacy/upload" }],
 		"_notes": [
+			"formConfig.autoLabel 无消费方，静默丢弃",
 			"rules: '{}' 解析为空对象，静默丢弃，不计入 extensions.legacy.upload",
 			"remoteSearchMethod: 'get' 无运行时语义，静默丢弃",
-			"date-picker 补齐 valueFormat（showTime 为真）",
+			"date-picker valueFormat 缺省 'timestamp'（毫秒时间戳），等于默认故省略",
 			"checkbox 的 defaultValue: [] 位于旧节点顶层，归位到节点 defaultValue",
 			"divider 的 hideLabel 由旧版挂载副作用写入，展示节点丢弃",
 			"button / typography 未出现在本样例"

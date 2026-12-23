@@ -104,7 +104,7 @@
 | `layout` | `'vertical'` | `a-form :layout` | horizontal / vertical | 保留 |
 | `size` | `'medium'` | `a-form :size` | 可编辑 | 保留 `[Arco]` |
 | `labelAlign` | `'left'` | `a-form :label-align`（Arco 2.59 支持值待验证） | 可编辑 | 保留 `[Arco]` |
-| `autoLabel` | `defaultSchema` 无；`edit.vue` 有 `true` | **渲染器未读取** | 可编辑 | 待确认（宿主页面自行消费？交 Q-05） |
+| `autoLabel` | `defaultSchema` 无；`edit.vue` 有 `true` | **渲染器未读取** | 可编辑 | **取消**（Q-05 已决：无消费方，迁移静默丢弃） |
 | `labelSpan` / `wrapperSpan` | 无 | 渲染器未读取 | 可编辑 | 待确认（同上） |
 
 ## 5. 设计器交互基线
