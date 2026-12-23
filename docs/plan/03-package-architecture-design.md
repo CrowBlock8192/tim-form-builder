@@ -181,3 +181,19 @@ import type { FormSchema, FormValues } from '@tim/form-builder'
 ### 11.3 何时确认例外
 
 建议在步骤 02 的协议冻结前确认默认语义及已知例外。当前默认值已经接受，可以开展后续架构和构建设计。发现新的业务例外时，在实现前补充协议与验收场景。全项目计划冻结时汇总这些决定即可。
+
+## 12. 实施记录与决议（步骤 03 骨架落地）
+
+| # | 决议 | 说明 |
+|---|---|---|
+| A1 | 工作区：pnpm 12 + `pnpm-workspace.yaml`（`packages/*`、`examples/*`），根 `engines.node >=20`、`packageManager` 固定 | 版本依据 `docs/analyze/form-builder-compatibility.md` §6 |
+| A2 | 统一版本：Changesets `fixed` 组覆盖四个包，`access: public` | 步骤 03 §11 第 2 条 |
+| A3 | `vuedraggable ^4.1.0` 作为 `@tim/form-builder-vue` 的 `dependencies` | 审计 D1；设计器专属，随 Vue 集成包发布 |
+| A4 | peer 范围：`vue >=3.3.0`、`@arco-design/web-vue >=2.59.0`；devDependencies 固定 `vue ~3.3.13`、`arco ~2.59.0` 与宿主一致 | 兼容性文档 §2 |
+| A5 | core 的 `tsconfig` 仅 `lib: ES2020`、`types: []`，编译期强制"核心无 Vue / Arco / DOM" | 验收标准第 2 条的可执行形式 |
+| A6 | 包内相对导入一律带 `.js` 扩展名 | ESM-only 产物可被 Node 直接执行与测试；Bundler 解析同样兼容 |
+| A7 | 开发期类型检查通过根 `tsconfig.base.json` 的 `paths` 直接引用各包 `src`；`tsconfig.build.json` 清空 `paths`，经 `exports` 解析到各包 `dist` | 无需先构建即可跨包类型检查；构建按拓扑顺序 `--workspace-concurrency=1` |
+| A8 | `tsc` 直出为临时构建方案，正式打包器（vite lib / vite-plugin-dts）与样式入口由步骤 04 定稿 | 产物结构目标与 `@tim-tunnel/core` 一致 |
+| A9 | `examples/vue-arco` 延后到步骤 04 随构建配置一起建立 | 示例依赖可消费的产物 |
+
+已落地：四个包骨架与元数据；`core` 的协议类型（`schema/types.ts`）、问题码（`schema/issues.ts`）、结构校验 `validateSchema()`（`schema/validate.ts`，已对三份迁移样例验证为零问题）、协议注册表与 `createNode` / `cloneNodeWithNewIds` / `collectFields`（`registry/`）；`vue` 的视图适配接口 `defineAdapter`；`vue-arco` 与主入口的命名空间声明与重导出。待实现：`migrateSchema()`（迁移规范 §1–§7）、Vue 设计器/渲染器、Arco 视图。
