@@ -7,10 +7,10 @@
 | # | 问题 | 决议 | 理由 |
 |---|---|---|---|
 | Q-01 | 嵌套字段是否参与值收集 | **参与。** `FormValues` 对全部 `field` 节点按 `id` 平铺，与嵌套深度无关 | 旧版"仅顶层"是业务页面各自的序列化行为，不是协议语义 |
-| Q-02 | 日期值格式 | `props.mode` ∈ `date \| week \| month \| quarter \| year`，`props.range: boolean` 单独表达；值格式由 `props.valueFormat` 决定，**缺省 `YYYY-MM-DD`**，`showTime` 为真时缺省 `YYYY-MM-DD HH:mm:ss`；range 值为 `[start, end]` | 旧版值为 `Date` 对象，JSON 往返后变 ISO 字符串，不可控；旧 `*-range` 模式在渲染器实际退化为 date range |
+| Q-02 | 日期值格式 | `props.mode` ∈ `date \| week \| month \| quarter \| year`，`props.range: boolean` 单独表达；值格式由 `props.valueFormat` 决定，**缺省 `'timestamp'` → 值为毫秒时间戳 `number`**（后端返回时间戳，用户已确认）；需要字符串时设为 dayjs 格式串；range 值为 `[start, end]` | 旧版值为 `Date` 对象，JSON 往返后变 ISO 字符串，不可控；旧 `*-range` 模式在渲染器实际退化为 date range |
 | Q-03 | select 多选表达 | 显式 `props.multiple: boolean`；迁移规则 `limit > 1 → multiple: true` | 旧 `limit` 语义混淆数量与多选 |
 | Q-04 | `required` 与 `rules` 关系 | `required` 生成隐含必填规则，`rules` 追加在其后（**合并**，不再替换） | 旧版显式 rules 会静默取消必填 |
-| Q-05 | `autoLabel` / `labelSpan` / `wrapperSpan` | `labelSpan`/`wrapperSpan` → `form.extensions.arco`；`autoLabel` → `form.extensions.legacy.autoLabel` 并给出警告 | 前两者是 Arco 栅格属性；后者渲染器从未读取，消费方不明 |
+| Q-05 | `autoLabel` / `labelSpan` / `wrapperSpan` | `labelSpan`/`wrapperSpan` → `form.extensions.arco`；**`autoLabel` 取消**，迁移时静默丢弃，新协议不含该键 | 前两者是 Arco 栅格属性；后者渲染器从未读取，用户确认无消费方 |
 | Q-06 | checkbox 顶层 `defaultValue` | 迁移时与 `config.defaultValue` 合并读取，`config` 优先，冲突记录警告 | 步骤 02 §4.9 已定 |
 | Q-07 | 自定义校验注册 | `services.validators[validatorId]`，`validatorId` 须匹配 `^[A-Za-z][\w.-]*$` | 与 §4.4 `validatorId` 一致 |
 | Q-08 | 取值失败语义 | `validate()` 返回 `ValidationResult`，`getValues()` 永远返回快照；**不再提供抛出式 `getValue()`** | 旧 `getValue()` 失败返回 `undefined` 本身就不抛出 |
@@ -81,7 +81,7 @@ interface LayoutNode extends NodeBase {
 | `switch` | `boolean \| JsonValue` | `checkedValue?=true` `uncheckedValue?=false` | `checkedValue` / `uncheckedValue` | 同名（旧版误绑为 direction，迁移保留原值） |
 | `rate` | `number` | `count?=5` `allowHalf?=false` `size?: 'small'\|'medium'\|'large'` | 数值 | 同名 |
 | `slider` | `number` | `min?=0` `max?=100` `step?=1` `showSteps?=true` `marks?: Record<string, string>` | 数值 | 同名；旧 `marks: {}` 丢弃 |
-| `date-picker` | `string \| [string, string]` | `mode?=date` `range?=false` `showTime?=false` `valueFormat?` `format?`（展示格式） `placeholder?` | 见 §1 Q-02 | `*-range` → `mode` + `range`；`''` 默认值丢弃 |
+| `date-picker` | `number \| [number, number]`（毫秒时间戳；`valueFormat` 为格式串时为字符串） | `mode?=date` `range?=false` `showTime?=false` `valueFormat?='timestamp'` `format?`（展示格式） `placeholder?` | 见 §1 Q-02；接受 `number` / ISO 字符串 / 格式串作为输入 | `*-range` → `mode` + `range`；`''` 默认值丢弃 |
 | `cascader` | `string \| number \| (string\|number)[]` | `placeholder?` `multiple?=false` `checkStrictly?=false` `pathMode?=false` | 标量 / 数组 | `limit>1` → `multiple`；`strict` → `checkStrictly` |
 | `upload` | `UploadedFile[]` | `listType?: 'picture' \| 'text'` `multiple?=false` `limit?` `accept?: string[]` `name?='file'` `draggable?=false` `tip?` `maxSizeMb?` | 数组 | `widgetType` → `listType`；`limit>0` → `multiple`；`accept` 修正 `'docx'` 映射；其余宿主相关键见迁移规范 §4 |
 
@@ -89,7 +89,7 @@ interface LayoutNode extends NodeBase {
 
 | type | `props` | 说明 |
 |---|---|---|
-| `button` | `variant?: 'primary' \| 'secondary' \| 'outline' \| 'dashed' \| 'text'` `status?: 'normal' \| 'success' \| 'warning' \| 'danger'` `shape?: 'square' \| 'round' \| 'circle'` `size?` `actionId?: string` | `actionId` 通过受控动作注册表解析；无 `actionId` 时仅展示 |
+| `button` | `variant?: 'primary' \| 'secondary' \| 'outline' \| 'dashed' \| 'text'` `status?: 'normal' \| 'success' \| 'warning' \| 'danger'` `shape?: 'square' \| 'round' \| 'circle'` `size?` | **首发仅展示，无动作**（用户已确认）；动作能力留待后续版本通过注册表扩展，协议中不预留字段 |
 | `typography` | `variant?: 'primary' \| 'secondary' \| 'success' \| 'warning' \| 'danger'` `text?: string` | 文本取 `props.text`，缺省取 `label` |
 | `divider` | `orientation?: 'left' \| 'center' \| 'right'` `lineType?: 'solid' \| 'dashed' \| 'dotted'` | 文本取 `label` |
 
@@ -151,11 +151,11 @@ interface DataSourceSpec {
 
 错误级别：设计器**阻止保存**，渲染器**阻止提交**；警告级别：两处均提示但放行。
 
-## 7. 待业务确认（有默认值，不阻塞实现）
+## 7. 业务确认结果（2026-12-23）
 
-| # | 项 | 默认 |
+| # | 项 | 结论 |
 |---|---|---|
-| P1 | 日期值格式 `YYYY-MM-DD` 是否与后端一致；存量 ISO 字符串值的读取兼容 | 渲染器接受 ISO 字符串输入并按 `valueFormat` 输出 |
-| P2 | 存量 `accept` 已含错误映射 `.xlsx` 的 Schema 是否需要修正 | 迁移保留原值，仅警告 `legacy.acceptMismatch` |
-| P3 | `autoLabel` 的实际消费方 | 保留在 `extensions.legacy` |
-| P4 | `button` 是否需要首发动作 | 首发仅展示 |
+| P1 | 日期值格式 | **后端返回时间戳** → `valueFormat` 缺省 `'timestamp'`，值为毫秒 `number`；渲染器接受 `number` / ISO 字符串 / 格式串作为输入。若后端实际为秒级时间戳，由宿主适配层在提交/回显时换算，协议层固定毫秒 |
+| P2 | 存量 `accept` 错误映射 | **修正**：旧 `uploadFileTypes.file` 仅有 `.doc` / `.xls` / `.xlsx`（标签为 docx）三个固定选项且选择器不可自由输入，因此存量 `.xlsx` 只能来自"docx"选项 → 迁移替换为 `.docx` 并警告 `legacy.acceptMismatch`（"已将 .xlsx 修正为 .docx，请核对"）。新包选项表同时提供 `.docx` 与 `.xlsx` |
+| P3 | `autoLabel` | **取消**：无消费方，迁移静默丢弃，不进入 `extensions.legacy` |
+| P4 | `button` 动作 | **仅展示**，协议不预留动作字段 |

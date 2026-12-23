@@ -78,7 +78,6 @@ interface FormServices {
   providers?: Record<string, (params: JsonObject, values: FormValues, signal: AbortSignal) => Promise<JsonValue>>
   validators?: Record<string, (value: JsonValue | undefined, values: FormValues) => Promise<string | undefined> | string | undefined>
   t?: (key: string, params?: Record<string, unknown>) => string
-  actions?: Record<string, (ctx: { fieldId?: string; values: FormValues; signal: AbortSignal }) => void | Promise<void>>
   mapLegacyUploadValue?: (raw: unknown) => UploadedFile[]      // 旧 UploadFileItem[] → UploadedFile[]
 }
 interface DesignerServices { t?: FormServices['t']; providers?: Record<string, unknown> }  // 设计器仅用于校验 providerId 是否已声明
@@ -139,7 +138,7 @@ interface UploadItem { file: UploadedFile; status: 'uploading' | 'done' | 'error
 | `getValue()` → 值 / `undefined` | `validate()` 后 `getValues()` | 兼容封装见步骤 05 |
 | `getSchema()` | `getSchema()` | 快照 |
 | `formModel[uid]` 为 `UploadFileItem[]` | `FormValues[id]` 为 `UploadedFile[]` | 回显时宿主用 `mapLegacyUploadValue` 或直接提供 `UploadedFile[]` |
-| `formModel[uid]` 为 `Date` | 字符串（`valueFormat`） | 存量 ISO 字符串可被接受为输入 |
+| `formModel[uid]` 为 `Date` | 毫秒时间戳 `number`（`valueFormat: 'timestamp'` 缺省） | 存量 ISO 字符串、后端时间戳均可作为输入 |
 | 业务 `[{key,value,label,option?}]` 提交格式 | 业务适配层用 `getValues()` + `getSchema()` 自行组装；`@tim/form-builder` 提供 `serializeLegacy(values, schema)` 工具（步骤 05） | 内置 `serializeFormValue` 不存在 |
 
 ## 7. 错误与诊断约定

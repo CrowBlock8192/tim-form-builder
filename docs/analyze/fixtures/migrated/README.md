@@ -4,9 +4,11 @@
 
 | 文件 | 来源 | 预期错误 | 预期警告 |
 |---|---|---|---|
-| `legacy-flat-14-fields.migrated.json` | `legacy-flat-14-fields.json` | 0 | `legacy.autoLabelUnknownConsumer`、`legacy.uploadHostConfigKept` |
-| `legacy-grid-2col.migrated.json` | `legacy-grid-2col.json` | 0 | `legacy.autoLabelUnknownConsumer` |
-| `legacy-tab-2pane.migrated.json` | `legacy-tab-2pane.json` | 0 | `legacy.autoLabelUnknownConsumer` |
+| `legacy-flat-14-fields.migrated.json` | `legacy-flat-14-fields.json` | 0 | `legacy.uploadHostConfigKept` |
+| `legacy-grid-2col.migrated.json` | `legacy-grid-2col.json` | 0 | 无 |
+| `legacy-tab-2pane.migrated.json` | `legacy-tab-2pane.json` | 0 | 无 |
+
+三份样例的 `formConfig.autoLabel` 均静默丢弃（无消费方）；`date-picker` 的 `valueFormat` 缺省 `'timestamp'`，按"等于默认即省略"不写入。
 
 约定：
 

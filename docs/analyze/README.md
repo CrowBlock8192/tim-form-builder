@@ -20,7 +20,7 @@
 
 | 文件 | 内容 |
 |---|---|
-| `form-builder-schema-spec.md` | 22 个审计问题的决议、节点结构补充、18 类类型注册表（props / 值类型 / 迁移来源）、数据源、校验规则语义、结构问题码与级别、待业务确认项 P1–P4 |
+| `form-builder-schema-spec.md` | 22 个审计问题的决议、节点结构补充、18 类类型注册表（props / 值类型 / 迁移来源）、数据源、校验规则语义、结构问题码与级别、业务确认结果 P1–P4（日期为毫秒时间戳、`accept` 修正、`autoLabel` 取消、`button` 仅展示） |
 | `form-builder-api-contract.md` | `FormDesigner` / `FormRenderer` 的 props、emits、handle；`FormServices`；注册表结构；上传运行时契约；旧 API → 新 API 映射；错误约定 |
 | `form-builder-migration-spec.md` | `migrateSchema` 流程、顶层/节点/按类型映射表、规则映射、`legacy.*` 问题码、值迁移边界、幂等要求 |
 | `fixtures/migrated/*.migrated.json` | 三份旧样例的预期迁移结果与断言数据（`_expected`） |
@@ -55,4 +55,4 @@
 
 ## 下一步
 
-步骤 02 的三份规范待审阅；审阅通过后以 `form-builder-api-contract.md` §4 的注册表结构和 `docs/plan/03-package-architecture-design.md` 进入步骤 03（包架构与代码分层）。P1–P4 业务确认项可在步骤 03/04 期间并行答复。
+步骤 02 的三份规范中 P1–P4 已由用户确认（2026-12-23）；下一步以 `form-builder-api-contract.md` §4 的注册表结构和 `docs/plan/03-package-architecture-design.md` 进入步骤 03（包架构与代码分层）。
