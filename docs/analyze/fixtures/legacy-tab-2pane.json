@@ -1,0 +1,52 @@
+{
+	"dataSourcesConfig": { "remote": [], "variable": {} },
+	"formConfig": { "labelAlign": "left", "size": "medium", "layout": "vertical", "autoLabel": true },
+	"widgetActionConfig": [],
+	"widgetsConfig": [
+		{
+			"type": "tab",
+			"category": "layout",
+			"icon": "tab",
+			"panes": [
+				{
+					"name": "Tab 1",
+					"widgets": [
+						{ "type": "textarea", "category": "field", "icon": "textarea-field", "config": {}, "uid": "FXOVQgiX" },
+						{
+							"type": "radio",
+							"category": "field",
+							"icon": "radio-field",
+							"config": {
+								"actions": {},
+								"dataSourceType": "static",
+								"data": { "static": [{ "label": "单选项1", "value": "radio 1" }, { "label": "单选项2", "value": "radio 2" }] }
+							},
+							"uid": "bKZCcqFa"
+						},
+						{ "type": "input", "category": "field", "icon": "text-field", "config": {}, "uid": "PEpyW33s" }
+					]
+				},
+				{
+					"name": "Tab 2",
+					"widgets": [
+						{
+							"type": "select",
+							"category": "field",
+							"icon": "select-field",
+							"config": {
+								"actions": {},
+								"dataSourceType": "static",
+								"data": { "static": [{ "label": "下拉选项1", "value": "option 1" }, { "label": "下拉选项2", "value": "option 2" }] },
+								"remoteSearchMethod": "get"
+							},
+							"uid": "B4OqXig6"
+						}
+					]
+				}
+			],
+			"config": {},
+			"uid": "iNHS2Qp0"
+		},
+		{ "type": "input", "category": "field", "icon": "text-field", "config": {}, "uid": "YJgh9Qaq" }
+	]
+}

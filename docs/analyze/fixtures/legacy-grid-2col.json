@@ -1,0 +1,40 @@
+{
+	"dataSourcesConfig": { "remote": [], "variable": {} },
+	"formConfig": { "labelAlign": "left", "size": "medium", "layout": "vertical", "autoLabel": true },
+	"widgetActionConfig": [],
+	"widgetsConfig": [
+		{
+			"type": "grid",
+			"category": "layout",
+			"icon": "grid",
+			"cols": [
+				{
+					"span": 12,
+					"widgets": [
+						{
+							"type": "select",
+							"category": "field",
+							"icon": "select-field",
+							"config": {
+								"actions": {},
+								"dataSourceType": "static",
+								"data": { "static": [{ "label": "下拉选项1", "value": "option 1" }, { "label": "下拉选项2", "value": "option 2" }] },
+								"remoteSearchMethod": "get"
+							},
+							"uid": "bJXeNQIl"
+						}
+					]
+				},
+				{
+					"span": 12,
+					"widgets": [
+						{ "type": "input-number", "category": "field", "icon": "inputNumber-field", "config": {}, "uid": "UOAFwzDk" }
+					]
+				}
+			],
+			"config": { "gutter": 16, "align": "stretch", "justify": "start" },
+			"uid": "R6nGgOyO"
+		},
+		{ "type": "input", "category": "field", "icon": "text-field", "config": {}, "uid": "0eVZ3JyK" }
+	]
+}
