@@ -61,7 +61,6 @@
 			"kind": "field",
 			"id": "KKG5muDl",
 			"type": "upload",
-			"props": { "listType": "picture" },
 			"extensions": {
 				"legacy": {
 					"upload": {
@@ -84,6 +83,7 @@
 			"rules: '{}' 解析为空对象，静默丢弃，不计入 extensions.legacy.upload",
 			"remoteSearchMethod: 'get' 无运行时语义，静默丢弃",
 			"date-picker valueFormat 缺省 'timestamp'（毫秒时间戳），等于默认故省略",
+			"upload 的 widgetType 'picture' 等于默认 listType，按最小化规则省略 props",
 			"checkbox 的 defaultValue: [] 位于旧节点顶层，归位到节点 defaultValue",
 			"divider 的 hideLabel 由旧版挂载副作用写入，展示节点丢弃",
 			"button / typography 未出现在本样例"
