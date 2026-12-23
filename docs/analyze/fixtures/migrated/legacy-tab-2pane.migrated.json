@@ -1,0 +1,45 @@
+{
+	"schemaVersion": 1,
+	"form": { "layout": "vertical", "size": "medium", "labelAlign": "left", "extensions": { "legacy": { "autoLabel": true } } },
+	"nodes": [
+		{
+			"kind": "layout",
+			"id": "iNHS2Qp0",
+			"type": "tab",
+			"regions": [
+				{
+					"id": "iNHS2Qp0-r0",
+					"label": "Tab 1",
+					"nodes": [
+						{ "kind": "field", "id": "FXOVQgiX", "type": "textarea" },
+						{
+							"kind": "field",
+							"id": "bKZCcqFa",
+							"type": "radio",
+							"source": { "kind": "static", "options": [{ "label": "单选项1", "value": "radio 1" }, { "label": "单选项2", "value": "radio 2" }] }
+						},
+						{ "kind": "field", "id": "PEpyW33s", "type": "input" }
+					]
+				},
+				{
+					"id": "iNHS2Qp0-r1",
+					"label": "Tab 2",
+					"nodes": [
+						{
+							"kind": "field",
+							"id": "B4OqXig6",
+							"type": "select",
+							"source": { "kind": "static", "options": [{ "label": "下拉选项1", "value": "option 1" }, { "label": "下拉选项2", "value": "option 2" }] }
+						}
+					]
+				}
+			]
+		},
+		{ "kind": "field", "id": "YJgh9Qaq", "type": "input" }
+	],
+	"_expected": {
+		"ok": true,
+		"errors": [],
+		"warnings": [{ "code": "legacy.autoLabelUnknownConsumer", "path": "/form/extensions/legacy/autoLabel" }]
+	}
+}

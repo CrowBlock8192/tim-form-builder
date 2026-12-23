@@ -1,0 +1,32 @@
+{
+	"schemaVersion": 1,
+	"form": { "layout": "vertical", "size": "medium", "labelAlign": "left", "extensions": { "legacy": { "autoLabel": true } } },
+	"nodes": [
+		{
+			"kind": "layout",
+			"id": "R6nGgOyO",
+			"type": "grid",
+			"regions": [
+				{
+					"id": "R6nGgOyO-r0",
+					"span": 12,
+					"nodes": [
+						{
+							"kind": "field",
+							"id": "bJXeNQIl",
+							"type": "select",
+							"source": { "kind": "static", "options": [{ "label": "下拉选项1", "value": "option 1" }, { "label": "下拉选项2", "value": "option 2" }] }
+						}
+					]
+				},
+				{ "id": "R6nGgOyO-r1", "span": 12, "nodes": [{ "kind": "field", "id": "UOAFwzDk", "type": "input-number" }] }
+			]
+		},
+		{ "kind": "field", "id": "0eVZ3JyK", "type": "input" }
+	],
+	"_expected": {
+		"ok": true,
+		"errors": [],
+		"warnings": [{ "code": "legacy.autoLabelUnknownConsumer", "path": "/form/extensions/legacy/autoLabel" }]
+	}
+}
