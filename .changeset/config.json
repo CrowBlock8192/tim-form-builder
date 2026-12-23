@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@3.1.1/schema.json",
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "fixed": [["@tim/form-builder", "@tim/form-builder-core", "@tim/form-builder-vue", "@tim/form-builder-vue-arco"]],
+  "linked": [],
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "ignore": ["tim-form-builder", "@tim/examples-*"]
+}

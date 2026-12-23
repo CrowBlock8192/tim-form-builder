@@ -1,18 +1,26 @@
-# Build and Release Folders
-bin-debug/
-bin-release/
-[Oo]bj/
-[Bb]in/
+# dependencies
+node_modules/
 
-# Other files and folders
-.settings/
+# build output
+dist/
+*.tsbuildinfo
+.vite/
 
-# Executables
-*.swf
-*.air
-*.ipa
-*.apk
+# test coverage
+coverage/
 
-# Project files, i.e. `.project`, `.actionScriptProperties` and `.flexProperties`
-# should NOT be excluded as they contain compiler settings and other important
-# information for Eclipse / Flash Builder.
+# editor / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# env（发布凭证不入库）
+.env
+.env.*
+!.env.example
