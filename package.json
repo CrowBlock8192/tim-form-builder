@@ -1,0 +1,24 @@
+{
+  "name": "tim-form-builder",
+  "version": "0.0.0",
+  "private": true,
+  "description": "表单设计器与渲染器 npm 工程（Vue 3 + Arco Design 首发 monorepo）",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "packageManager": "pnpm@12.4.1",
+  "scripts": {
+    "typecheck": "pnpm -r --workspace-concurrency=1 typecheck",
+    "test": "pnpm -r --workspace-concurrency=1 test",
+    "build": "pnpm -r --workspace-concurrency=1 build",
+    "changeset": "changeset",
+    "version": "changeset version",
+    "release": "pnpm build && changeset publish"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.27.0",
+    "typescript": "~5.9.3"
+  }
+}
