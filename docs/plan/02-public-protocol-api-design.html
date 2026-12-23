@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>步骤 02 公共协议与 API 详细设计</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --text: #1f2328;
+    --text-soft: #57606a;
+    --border: #e3e6ea;
+    --accent: #2563eb;
+    --accent-soft: #eff4ff;
+    --warn-bg: #fff8e6;
+    --warn-border: #f0c36d;
+    --warn: #b45309;
+    --code-bg: #f3f5f7;
+    --code-head: #eaeef2;
+    --ok: #1a7f37;
+    --ok-bg: #e9f7ee;
+    --ok-border: #9fd6b3;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 32px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 24px 96px;
+  }
+
+  /* ---------- 侧边目录 ---------- */
+  .toc {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    font-size: 13.5px;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .toc-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .toc a {
+    display: block;
+    padding: 4px 10px;
+    color: var(--text-soft);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    border-radius: 0 4px 4px 0;
+    transition: all .15s ease;
+  }
+
+  .toc a:hover {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+  }
+
+  .toc .sub { padding-left: 22px; font-size: 12.5px; }
+
+  /* ---------- 正文 ---------- */
+  main { min-width: 0; }
+
+  .doc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 44px 48px 52px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .04);
+  }
+
+  h1 {
+    font-size: 28px;
+    line-height: 1.35;
+    margin: 0 0 18px;
+    letter-spacing: -.01em;
+    font-weight: 700;
+  }
+
+  h2 {
+    font-size: 20px;
+    margin: 44px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    letter-spacing: -.01em;
+    scroll-margin-top: 24px;
+  }
+
+  h3 {
+    font-size: 16px;
+    margin: 30px 0 10px;
+    font-weight: 700;
+    color: #2c3338;
+    scroll-margin-top: 24px;
+  }
+
+  h4 {
+    font-size: 15px;
+    margin: 26px 0 10px;
+    font-weight: 700;
+    color: #334155;
+    scroll-margin-top: 24px;
+  }
+
+  p { margin: 0 0 14px; }
+
+  ul, ol { margin: 0 0 16px; padding-left: 22px; }
+
+  li { margin-bottom: 7px; }
+
+  li > ul, li > ol { margin-top: 7px; }
+
+  a { color: var(--accent); }
+
+  strong { font-weight: 600; }
+
+  /* 状态提示条 */
+  .status {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-left-width: 4px;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #6b4a00;
+    margin-bottom: 24px;
+  }
+
+  .status .dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    margin-top: 8px;
+    border-radius: 50%;
+    background: #d9a13b;
+  }
+
+  .status p { margin: 0 0 4px; }
+  .status p:last-child { margin-bottom: 0; }
+
+  /* 依据条 */
+  .basis {
+    font-size: 14px;
+    color: var(--text-soft);
+    background: #fafbfc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 26px;
+    word-break: break-word;
+  }
+
+  .basis code {
+    font-size: 12.5px;
+    white-space: normal;
+    word-break: break-all;
+    display: inline-block;
+    margin-top: 2px;
+  }
+
+  /* 已确认信息条 */
+  .confirmed {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    border-left: 4px solid var(--ok);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #14532d;
+    margin-bottom: 22px;
+  }
+
+  .confirmed .check {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    border-radius: 50%;
+    background: var(--ok);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+
+  .confirmed p { margin: 0; }
+
+  /* 代码块 */
+  .code-block {
+    margin: 0 0 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--code-bg);
+  }
+
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 14px;
+    background: var(--code-head);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    color: #5b6470;
+    letter-spacing: .02em;
+    user-select: none;
+  }
+
+  .code-head .lang {
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: 11px;
+    color: #6b7480;
+  }
+
+  .code-block pre {
+    margin: 0;
+    padding: 18px 20px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #24292f;
+    tab-size: 2;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+      "Liberation Mono", monospace;
+  }
+
+  pre code { font-family: inherit; font-size: inherit; }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+      "Liberation Mono", monospace;
+    font-size: .88em;
+    background: #eef1f4;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    color: #b3261e;
+    word-break: break-word;
+  }
+
+  .code-block code {
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+    word-break: normal;
+  }
+
+  /* 表格 */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 0 0 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    min-width: 640px;
+  }
+
+  thead th {
+    background: #f2f4f7;
+    text-align: left;
+    font-weight: 600;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    color: #344054;
+  }
+
+  tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #eef1f4;
+    vertical-align: top;
+    line-height: 1.65;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  tbody tr:nth-child(even) { background: #fbfcfd; }
+
+  /* 复杂联动场景表：首列强调 */
+  .scenario-table tbody td:first-child {
+    font-weight: 600;
+    color: #17327a;
+    white-space: nowrap;
+  }
+
+  .files-table tbody td:first-child {
+    white-space: normal;
+    word-break: break-all;
+    font-weight: 600;
+    color: #17327a;
+  }
+
+  /* 编号问题 */
+  .questions {
+    counter-reset: question;
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .questions > li {
+    counter-increment: question;
+    position: relative;
+    padding: 12px 16px 12px 50px;
+    margin-bottom: 10px;
+    background: #fbfcfd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .questions > li::before {
+    content: counter(question);
+    position: absolute;
+    left: 15px;
+    top: 12px;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 验收标准勾选列表 */
+  .checks {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .checks > li {
+    position: relative;
+    padding: 10px 16px 10px 46px;
+    margin-bottom: 9px;
+    background: #fbfcfd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .checks > li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 10px;
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    background: var(--ok);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 审阅回复 */
+  .replies {
+    list-style: none;
+    padding-left: 0;
+    counter-reset: reply;
+  }
+
+  .replies > li {
+    counter-increment: reply;
+    position: relative;
+    padding: 12px 16px 12px 54px;
+    margin-bottom: 10px;
+    background: #fbfcfd;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--ok);
+    border-radius: 8px;
+  }
+
+  .replies > li::before {
+    content: "✓";
+    position: absolute;
+    left: 16px;
+    top: 12px;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    background: var(--ok);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 提醒条 */
+  .note {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fafbfc;
+    padding: 14px 20px;
+    margin: 16px 0;
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+
+  .note p { margin: 0 0 6px; }
+  .note p:last-child { margin-bottom: 0; }
+
+  /* 拟议契约提示 */
+  .spec-note {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--accent-soft);
+    border: 1px solid #cfdefc;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 13px 18px;
+    font-size: 14px;
+    color: #23408e;
+    margin: 0 0 22px;
+  }
+
+  .spec-note .mark {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+
+  .spec-note p { margin: 0; }
+
+  .badge {
+    display: inline-block;
+    background: var(--ok-bg);
+    color: var(--ok);
+    border: 1px solid var(--ok-border);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .badge.warn {
+    background: var(--warn-bg);
+    color: var(--warn);
+    border-color: var(--warn-border);
+  }
+
+  /* 响应式 */
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding: 20px 16px 64px;
+    }
+    .toc {
+      position: static;
+      max-height: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .doc { padding: 28px 22px 36px; }
+    h1 { font-size: 23px; }
+    h2 { font-size: 18px; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .layout { display: block; max-width: none; padding: 0; }
+    .toc { display: none; }
+    .doc { border: none; box-shadow: none; padding: 0; border-radius: 0; }
+    .code-block, .table-wrap, .questions > li, .checks > li, .replies > li { page-break-inside: avoid; }
+    .code-block pre { overflow: visible; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ============ 目录 ============ -->
+  <nav class="toc" aria-label="文档目录">
+    <div class="toc-title">目录</div>
+    <a href="#s1">1. 目标</a>
+    <a href="#s2">2. 范围与前置条件</a>
+    <a href="#s3">3. 现状分析</a>
+    <a href="#s4">4. 方案设计</a>
+    <a href="#s4-1" class="sub">4.1 Schema 结构</a>
+    <a href="#s4-2" class="sub">4.2 设计器 API 与更新</a>
+    <a href="#s4-3" class="sub">4.3 渲染器与填写值</a>
+    <a href="#s4-4" class="sub">4.4 校验</a>
+    <a href="#s4-5" class="sub">4.5 数据源与复杂联动</a>
+    <a href="#s4-5-1" class="sub">4.5.1 复杂联动场景与本版边界</a>
+    <a href="#s4-6" class="sub">4.6 上传和宿主服务</a>
+    <a href="#s4-7" class="sub">4.7 注册与适配</a>
+    <a href="#s4-8" class="sub">4.8 诊断与迁移结果</a>
+    <a href="#s4-9" class="sub">4.9 旧 Schema 迁移</a>
+    <a href="#s5">5. 文件变更清单</a>
+    <a href="#s6">6. 接口与类型变更</a>
+    <a href="#s7">7. 迁移步骤</a>
+    <a href="#s8">8. 测试计划</a>
+    <a href="#s9">9. 验收标准</a>
+    <a href="#s10">10. 风险与回滚</a>
+    <a href="#s11">11. 审阅回复</a>
+  </nav>
+
+  <!-- ============ 正文 ============ -->
+  <main>
+    <article class="doc">
+
+      <h1>步骤 02 公共协议与 API 详细设计</h1>
+
+      <div class="status">
+        <span class="dot" aria-hidden="true"></span>
+        <div>
+          <p><strong>状态：已收到审阅回复。</strong>以下接口供后续实现与验证，复杂联动本版预留扩展位置。</p>
+        </div>
+      </div>
+
+      <p class="basis">
+        <strong>依据：</strong>
+        <code>E:\Npm Public\tim-form-builder\docs\plan\00-migration-outline.md</code>、
+        <code>E:\Npm Public\tim-form-builder\docs\plan\01-requirements-source-audit-design.md</code> 和
+        <code>E:\Npm Public\tim-form-builder\docs\plan\form-builder-npm-requirements.md</code>。
+        以下接口供后续实现与验证，复杂联动本版预留扩展位置。
+      </p>
+
+      <div class="confirmed">
+        <span class="check" aria-hidden="true">✓</span>
+        <p><strong>审阅结论：</strong>已接受隐藏字段保留值、禁用字段参与校验的默认语义；已接受渲染器默认内部维护值并支持 <code>modelValue</code> 受控模式；复杂联动由独立功能任务实现，本版预留位置；旧格式兼容期从首个稳定版本起算一个主版本周期。</p>
+      </div>
+
+      <!-- 1 -->
+      <h2 id="s1">1. 目标</h2>
+
+      <p>为 <code>@tim/form-builder</code> 定义可版本化的表单协议、设计器和渲染器 API、校验、联动、上传及扩展契约。首发 Vue 3 + Arco Design，后续适配 Element Plus 和 React + Ant Design。Vue 和 React 使用同一份通用 Schema，各自提供原生视图。</p>
+
+      <!-- 2 -->
+      <h2 id="s2">2. 范围与前置条件</h2>
+
+      <ul>
+        <li>本步骤确定协议与行为，步骤 03 负责包结构和代码分层，步骤 04 负责构建与类型产物，步骤 05 负责适配实现。</li>
+        <li>上传作为独立实施任务。复杂联动本版预留协议和扩展位置，功能由独立任务实现。是否随首发交付由独立任务的发布范围决定。</li>
+        <li>已有平铺旧 Schema 样例。嵌套、真实上传响应和业务联动样例尚待补齐，迁移覆盖范围须以样例验证。</li>
+        <li>首发 ESM + TypeScript 类型声明，支持现代浏览器近两年版本，暂不承诺 SSR。旧格式兼容一个主版本周期。</li>
+      </ul>
+
+      <!-- 3 -->
+      <h2 id="s3">3. 现状分析</h2>
+
+      <p>现有 Schema 使用 <code>widgetsConfig</code> 保存控件，<code>uid</code> 同时充当字段值键，<code>grid.cols[].widgets</code> 和 <code>tab.panes[].widgets</code> 表示嵌套。字段配置在 <code>config</code> 中，规则可能是 JSON 字符串或数组。设计器和渲染器直接修改传入对象。</p>
+
+      <p>现有 <code>FormRender.vue</code> 在挂载时对空位填充默认值。<code>validate()</code> 透传 Arco 结果，失败可能以错误对象解析，<code>getValue()</code> 在失败时抛出。上传绑定宿主请求和登录态，联动配置存在预留结构，远程数据源执行链尚不完整。</p>
+
+      <p>新协议需要区分设计配置、填写值和临时运行状态，并保留旧字段 ID。已有样例的 <code>defaultValue</code> 有出现在控件顶层的情况，例如 checkbox，迁移时须与 <code>config.defaultValue</code> 一并检查。</p>
+
+      <!-- 4 -->
+      <h2 id="s4">4. 方案设计</h2>
+
+      <div class="spec-note">
+        <span class="mark" aria-hidden="true">i</span>
+        <p>本章节定义的接口、事件与数据结构供后续分层、构建与适配实现使用；复杂联动仅<strong>预留协议与扩展位置</strong>，具体执行能力由独立任务交付。</p>
+      </div>
+
+      <h3 id="s4-1">4.1 Schema 结构</h3>
+
+      <p>采用 JSON 可序列化的文档结构。<code>schemaVersion</code> 表示协议版本，与 npm 包版本独立。首版拟使用整数 <code>1</code>，根节点包含表单配置和有序节点。节点 ID 在整份文档内唯一，默认作为填写值的键。布局节点不产生填写值。</p>
+
+      <div class="code-block">
+        <div class="code-head"><span>表单协议类型定义</span><span class="lang">ts</span></div>
+        <pre><code>type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue }
+type JsonObject = { [key: string]: JsonValue }
+
+interface FormSchema {
+  schemaVersion: 1
+  form: {
+    layout: 'vertical' | 'horizontal' | 'inline'
+    size?: 'small' | 'medium' | 'large'
+    labelAlign?: 'left' | 'right'
+  }
+  nodes: FormNode[]
+  dataSources?: Record&lt;string, DataSourceSpec&gt;
+  extensions?: JsonObject
+}
+
+interface NodeBase {
+  id: string
+  type: string
+  label?: string
+  extensions?: JsonObject
+}
+
+interface FieldNode extends NodeBase {
+  kind: 'field'
+  props?: JsonObject
+  defaultValue?: JsonValue
+  required?: boolean
+  disabled?: boolean
+  hidden?: boolean
+  hideLabel?: boolean
+  rules?: ValidationRule[]
+  source?: DataSourceSpec
+  reactions?: ReactionSpec[]
+}
+
+interface LayoutNode extends NodeBase {
+  kind: 'layout'
+  props?: JsonObject
+  regions: { id: string; label?: string; span?: number; nodes: FormNode[] }[]
+}
+
+interface DisplayNode extends NodeBase {
+  kind: 'display'
+  props?: JsonObject
+}
+
+type FormNode = FieldNode | LayoutNode | DisplayNode
+type FormValues = Record&lt;string, JsonValue&gt;</code></pre>
+      </div>
+
+      <p><code>type</code> 使用稳定名称，如 <code>input</code>、<code>select</code>、<code>grid</code>、<code>tab</code>。<code>props</code> 保存字段通用属性，例如 placeholder、options、multiple。各类型的属性形状由注册表中的类型定义约束。UI 专有配置放入 <code>extensions</code> 的适配器命名空间，例如 <code>arco</code>。未知节点类型在设计器显示占位并保留原始配置，渲染器报告不支持的节点，提交校验不得静默放行。</p>
+
+      <p>布局的 <code>regions</code> 按数组顺序渲染。栅格区域 <code>span</code> 使用 24 列约定，标签区域使用 <code>label</code>。区域 ID 用于稳定选择和拖放。按钮按展示节点注册，动作通过受控动作注册表解析。默认值、选项、规则和扩展配置均不得包含函数或凭证。</p>
+
+      <div class="code-block">
+        <div class="code-head"><span>最小 Schema 示例</span><span class="lang">json</span></div>
+        <pre><code>{
+  "schemaVersion": 1,
+  "form": { "layout": "vertical", "size": "medium" },
+  "nodes": [
+    { "kind": "field", "id": "name", "type": "input", "label": "姓名", "required": true },
+    { "kind": "field", "id": "city", "type": "select", "label": "城市",
+      "props": { "options": [{ "label": "北京", "value": "beijing" }] } }
+  ]
+}</code></pre>
+      </div>
+
+      <h3 id="s4-2">4.2 设计器 API 与更新</h3>
+
+      <p>Vue 设计器接收 <code>schema: FormSchema</code>，发出 <code>update:schema</code>，参数为完整的新 Schema。支持 Vue 的 <code>v-model:schema</code>。拖放、复制、删除、属性修改通过统一更新入口生成新文档，保留未修改节点的 ID。复制节点及所有后代时重新生成 ID。禁止修改调用方传入的对象。</p>
+
+      <div class="code-block">
+        <div class="code-head"><span>Vue 设计器用法</span><span class="lang">vue</span></div>
+        <pre><code>&lt;FormDesigner v-model:schema="schema" :registry="registry" /&gt;</code></pre>
+      </div>
+
+      <p>拟暴露 <code>getSchema(): FormSchema</code> 及 <code>validateSchema(): SchemaIssue[]</code>。返回 Schema 为快照，调用方修改快照不会改变设计器状态。设计器选择、面板展开等临时状态不写入 Schema。父组件传入新 Schema 时同步画布；选中节点不存在时清除选择。事件按一次用户操作提交一次完整变更。</p>
+
+      <p>React 后续使用 <code>schema</code> 和 <code>onSchemaChange(next)</code> 表达相同语义。撤销重做可基于变更快照实现，历史记录归属和容量由视图层单独定义。</p>
+
+      <h3 id="s4-3">4.3 渲染器与填写值</h3>
+
+      <p>Vue 渲染器接收 <code>schema</code>、<code>modelValue</code>、<code>defaultValues</code>、<code>disabled</code> 和 <code>services</code>。提供 <code>modelValue</code> 时为受控模式，通过 <code>update:modelValue</code> 发出新值。未提供时内部维护值，使用 <code>defaultValues</code> 初始化。两种模式均发出 <code>change</code>，携带完整值及变更字段 ID。模式在挂载时确定，运行中切换需重新挂载。</p>
+
+      <div class="code-block">
+        <div class="code-head"><span>渲染器值、校验与方法契约</span><span class="lang">ts</span></div>
+        <pre><code>interface ValueChange {
+  values: FormValues
+  fieldId?: string
+  reason: 'input' | 'linkage' | 'reset'
+}
+
+interface ValidationIssue {
+  fieldId: string
+  code: string
+  message: string
+}
+
+interface ValidationResult {
+  valid: boolean
+  issues: ValidationIssue[]
+}
+
+interface RendererHandle {
+  getSchema(): FormSchema
+  getValues(): FormValues
+  validate(): Promise&lt;ValidationResult&gt;
+  reset(): void
+}</code></pre>
+      </div>
+
+      <p><code>update:modelValue</code> 的参数为完整 <code>FormValues</code>，<code>change</code> 的参数为 <code>ValueChange</code>。重置整表时省略 <code>fieldId</code>。受控模式以父组件传入的值为准，事件只提供候选值。父组件未接纳更新时，后续渲染仍使用原值。<code>getValues()</code> 返回当前已生效的值。自定义校验异常通过拒绝 Promise 向调用方报告，正常校验不通过返回问题列表。</p>
+
+      <p>初始化优先使用受控值或 <code>defaultValues</code>，仅对缺失或 <code>undefined</code> 的字段应用节点默认值。显式 <code>null</code>、空字符串、<code>false</code>、<code>0</code> 和空数组均视为已有值。对象与数组深拷贝，禁止共享默认对象。受控初始化补值通过更新事件通知父组件，避免原地写入。需在实现中防止重复初始化事件。</p>
+
+      <p><code>getValues()</code> 返回当前值快照，<code>validate()</code> 对正常校验失败返回 <code>{ valid: false, issues }</code>，异常服务错误单独报告。<code>reset()</code> 恢复初始化快照并发出更新事件。旧 <code>getValue()</code> 的提交前校验语义由调用方先调用 <code>validate()</code> 再取值实现，若需兼容旧调用可提供明确标注的迁移封装。</p>
+
+      <p>静态隐藏和联动隐藏字段不渲染且不参与校验，默认保留已有值。禁用由表单级、字段级和联动状态取逻辑或，禁用字段默认保留值并参与校验。删除字段时移除其值；运行时 Schema 替换只保留仍存在的 ID。隐藏清值必须通过联动显式配置。展示和布局节点不写入值对象。</p>
+
+      <h3 id="s4-4">4.4 校验</h3>
+
+      <div class="code-block">
+        <div class="code-head"><span>通用校验规则</span><span class="lang">ts</span></div>
+        <pre><code>interface ValidationRule {
+  type?: 'string' | 'number' | 'boolean' | 'array' | 'object' | 'email' | 'url' | 'ip'
+  required?: boolean
+  min?: number
+  max?: number
+  message?: string
+  trigger?: ('change' | 'blur')[]
+  validatorId?: string
+}</code></pre>
+      </div>
+
+      <p>通用规则由核心定义语义，适配层负责展示错误和触发时机。字符串长度、数值范围和数组长度分别依据值类型处理。<code>required</code> 对缺失、null、空字符串和空数组判为失败，<code>false</code> 和 <code>0</code> 视为有值。无 trigger 时默认 change，提交时执行所有规则。自定义校验通过 <code>validatorId</code> 从宿主注册表获取，可返回异步结果。规则配置无效或校验器未注册时返回配置错误并阻止提交。</p>
+
+      <h3 id="s4-5">4.5 数据源与复杂联动</h3>
+
+      <div class="code-block">
+        <div class="code-head"><span>数据源与联动协议</span><span class="lang">ts</span></div>
+        <pre><code>interface DataSourceSpec {
+  kind: 'static' | 'provider'
+  options?: { label: string; value: string | number | boolean; children?: DataSourceSpec['options'] }[]
+  providerId?: string
+  params?: JsonObject
+}
+
+interface ReactionSpec {
+  watch: string[]
+  when?: Condition
+  actions: ReactionAction[]
+}
+
+type Condition =
+  | { field: string; op: 'eq' | 'ne' | 'in' | 'empty'; value?: JsonValue }
+  | { all: Condition[] }
+  | { any: Condition[] }
+
+type ReactionAction =
+  | { target: string; kind: 'setVisible' | 'setDisabled'; value: boolean }
+  | { target: string; kind: 'setValue'; value: JsonValue }
+  | { target: string; kind: 'reloadOptions'; providerId: string }</code></pre>
+      </div>
+
+      <p>静态选项支持树形 children。动态选项以 <code>providerId</code> 引用宿主注册的异步提供器，参数引用字段值的表达形式在实现前依据联动样例补齐。禁止执行 Schema 中的任意脚本。复杂联动首发需要覆盖显隐、禁用、赋值、选项刷新和依赖字段变化后清理失效选项。</p>
+
+      <p>联动按依赖顺序计算，同一轮合并更新，避免中间状态反复触发。条件为假时本条动作不生效，重新计算状态以撤销上轮临时显隐和禁用效果。设计时检测不存在的目标及循环依赖，发现循环阻止保存。异步提供器通过取消信号和请求序号处理过期响应；失败保留上次有效选项并报告错误。赋值动作仅在值实际变化时传播，运行时设置最大传播次数防止扩展逻辑循环。</p>
+
+      <p>每条联动的 <code>watch</code> 必须列出条件读取的字段 ID。初始化时执行一次，之后仅在依赖值变化时执行。同一目标收到多个互斥赋值时报告配置冲突并阻止保存。显隐和禁用以基础配置为起点重新计算。提供器接收当前值快照，可通过 <code>params</code> 传递常量。需要动态参数映射或计算表达式的场景须依据业务样例补充协议。</p>
+
+      <p>例如地区变化时清空城市，再通过注册的提供器刷新城市选项。城市选项和加载状态属于运行时状态，城市的字段值仍保存在 <code>FormValues</code> 中。失效值清理须在选项成功返回后执行，过期请求不得修改当前值。</p>
+
+      <h4 id="s4-5-1">4.5.1 复杂联动场景与本版边界</h4>
+
+      <p>本版保留 <code>reactions</code>、<code>source</code> 和服务注册位置，支持配置检查与原样读写。上文联动执行规则作为独立任务的设计输入。未启用执行器时，遇到联动配置应提示能力未启用，提交前阻止静默忽略。后续执行器通过注册接口接入。</p>
+
+      <div class="table-wrap">
+        <table class="scenario-table">
+          <thead>
+            <tr>
+              <th>场景</th>
+              <th>触发与预期行为</th>
+              <th>需验证的边界</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>地区选择城市</td>
+              <td>地区变化后清空城市，按地区刷新城市选项</td>
+              <td>快速切换地区时丢弃旧响应</td>
+            </tr>
+            <tr>
+              <td>发票类型控制抬头</td>
+              <td>选择企业后显示并要求填写税号</td>
+              <td>隐藏时保留值，提交时跳过隐藏字段校验</td>
+            </tr>
+            <tr>
+              <td>申请类型控制编辑</td>
+              <td>审批类型变化后禁用指定字段</td>
+              <td>表单级禁用仍生效，条件撤销后恢复字段状态</td>
+            </tr>
+            <tr>
+              <td>数量与单价计算金额</td>
+              <td>数量或单价变化后更新金额</td>
+              <td>精度、空值和手动编辑优先级需业务定义，计算表达式待独立设计</td>
+            </tr>
+            <tr>
+              <td>多级选项联动</td>
+              <td>部门变化后依次清理人员和岗位，加载新选项</td>
+              <td>请求失败时提示，避免旧选项被误用</td>
+            </tr>
+            <tr>
+              <td>多条件显隐</td>
+              <td>同时满足申请类型和金额条件时显示附件</td>
+              <td>初始化与多条件同时变更结果一致</td>
+            </tr>
+            <tr>
+              <td>循环依赖</td>
+              <td>A 修改 B，B 又修改 A</td>
+              <td>配置检查报告循环并阻止启用</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>独立任务还需明确动态参数映射、动作冲突、清值策略及异步取消。上述场景作为需求和验收输入，实际执行能力由独立任务交付。</p>
+
+      <h3 id="s4-6">4.6 上传和宿主服务</h3>
+
+      <div class="code-block">
+        <div class="code-head"><span>上传与宿主服务注入契约</span><span class="lang">ts</span></div>
+        <pre><code>interface UploadedFile {
+  name: string
+  url: string
+  id?: string
+}
+
+interface UploadContext {
+  fieldId: string
+  signal: AbortSignal
+  onProgress: (percent: number) =&gt; void
+}
+
+interface FormServices {
+  upload?: (file: File, context: UploadContext) =&gt; Promise&lt;UploadedFile&gt;
+  removeFile?: (file: UploadedFile, context: { fieldId: string; signal: AbortSignal }) =&gt; Promise&lt;void&gt;
+  providers?: Record&lt;string, (params: JsonObject, values: FormValues, signal: AbortSignal) =&gt; Promise&lt;JsonValue&gt;&gt;
+  validators?: Record&lt;string, (value: JsonValue | undefined, values: FormValues) =&gt; Promise&lt;string | undefined&gt; | string | undefined&gt;
+}</code></pre>
+      </div>
+
+      <p>上传文件存储为 <code>UploadedFile[]</code> 的 JSON 数据，上传进度、错误、取消控制器和原始 File 对象只存在运行时。上传中禁止提交；失败支持重试或移除。删除远端失败时保留原值并提示。卸载或取消时中止请求。宿主负责认证、地址、请求格式和返回值映射。缺少服务时明确提示配置错误。Schema 不保存 token、请求头中的秘密或固定业务地址。</p>
+
+      <h3 id="s4-7">4.7 注册与适配</h3>
+
+      <p>字段注册项包含类型名、节点配置校验、默认配置工厂、值转换、设计属性面板与渲染实现。核心只定义框架无关的元数据和校验契约。Vue/React 分别注册各自的视图实现。UI 适配器处理组件属性、事件、值格式和错误展示。冲突类型默认拒绝重复注册，覆盖必须显式声明。</p>
+
+      <p>自定义字段使用命名空间类型，如 <code>business:department</code>，并声明数据序列化规则。缺少适配实现时保留配置并报告能力缺失。适配器专有配置需在跨端渲染时给出可识别的降级提示。</p>
+
+      <p>注册表分为协议元数据和框架视图注册两部分。协议元数据提供类型名、默认节点工厂和配置检查函数。视图注册提供字段渲染组件与属性编辑组件。注册函数由应用初始化时调用，函数本身不写入 Schema。后续步骤确定注册表所在包和导出方式。</p>
+
+      <h3 id="s4-8">4.8 诊断与迁移结果</h3>
+
+      <div class="code-block">
+        <div class="code-head"><span>诊断问题与迁移结果</span><span class="lang">ts</span></div>
+        <pre><code>interface SchemaIssue {
+  path: string
+  code: string
+  message: string
+}
+
+type MigrationResult =
+  | { ok: true; schema: FormSchema; warnings: SchemaIssue[] }
+  | { ok: false; errors: SchemaIssue[]; warnings: SchemaIssue[] }</code></pre>
+      </div>
+
+      <p>路径采用 JSON Pointer 表达，如 <code>/nodes/0/id</code>。结构校验汇总可定位的问题。遇到未知字段类型可保留并报告，发布和渲染提交前必须处理。节点 ID 冲突、非法版本和无法解析的规则属于迁移错误。</p>
+
+      <h3 id="s4-9">4.9 旧 Schema 迁移</h3>
+
+      <p>提供纯函数 <code>migrateSchema(input: unknown): MigrationResult</code>，结果包含新文档、警告和错误。先识别无版本的旧结构，逐层转换 <code>widgetsConfig</code>、栅格和标签页，保留合法且唯一的 uid。将 <code>config.label</code>、<code>required</code>、<code>disabled</code>、<code>hideComponent</code>、规则、默认值与选项映射到新字段。<code>hideComponent</code> 映射到 <code>hidden</code>。顶层与 config 同时存在默认值时优先 config 并记录冲突警告。</p>
+
+      <p>规则字符串只按 JSON 解析，非法内容记录错误位置。旧规则类型需逐项映射，无法等价转换时保留原配置供人工处理。<code>dataSourcesConfig</code> 和 <code>widgetActionConfig</code> 中无法识别的内容放入带命名空间的迁移扩展并报告，禁止自动执行。<code>icon</code> 等编辑器信息可由注册表恢复。重复或非法 ID 应阻止自动迁移并提供路径，避免覆盖存量值。</p>
+
+      <p>迁移不修改输入，失败时不返回可直接发布的文档。保存原始数据备份后由业务方显式保存迁移结果。首个稳定主版本内支持旧格式读取，下一主版本移除前在变更日志提供迁移说明。未知更高协议版本报错并保留原文。</p>
+
+      <p>迁移示例中，旧节点的 <code>uid</code> 为 <code>lwRYzveo</code> 时，新节点的 <code>id</code> 保持 <code>lwRYzveo</code>，旧表单值可继续按该键读取。<code>config.data.static</code> 转换为静态选项。旧值中不属于已识别字段的键交给业务方决定是否保留，迁移工具提供诊断信息。</p>
+
+      <!-- 5 -->
+      <h2 id="s5">5. 文件变更清单</h2>
+
+      <p>步骤 02 实施时计划新增以下文件，实际包目录由步骤 03 确定。</p>
+
+      <div class="table-wrap">
+        <table class="files-table">
+          <thead>
+            <tr>
+              <th>路径</th>
+              <th>内容</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>E:\Npm Public\tim-form-builder\docs\analyze\form-builder-schema-spec.md</code></td>
+              <td>Schema 与字段属性规范</td>
+            </tr>
+            <tr>
+              <td><code>E:\Npm Public\tim-form-builder\docs\analyze\form-builder-api-contract.md</code></td>
+              <td>组件、服务、注册和错误契约</td>
+            </tr>
+            <tr>
+              <td><code>E:\Npm Public\tim-form-builder\docs\analyze\form-builder-migration-spec.md</code></td>
+              <td>旧字段映射、迁移与冲突处理</td>
+            </tr>
+            <tr>
+              <td><code>E:\Npm Public\tim-form-builder\docs\analyze\fixtures</code></td>
+              <td>脱敏旧样例和预期迁移结果</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>源码类型、迁移器和核心实现文件由后续分层方案确定。本次交付为详细设计文档。</p>
+
+      <!-- 6 -->
+      <h2 id="s6">6. 接口与类型变更</h2>
+
+      <p>公共协议使用 <code>FormSchema</code>、<code>FormValues</code>、<code>ValidationResult</code> 和服务注册契约。Vue 新增 <code>update:schema</code>、<code>update:modelValue</code> 和 <code>change</code> 事件。渲染器提供值快照、校验与重置方法。现有 <code>formModel</code> 原地修改和 Arco 校验返回值通过迁移指南说明差异。现有业务提交格式 <code>serializeFormValue</code> 由业务适配层按需转换。</p>
+
+      <!-- 7 -->
+      <h2 id="s7">7. 迁移步骤</h2>
+
+      <ol>
+        <li>固化字段类型、默认值、规则和布局协议，审阅示例及旧格式映射。</li>
+        <li>定义纯 Schema 校验和迁移函数，先使用已收到的平铺样例核对结果。</li>
+        <li>定义 Vue 受控事件和值模式，核对现有调用方的校验和取值行为。</li>
+        <li>明确上传服务、数据源和联动场景，再安排独立实施任务。</li>
+        <li>补充嵌套、联动和上传样例，验证后冻结首发协议。</li>
+      </ol>
+
+      <!-- 8 -->
+      <h2 id="s8">8. 测试计划</h2>
+
+      <ul>
+        <li>协议测试覆盖合法和非法节点、重复 ID、未知类型、版本拒绝与 JSON 往返。</li>
+        <li>迁移测试覆盖平铺样例、嵌套布局、默认值冲突、规则字符串、未知配置和重复 ID。</li>
+        <li>值测试覆盖受控与非受控、默认值优先级、显式空值、重置及无输入对象修改。</li>
+        <li>校验测试覆盖必填、范围、异步校验、隐藏与禁用、配置错误。</li>
+        <li>联动测试覆盖依赖排序、循环、条件撤销、异步竞态和失败恢复。</li>
+        <li>上传测试覆盖进度、取消、失败重试、删除失败、多文件和提交拦截。</li>
+        <li>Vue 与 React 使用相同 Schema 和预期值进行后续一致性验证。</li>
+      </ul>
+
+      <!-- 9 -->
+      <h2 id="s9">9. 验收标准</h2>
+
+      <ul class="checks">
+        <li>Schema 可序列化、可校验，字段与布局语义明确，跨框架无需改写通用配置。</li>
+        <li>每个公共方法和事件有确定的输入、输出、错误与生命周期约定。</li>
+        <li>旧样例迁移保留 ID 和数据语义，无法安全转换时提供可定位的错误。</li>
+        <li>上传与联动有明确服务接口、状态与异常处理，首发覆盖场景可追踪。</li>
+        <li>本步骤的未决项有处理结论或明确的后续验证责任。</li>
+      </ul>
+
+      <!-- 10 -->
+      <h2 id="s10">10. 风险与回滚</h2>
+
+      <p>现有线上 Schema 样例不完整，尤其是嵌套和联动，迁移兼容性须在上线前验证。数据迁移先备份原文，迁移失败保留旧数据并报告。新协议写入后旧业务版本可能无法读取，业务回退须保留原始 Schema 或提供经验证的逆向转换。受控模式可能影响已有直接修改对象的调用方，需提供迁移示例。异步联动和上传可能造成竞态，使用取消、序号和状态检查。</p>
+
+      <!-- 11 -->
+      <h2 id="s11">11. 审阅回复</h2>
+
+      <ol class="replies">
+        <li>已接受隐藏字段保留值、禁用字段参与校验的默认语义。</li>
+        <li>已接受渲染器默认内部维护值，同时支持 <code>modelValue</code> 受控模式。</li>
+        <li>复杂联动由独立功能任务实现，本版预留位置。场景已补充至第 4.5.1 节。</li>
+        <li>已接受从首个稳定版本开始计算旧格式一个主版本周期的兼容期。</li>
+      </ol>
+
+      <div class="note">
+        <p><strong>审阅边界：</strong>本文件为步骤 02 的详细设计，定义公共协议、API 契约与迁移规范；复杂联动执行器与上传服务实现由独立任务承担。上述结论确认后，可进入步骤 03 包架构与代码分层设计。</p>
+      </div>
+
+    </article>
+  </main>
+
+</div>
+
+</body>
+</html>
