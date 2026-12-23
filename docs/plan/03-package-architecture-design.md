@@ -195,5 +195,6 @@ import type { FormSchema, FormValues } from '@tim/form-builder'
 | A7 | 开发期类型检查通过根 `tsconfig.base.json` 的 `paths` 直接引用各包 `src`；`tsconfig.build.json` 清空 `paths`，经 `exports` 解析到各包 `dist` | 无需先构建即可跨包类型检查；构建按拓扑顺序 `--workspace-concurrency=1` |
 | A8 | `tsc` 直出为临时构建方案，正式打包器（vite lib / vite-plugin-dts）与样式入口由步骤 04 定稿 | 产物结构目标与 `@tim-tunnel/core` 一致 |
 | A9 | `examples/vue-arco` 延后到步骤 04 随构建配置一起建立 | 示例依赖可消费的产物 |
+| A10 | `migrateSchema()` 落在 `core/migration/`，入口增加 `MigrateOptions { registry, declaredNamespaces }`；实现中对迁移规范的 8 处修正记录于 `docs/analyze/form-builder-migration-spec.md` §8 | 对照旧版源码（`config.required`、`config.trigger` 为数组等）与幂等性验证结果 |
 
-已落地：四个包骨架与元数据；`core` 的协议类型（`schema/types.ts`）、问题码（`schema/issues.ts`）、结构校验 `validateSchema()`（`schema/validate.ts`，已对三份迁移样例验证为零问题）、协议注册表与 `createNode` / `cloneNodeWithNewIds` / `collectFields`（`registry/`）；`vue` 的视图适配接口 `defineAdapter`；`vue-arco` 与主入口的命名空间声明与重导出。待实现：`migrateSchema()`（迁移规范 §1–§7）、Vue 设计器/渲染器、Arco 视图。
+已落地：四个包骨架与元数据；`core` 的协议类型（`schema/types.ts`）、问题码（`schema/issues.ts`）、结构校验 `validateSchema()`（`schema/validate.ts`，已对三份迁移样例验证为零问题）、协议注册表与 `createNode` / `cloneNodeWithNewIds` / `collectFields`（`registry/`）、旧协议迁移 `migrateSchema()`（`migration/`：`migrate.ts` 流程与节点/布局、`props.ts` 按类型 `config → props` 与数据源、`rules.ts` 规则/选项/默认值、`codes.ts` 问题码与工具；三份迁移样例逐字节一致、幂等，另以 40 余个边界用例验证）；`vue` 的视图适配接口 `defineAdapter`；`vue-arco` 与主入口的命名空间声明与重导出。待实现：Vue 设计器/渲染器、Arco 视图；迁移用例转为正式测试随步骤 06 落地。
