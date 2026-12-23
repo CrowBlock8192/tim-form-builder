@@ -1,0 +1,31 @@
+{
+  "name": "@tim/form-builder-core",
+  "version": "0.0.0",
+  "description": "表单协议核心：Schema 类型、结构校验、旧格式迁移、规则语义与注册元数据（框架无关，纯 TypeScript）",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3"
+  }
+}
