@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>步骤 04 构建、入口与类型系统详细设计</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --text: #1f2328;
+    --text-soft: #57606a;
+    --border: #e3e6ea;
+    --accent: #2563eb;
+    --accent-soft: #eff4ff;
+    --warn-bg: #fff8e6;
+    --warn-border: #f0c36d;
+    --warn: #b45309;
+    --code-bg: #f3f5f7;
+    --code-head: #eaeef2;
+    --ok: #1a7f37;
+    --ok-bg: #e9f7ee;
+    --ok-border: #9fd6b3;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 32px;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 32px 24px 96px;
+  }
+
+  /* ---------- 侧边目录 ---------- */
+  .toc {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    font-size: 13.5px;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .toc-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .toc a {
+    display: block;
+    padding: 4px 10px;
+    color: var(--text-soft);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    border-radius: 0 4px 4px 0;
+    transition: all .15s ease;
+  }
+
+  .toc a:hover {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+  }
+
+  .toc .sub { padding-left: 22px; font-size: 12.5px; }
+
+  /* ---------- 正文 ---------- */
+  main { min-width: 0; }
+
+  .doc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 44px 48px 52px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .04);
+  }
+
+  h1 {
+    font-size: 28px;
+    line-height: 1.35;
+    margin: 0 0 18px;
+    letter-spacing: -.01em;
+    font-weight: 700;
+  }
+
+  h2 {
+    font-size: 20px;
+    margin: 44px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    letter-spacing: -.01em;
+    scroll-margin-top: 24px;
+  }
+
+  h3 {
+    font-size: 16px;
+    margin: 30px 0 10px;
+    font-weight: 700;
+    color: #2c3338;
+    scroll-margin-top: 24px;
+  }
+
+  p { margin: 0 0 14px; }
+
+  ul, ol { margin: 0 0 16px; padding-left: 22px; }
+
+  li { margin-bottom: 7px; }
+
+  li > ul, li > ol { margin-top: 7px; }
+
+  a { color: var(--accent); }
+
+  strong { font-weight: 600; }
+
+  /* 状态提示条 */
+  .status {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-left-width: 4px;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #6b4a00;
+    margin-bottom: 22px;
+  }
+
+  .status .dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    margin-top: 8px;
+    border-radius: 50%;
+    background: #d9a13b;
+  }
+
+  .status p { margin: 0 0 4px; }
+  .status p:last-child { margin-bottom: 0; }
+
+  /* 依据条 */
+  .basis {
+    font-size: 14px;
+    color: var(--text-soft);
+    background: #fafbfc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 26px;
+    word-break: break-word;
+  }
+
+  .basis code {
+    font-size: 12.5px;
+    white-space: normal;
+    word-break: break-all;
+    display: inline-block;
+    margin-top: 2px;
+  }
+
+  /* 提示条 */
+  .spec-note {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--accent-soft);
+    border: 1px solid #cfdefc;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 13px 18px;
+    font-size: 14px;
+    color: #23408e;
+    margin: 0 0 22px;
+  }
+
+  .spec-note .mark {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+
+  .spec-note p { margin: 0; }
+
+  /* 代码块 */
+  .code-block {
+    margin: 0 0 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--code-bg);
+  }
+
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 14px;
+    background: var(--code-head);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    color: #5b6470;
+    letter-spacing: .02em;
+    user-select: none;
+  }
+
+  .code-head .lang {
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: 11px;
+    color: #6b7480;
+  }
+
+  .code-block pre {
+    margin: 0;
+    padding: 18px 20px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #24292f;
+    tab-size: 2;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+      "Liberation Mono", monospace;
+  }
+
+  pre code { font-family: inherit; font-size: inherit; }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+      "Liberation Mono", monospace;
+    font-size: .88em;
+    background: #eef1f4;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    color: #b3261e;
+    word-break: break-word;
+  }
+
+  .code-block code {
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+    word-break: normal;
+  }
+
+  /* 表格 */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 0 0 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    min-width: 620px;
+  }
+
+  thead th {
+    background: #f2f4f7;
+    text-align: left;
+    font-weight: 600;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    color: #344054;
+  }
+
+  tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #eef1f4;
+    vertical-align: top;
+    line-height: 1.65;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  tbody tr:nth-child(even) { background: #fbfcfd; }
+
+  .files-table tbody td:first-child {
+    white-space: normal;
+    word-break: break-all;
+    font-weight: 600;
+    color: #17327a;
+  }
+
+  .files-table tbody td:nth-child(2) { white-space: nowrap; }
+
+  /* 编号问题 */
+  .questions {
+    counter-reset: question;
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .questions > li {
+    counter-increment: question;
+    position: relative;
+    padding: 12px 16px 12px 50px;
+    margin-bottom: 10px;
+    background: #fbfcfd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .questions > li::before {
+    content: counter(question);
+    position: absolute;
+    left: 15px;
+    top: 12px;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 验收标准勾选列表 */
+  .checks {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .checks > li {
+    position: relative;
+    padding: 10px 16px 10px 46px;
+    margin-bottom: 9px;
+    background: #fbfcfd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .checks > li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 10px;
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    background: var(--ok);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 实施步骤 */
+  .steps {
+    counter-reset: step;
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .steps > li {
+    counter-increment: step;
+    position: relative;
+    padding: 12px 16px 12px 52px;
+    margin-bottom: 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+  }
+
+  .steps > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 16px;
+    top: 13px;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 提醒条 */
+  .note {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fafbfc;
+    padding: 14px 20px;
+    margin: 16px 0;
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+
+  .note p { margin: 0 0 6px; }
+  .note p:last-child { margin-bottom: 0; }
+
+  .badge {
+    display: inline-block;
+    background: var(--ok-bg);
+    color: var(--ok);
+    border: 1px solid var(--ok-border);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .badge.warn {
+    background: var(--warn-bg);
+    color: var(--warn);
+    border-color: var(--warn-border);
+  }
+
+  /* 响应式 */
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding: 20px 16px 64px;
+    }
+    .toc {
+      position: static;
+      max-height: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .doc { padding: 28px 22px 36px; }
+    h1 { font-size: 23px; }
+    h2 { font-size: 18px; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .layout { display: block; max-width: none; padding: 0; }
+    .toc { display: none; }
+    .doc { border: none; box-shadow: none; padding: 0; border-radius: 0; }
+    .code-block, .table-wrap, .questions > li, .checks > li, .steps > li { page-break-inside: avoid; }
+    .code-block pre { overflow: visible; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ============ 目录 ============ -->
+  <nav class="toc" aria-label="文档目录">
+    <div class="toc-title">目录</div>
+    <a href="#s1">1. 目标与范围</a>
+    <a href="#s2">2. 前置条件与现状</a>
+    <a href="#s3">3. 构建方案</a>
+    <a href="#s3-1" class="sub">3.1 工具选择</a>
+    <a href="#s3-2" class="sub">3.2 产物结构</a>
+    <a href="#s3-3" class="sub">3.3 公共导出</a>
+    <a href="#s3-4" class="sub">3.4 依赖声明</a>
+    <a href="#s3-5" class="sub">3.5 类型声明</a>
+    <a href="#s3-6" class="sub">3.6 样式</a>
+    <a href="#s3-7" class="sub">3.7 环境与版本</a>
+    <a href="#s4">4. 接口与类型变更</a>
+    <a href="#s5">5. 文件变更清单</a>
+    <a href="#s6">6. 迁移步骤</a>
+    <a href="#s7">7. 测试计划</a>
+    <a href="#s8">8. 验收标准</a>
+    <a href="#s9">9. 风险与回滚</a>
+    <a href="#s10">10. 待确认问题</a>
+  </nav>
+
+  <!-- ============ 正文 ============ -->
+  <main>
+    <article class="doc">
+
+      <h1>步骤 04 构建、入口与类型系统详细设计</h1>
+
+      <div class="status">
+        <span class="dot" aria-hidden="true"></span>
+        <div>
+          <p><strong>状态：待审阅。</strong>本稿用于确认构建方案。</p>
+        </div>
+      </div>
+
+      <p class="basis">
+        <strong>依据：</strong>
+        <code>E:\Npm Public\tim-form-builder\docs\plan\03-package-architecture-design.md</code> 和
+        <code>E:\Npm Public\tim-form-builder\docs\plan\02-public-protocol-api-design.md</code>。
+        本稿用于确认构建方案。
+      </p>
+
+      <!-- 1 -->
+      <h2 id="s1">1. 目标与范围</h2>
+
+      <p>为四个包制定可复现的 ESM 构建、TypeScript 声明、CSS、依赖与导出方案。消费者通过 <code>@tim/form-builder</code> 使用 Vue 3 + Arco 设计器和渲染器，也可单独使用核心及适配包。</p>
+
+      <p>本步骤覆盖工程配置与消费产物设计。步骤 06 负责自动化质量门禁，步骤 07 负责发布流程。当前仅编写设计。</p>
+
+      <!-- 2 -->
+      <h2 id="s2">2. 前置条件与现状</h2>
+
+      <ul>
+        <li>步骤 03 已确认四包结构、pnpm 工作区和统一版本策略。</li>
+        <li>当前仓库主要包含文档，尚无组件工程和构建配置。</li>
+        <li>业务宿主声明 Vue <code>~3.3.13</code>、Arco <code>^2.59.0</code>、Vite <code>^4.3.9</code>，构建配置使用 <code>es2019</code>。具体支持范围需结合消费验证确定。</li>
+        <li>首发采用 ESM 和 TypeScript 声明。CJS 与 SSR 的支持条件沿用步骤 02 的决定。</li>
+      </ul>
+
+      <!-- 3 -->
+      <h2 id="s3">3. 构建方案</h2>
+
+      <h3 id="s3-1">3.1 工具选择</h3>
+
+      <p>建议使用 pnpm 工作区、Vite 库模式、Vue 插件、TypeScript 和 vue-tsc。核心包使用 Vite 的库构建或独立 TypeScript 编译，建议统一由 Vite 输出 ESM，使用 TypeScript 单独生成声明。Vue 单文件组件通过 Vue 插件编译。工具版本在初始化时选择相互兼容的稳定版本并锁定。</p>
+
+      <p>根目录提供 <code>build</code>、<code>typecheck</code>、<code>clean</code> 等脚本。构建按 core、vue、vue-arco、form-builder 的依赖顺序执行。构建消费者包前解析工作区依赖的产物。清理仅针对各包明确的输出目录。</p>
+
+      <h3 id="s3-2">3.2 产物结构</h3>
+
+      <p>每个包输出 <code>dist/index.js</code> 和 <code>dist/index.d.ts</code>。Vue 包可包含拆分的 ESM 模块及声明文件。含样式的包输出 CSS 文件，主入口提供汇总样式入口。发布内容包括 dist、README、LICENSE 和 package.json。源码及配置保留在仓库。</p>
+
+      <div class="code-block">
+        <div class="code-head"><span>各包产物结构</span><span class="lang">text</span></div>
+        <pre><code>packages/core/dist/          ESM 与声明
+packages/vue/dist/           ESM 与 Vue 声明
+packages/vue-arco/dist/      ESM、声明与样式
+packages/form-builder/dist/  主入口与样式入口</code></pre>
+      </div>
+
+      <h3 id="s3-3">3.3 公共导出</h3>
+
+      <p>主包的拟议 <code>package.json</code> 关键字段如下。路径以发布包根目录为准。</p>
+
+      <div class="code-block">
+        <div class="code-head"><span>主包 package.json 关键字段（拟议）</span><span class="lang">json</span></div>
+        <pre><code>{
+  "name": "@tim/form-builder",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./style.css": "./dist/style.css"
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "sideEffects": ["**/*.css"]
+}</code></pre>
+      </div>
+
+      <p>主包导出 <code>FormDesigner</code>、<code>FormRenderer</code> 及常用类型和协议函数。使用方显式引入 <code>@tim/form-builder/style.css</code>，并按 Arco 的接入要求加载其样式。核心包从 <code>@tim/form-builder-core</code> 导入纯协议函数。Vue 和 Arco 包分别提供高级组合入口。各包的公开导出由入口文件统一维护。</p>
+
+      <div class="code-block">
+        <div class="code-head"><span>主入口消费示例</span><span class="lang">ts</span></div>
+        <pre><code>import { FormDesigner, FormRenderer } from '@tim/form-builder'
+import type { FormSchema, FormValues } from '@tim/form-builder'
+import '@tim/form-builder/style.css'</code></pre>
+      </div>
+
+      <p>CSS 汇总时确保主包实际产出 <code>dist/style.css</code>，并检查依赖适配器样式的引用顺序。Vue 与 Arco 组件显式导入，避免依赖宿主自动导入插件。默认组件注入 Arco 适配器，公共入口禁止引用未导出的源码路径。</p>
+
+      <h3 id="s3-4">3.4 依赖声明</h3>
+
+      <ul>
+        <li>core 仅声明自身运行所需依赖，保持无 Vue 和 Arco 依赖。</li>
+        <li>vue 将 Vue 声明为 peerDependencies，将 core 声明为运行依赖。</li>
+        <li>vue-arco 将 Vue 和 Arco 声明为 peerDependencies，将 core 和 vue 声明为运行依赖。</li>
+        <li>主包声明 Vue 和 Arco 的 peerDependencies，以及 vue 和 vue-arco 的运行依赖。直接导出的类型所需包也须能被消费者解析。</li>
+        <li>构建时外部化框架、UI 和工作区包，避免重复打包。其他依赖逐项决定外部化或打包，并检查许可证。</li>
+        <li>内部依赖采用工作区协议，发布时转换为实际版本范围。统一版本策略下优先锁定对应版本，避免跨版本契约不一致。</li>
+      </ul>
+
+      <p>peer 范围以验证过的版本为准。Vue 3.3 与 Arco 2.59 可作为首轮验证起点，向更高版本扩展需通过兼容性检查。</p>
+
+      <h3 id="s3-5">3.5 类型声明</h3>
+
+      <p>根 TypeScript 配置启用 strict。核心生成 Schema、值、校验和迁移类型声明。Vue 包通过 vue-tsc 生成组件声明，确保 <code>v-model:schema</code>、<code>v-model</code>、事件、服务和组件实例方法具有类型。主入口重新导出公开类型。</p>
+
+      <p>声明输出路径与 ESM 导出一致。消费端可通过 TypeScript 的现代模块解析方式读取声明。检查声明文件中无宿主别名、源码绝对路径和仅开发环境存在的依赖。</p>
+
+      <h3 id="s3-6">3.6 样式</h3>
+
+      <p>组件样式编译为 CSS，使用组件作用域或统一命名空间减少全局影响。Arco 样式由宿主按需引入。设计器样式与渲染器样式可在后续根据消费需求拆分，首发提供统一样式文件。检查 CSS 不被 Tree-shaking 误删，检查变量默认值和暗色主题继承。</p>
+
+      <h3 id="s3-7">3.7 环境与版本</h3>
+
+      <p>Node 使用当前 LTS 作为开发和 CI 工具版本，通过仓库工具配置固定。浏览器目标为 Chrome、Edge、Firefox、Safari 近两年版本。语法目标和浏览器 API 使用范围分别验证。ESM 消费以业务 Vite 项目为主，SSR 暂不承诺支持。</p>
+
+      <!-- 4 -->
+      <h2 id="s4">4. 接口与类型变更</h2>
+
+      <p>沿用步骤 02 定义的 <code>FormSchema</code>、<code>FormValues</code>、<code>FormServices</code>、<code>ValidationResult</code> 和组件方法。包入口映射成为公共 API 的一部分。具体导出列表由源码入口集中维护，移除导出按破坏性变更处理。</p>
+
+      <!-- 5 -->
+      <h2 id="s5">5. 文件变更清单</h2>
+
+      <p>以下路径均位于 <code>E:\Npm Public\tim-form-builder</code>。</p>
+
+      <div class="table-wrap">
+        <table class="files-table">
+          <thead>
+            <tr>
+              <th>路径</th>
+              <th>计划动作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>package.json</code>、<code>pnpm-workspace.yaml</code>、<code>pnpm-lock.yaml</code></td>
+              <td>工作区脚本、工具版本和锁定依赖</td>
+            </tr>
+            <tr>
+              <td><code>tsconfig.base.json</code></td>
+              <td>公共类型检查配置</td>
+            </tr>
+            <tr>
+              <td><code>packages/core/</code></td>
+              <td>核心入口、构建与声明配置</td>
+            </tr>
+            <tr>
+              <td><code>packages/vue/</code></td>
+              <td>Vue 入口、库构建与 vue-tsc 配置</td>
+            </tr>
+            <tr>
+              <td><code>packages/vue-arco/</code></td>
+              <td>适配器构建、CSS 输出和依赖声明</td>
+            </tr>
+            <tr>
+              <td><code>packages/form-builder/</code></td>
+              <td>主入口、样式汇总及导出配置</td>
+            </tr>
+            <tr>
+              <td><code>examples/vue-arco/</code></td>
+              <td>消费示例及类型解析检查</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 6 -->
+      <h2 id="s6">6. 迁移步骤</h2>
+
+      <ol class="steps">
+        <li>建立工作区配置及各包元数据，固定工具版本。</li>
+        <li>配置 core 的 ESM 和声明输出，明确依赖外部化规则。</li>
+        <li>配置 Vue 单文件组件编译与类型生成，迁移 Arco 样式。</li>
+        <li>配置主包导出和 CSS 汇总，核对内部包版本转换。</li>
+        <li>使用独立消费示例从包入口导入组件、类型和样式。</li>
+        <li>将构建产物和消费验证要求交给步骤 06 纳入 CI。</li>
+      </ol>
+
+      <!-- 7 -->
+      <h2 id="s7">7. 测试计划</h2>
+
+      <p>计划检查四包导入、类型解析、CSS 加载、依赖外部化及包内容。消费示例覆盖设计器、渲染器和受控事件类型。检查打包后的文件不含宿主别名和重复 Vue。通过打包文件安装验证工作区外的真实消费路径。步骤 06 负责自动化执行与兼容矩阵。</p>
+
+      <!-- 8 -->
+      <h2 id="s8">8. 验收标准</h2>
+
+      <ul class="checks">
+        <li>四包均生成可解析的 ESM 和声明文件，主包提供样式入口。</li>
+        <li>消费项目可使用公开入口完成组件导入和类型检查。</li>
+        <li>core 可在无 Vue 和 Arco 的环境中独立导入。</li>
+        <li>Vue 和 Arco 使用宿主提供的实例，发布包不包含重复框架代码。</li>
+        <li>打包内容包含所需声明和 CSS，内部依赖版本可被消费者解析。</li>
+      </ul>
+
+      <!-- 9 -->
+      <h2 id="s9">9. 风险与回滚</h2>
+
+      <p>Vue 声明生成可能暴露未导出的内部类型，需通过公共类型入口消除路径依赖。CSS 顺序可能影响宿主主题，需在消费示例核对。工作区软链接可能掩盖缺失文件，需检查实际打包内容。构建失败时保留上一个已验证产物，修正配置后重新生成。发布回退流程由步骤 07 定义。</p>
+
+      <!-- 10 -->
+      <h2 id="s10">10. 待确认问题</h2>
+
+      <ol class="questions">
+        <li>建议主包显式引入统一 CSS，是否符合业务接入习惯？</li>
+        <li>建议首发仅提供根入口和 <code>style.css</code>，高级入口通过独立包提供，是否接受？</li>
+        <li>建议 Vue 和 Arco 的 peer 范围从业务使用版本开始验证，最终范围按验证结果公布。</li>
+      </ol>
+
+      <div class="note">
+        <p><strong>审阅边界：</strong>本文件为步骤 04 的详细设计，确定构建工具、产物结构、导出映射、依赖声明与类型方案；实际工程初始化、构建配置、CI 与发布流程分别由后续步骤实施。</p>
+      </div>
+
+    </article>
+  </main>
+
+</div>
+
+</body>
+</html>

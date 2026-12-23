@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>步骤 01 需求与源码审计详细设计</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --text: #1f2328;
+    --text-soft: #57606a;
+    --border: #e3e6ea;
+    --accent: #2563eb;
+    --accent-soft: #eff4ff;
+    --warn-bg: #fff8e6;
+    --warn-border: #f0c36d;
+    --warn: #b45309;
+    --code-bg: #f3f5f7;
+    --ok: #1a7f37;
+    --ok-bg: #e9f7ee;
+    --ok-border: #9fd6b3;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 32px;
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 32px 24px 96px;
+  }
+
+  /* ---------- 侧边目录 ---------- */
+  .toc {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    font-size: 13.5px;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .toc-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .toc a {
+    display: block;
+    padding: 5px 10px;
+    color: var(--text-soft);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    border-radius: 0 4px 4px 0;
+    transition: all .15s ease;
+  }
+
+  .toc a:hover {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+  }
+
+  .toc .sub { padding-left: 22px; font-size: 12.5px; }
+
+  /* ---------- 正文 ---------- */
+  main { min-width: 0; }
+
+  .doc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 44px 48px 52px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .04);
+  }
+
+  h1 {
+    font-size: 28px;
+    line-height: 1.35;
+    margin: 0 0 18px;
+    letter-spacing: -.01em;
+    font-weight: 700;
+  }
+
+  h2 {
+    font-size: 20px;
+    margin: 44px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    letter-spacing: -.01em;
+    scroll-margin-top: 24px;
+  }
+
+  h3 {
+    font-size: 16px;
+    margin: 28px 0 10px;
+    font-weight: 700;
+    color: #2c3338;
+    scroll-margin-top: 24px;
+  }
+
+  p { margin: 0 0 14px; }
+
+  ul, ol { margin: 0 0 16px; padding-left: 22px; }
+
+  li { margin-bottom: 7px; }
+
+  li > ul, li > ol { margin-top: 7px; }
+
+  a { color: var(--accent); }
+
+  strong { font-weight: 600; }
+
+  /* 状态提示条 */
+  .status {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-left-width: 4px;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #6b4a00;
+    margin-bottom: 24px;
+  }
+
+  .status .dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    margin-top: 8px;
+    border-radius: 50%;
+    background: #d9a13b;
+  }
+
+  .status p { margin: 0 0 4px; }
+  .status p:last-child { margin-bottom: 0; }
+
+  /* 依据条 */
+  .basis {
+    font-size: 14px;
+    color: var(--text-soft);
+    background: #fafbfc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 28px;
+    word-break: break-word;
+  }
+
+  .basis code {
+    font-size: 12.5px;
+    white-space: normal;
+    word-break: break-all;
+    display: inline-block;
+    margin-top: 2px;
+  }
+
+  /* 代码 */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0 0 20px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+      "Liberation Mono", monospace;
+    color: #24292f;
+    tab-size: 2;
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+      "Liberation Mono", monospace;
+    font-size: .88em;
+    background: #eef1f4;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    color: #b3261e;
+    word-break: break-word;
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  /* 表格 */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 0 0 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    min-width: 640px;
+  }
+
+  thead th {
+    background: #f2f4f7;
+    text-align: left;
+    font-weight: 600;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    color: #344054;
+  }
+
+  tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #eef1f4;
+    vertical-align: top;
+    line-height: 1.65;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  tbody tr:nth-child(even) { background: #fbfcfd; }
+
+  tbody td:first-child {
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .now-table tbody td:first-child { white-space: nowrap; }
+
+  .now-table td:nth-child(2) { width: 32%; }
+
+  .files-table tbody td:first-child { white-space: normal; word-break: break-all; font-weight: 600; }
+  .files-table td:nth-child(2) { white-space: nowrap; }
+
+  /* 编号问题 */
+  .questions {
+    counter-reset: question;
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .questions > li {
+    counter-increment: question;
+    position: relative;
+    padding: 11px 16px 11px 50px;
+    margin-bottom: 9px;
+    background: #fbfcfd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .questions > li::before {
+    content: counter(question);
+    position: absolute;
+    left: 15px;
+    top: 11px;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 审计方法步骤 */
+  .method {
+    counter-reset: method;
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .method > li {
+    counter-increment: method;
+    position: relative;
+    padding: 12px 16px 12px 52px;
+    margin-bottom: 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+  }
+
+  .method > li::before {
+    content: counter(method);
+    position: absolute;
+    left: 16px;
+    top: 13px;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 输出结构路径列表 */
+  .paths {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin: 0 0 20px;
+    padding: 16px 20px;
+    background: #fbfcfd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  .paths code {
+    display: inline-block;
+    word-break: break-all;
+  }
+
+  .paths .item { display: flex; gap: 10px; align-items: baseline; }
+
+  .paths .bullet {
+    flex: 0 0 auto;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* 提醒条 / 记录 */
+  .note {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fafbfc;
+    padding: 14px 20px;
+    margin: 16px 0;
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+
+  .note p { margin: 0 0 6px; }
+  .note p:last-child { margin-bottom: 0; }
+
+  /* 已确认信息条 */
+  .confirmed {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    border-left: 4px solid var(--ok);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #14532d;
+    margin-bottom: 20px;
+  }
+
+  .confirmed .check {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    border-radius: 50%;
+    background: var(--ok);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+
+  .confirmed p { margin: 0; }
+
+  /* 审计结论卡片 */
+  .conclusion-card {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    background: #fbfcfd;
+    padding: 16px 20px;
+    margin: 14px 0;
+  }
+
+  .conclusion-card h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+  }
+
+  .conclusion-card p:last-child { margin-bottom: 0; }
+
+  .badge {
+    display: inline-block;
+    background: var(--ok-bg);
+    color: var(--ok);
+    border: 1px solid var(--ok-border);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .badge.warn {
+    background: var(--warn-bg);
+    color: var(--warn);
+    border-color: var(--warn-border);
+  }
+
+  /* 待补信息 */
+  .todo {
+    counter-reset: todo;
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .todo > li {
+    counter-increment: todo;
+    position: relative;
+    padding: 11px 16px 11px 50px;
+    margin-bottom: 9px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--warn-border);
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  .todo > li::before {
+    content: counter(todo);
+    position: absolute;
+    left: 15px;
+    top: 11px;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    background: #d9a13b;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 响应式 */
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding: 20px 16px 64px;
+    }
+    .toc {
+      position: static;
+      max-height: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .doc { padding: 28px 22px 36px; }
+    h1 { font-size: 23px; }
+    h2 { font-size: 18px; }
+    .now-table td:nth-child(2) { width: auto; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .layout { display: block; max-width: none; padding: 0; }
+    .toc { display: none; }
+    .doc { border: none; box-shadow: none; padding: 0; border-radius: 0; }
+    pre, .table-wrap, .method > li, .questions > li, .todo > li { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ============ 目录 ============ -->
+  <nav class="toc" aria-label="文档目录">
+    <div class="toc-title">目录</div>
+    <a href="#s1">1. 目标与范围</a>
+    <a href="#s2">2. 前置条件</a>
+    <a href="#s3">3. 现状分析</a>
+    <a href="#s4">4. 方案设计</a>
+    <a href="#s4-1" class="sub">4.1 审计方法</a>
+    <a href="#s4-2" class="sub">4.2 输出结构</a>
+    <a href="#s4-3" class="sub">4.3 决策记录</a>
+    <a href="#s5">5. 文件变更清单</a>
+    <a href="#s6">6. 接口与类型变更</a>
+    <a href="#s7">7. 迁移步骤</a>
+    <a href="#s8">8. 测试计划</a>
+    <a href="#s9">9. 验收标准</a>
+    <a href="#s10">10. 风险与回滚</a>
+    <a href="#s11">11. 回复与审计结论</a>
+    <a href="#s11-1" class="sub">11.1 存量 Schema 与上传</a>
+    <a href="#s11-2" class="sub">11.2 第二套 UI</a>
+    <a href="#s11-3" class="sub">11.3 浏览器基线和锁文件</a>
+    <a href="#s11-4" class="sub">11.4 许可证与发布信息建议</a>
+    <a href="#s11-5" class="sub">11.5 待补信息</a>
+  </nav>
+
+  <!-- ============ 正文 ============ -->
+  <main>
+    <article class="doc">
+
+      <h1>步骤 01 需求与源码审计详细设计</h1>
+
+      <div class="status">
+        <span class="dot" aria-hidden="true"></span>
+        <div>
+          <p><strong>状态：已收到步骤 01 回复，待补齐审计样例与验证。</strong>依据 <code>00-migration-outline.md</code> 和 <code>form-builder-npm-requirements.md</code>。本阶段交付审计基线和迁移输入。</p>
+        </div>
+      </div>
+
+      <p class="basis">
+        <strong>依据：</strong>
+        <code>E:\Npm Public\tim-form-builder\docs\plan\00-migration-outline.md</code>；
+        <code>E:\Npm Public\tim-form-builder\docs\plan\form-builder-npm-requirements.md</code>。
+        本阶段交付审计基线和迁移输入。
+      </p>
+
+      <div class="confirmed">
+        <span class="check" aria-hidden="true">✓</span>
+        <p><strong>本轮回复要点：</strong>已收到存量 Schema 样例（14 个平铺字段）；上传作为独立任务仍纳入首发验收；第二套 UI 确认为 <strong>Element Plus</strong>；浏览器基线沿用 Chrome/Edge/Firefox/Safari 近两年版本；许可证建议 MIT。待补：嵌套/联动/上传样例、更旧浏览器要求、仓库地址与发布维护者。</p>
+      </div>
+
+      <!-- 1 -->
+      <h2 id="s1">1. 目标与范围</h2>
+
+      <p>核实现有 FormBuilder 的能力、依赖、数据行为与业务耦合，形成可用于步骤 02 公共协议设计的基线。首发限定 Vue 3 + Arco Design，包含上传和复杂联动；Vue 2 不支持。源码最终归属 <code>E:\Npm Public\tim-form-builder</code>，业务应用通过 npm 引入。Element 系列 UI 和 React + Ant Design 后续适配。</p>
+
+      <p>本步骤包含静态审查、样例收集方案、支持矩阵及风险记录。业务代码迁移、依赖安装、构建、发布和公共协议定稿均安排在后续步骤。</p>
+
+      <!-- 2 -->
+      <h2 id="s2">2. 前置条件</h2>
+
+      <ul>
+        <li>可读取 <code>E:\Workspace\E9\admin-app\e9tech\keystone-deliver-ui\src\components\FormBuilder</code> 及宿主项目依赖声明。</li>
+        <li>可取得脱敏的线上 Schema、上传返回结构、联动业务场景和业务应用构建配置。当前已确认存在存量 Schema，样例仍需收集。</li>
+        <li>包名为 <code>@tim/form-builder</code>，旧 Schema 兼容一个主版本周期。许可证建议 MIT，仓库地址与发布维护者待发布准备时落实。</li>
+      </ul>
+
+      <!-- 3 -->
+      <h2 id="s3">3. 现状分析</h2>
+
+      <p>以下为本次静态阅读所得。交互运行效果和线上数据仍需验证。</p>
+
+      <div class="table-wrap">
+        <table class="now-table">
+          <thead>
+            <tr>
+              <th>范围</th>
+              <th>源码依据</th>
+              <th>现状与迁移影响</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>设计器</td>
+              <td><code>FormDesign.vue</code>、<code>components/design-panel/</code>、<code>components/attribute-panel/</code></td>
+              <td>控件、画布、属性面板组合；使用 Vue provide/inject 共享状态。画布依赖 Arco、拖放组件和宿主样式。</td>
+            </tr>
+            <tr>
+              <td>字段</td>
+              <td><code>components/widgets-panel/widget.config.js</code>、<code>components/widget-renderer/field-widgets/</code></td>
+              <td>有输入、数字、标签、选择、单选、多选、开关、评分、滑块、日期、级联、上传、按钮、文本和分割线；栅格和标签页支持嵌套。各字段的属性面板与渲染映射需逐项核对。</td>
+            </tr>
+            <tr>
+              <td>数据流</td>
+              <td><code>FormRender.vue</code>、<code>hooks/context.js</code>、<code>hooks/widgets.js</code></td>
+              <td>用 uid 关联字段值；填写时原地写入 formModel，复制布局时递归重生成 uid。默认值在挂载时填充空位。目标公共 Schema 更新采用受控模式，填写值策略留到步骤 02 定义。</td>
+            </tr>
+            <tr>
+              <td>校验</td>
+              <td><code>components/widget-renderer/index.vue</code></td>
+              <td>Arco form-item 接收规则；支持 JSON 字符串或数组，过滤非法类型，自动补 required。隐藏字段不注册校验。校验失败的返回约定需在适配时保持或明确迁移。</td>
+            </tr>
+            <tr>
+              <td>上传</td>
+              <td><code>components/widget-renderer/field-widgets/upload-widget.vue</code>、<code>utils/method.js</code></td>
+              <td>依赖宿主 <code>getToken</code>、<code>fileUploadApi</code>、axios 和固定删除接口；处理进度、成功、失败与中止。应注入上传/删除服务，避免在 Schema 存储凭证。需核对失败重试、取消和并发状态。</td>
+            </tr>
+            <tr>
+              <td>数据源与联动</td>
+              <td><code>hooks/data-source.js</code>、<code>utils/constants.js</code>、<code>components/widgets-panel/widget.config.js</code></td>
+              <td>静态和 JSON 数据源有实现，remote/variable 尚有 TODO；<code>widgetActionConfig</code>、<code>dataSourcesConfig</code> 和部分字段 actions 已预留。复杂联动完整执行链尚未确认，首发需以业务场景补齐。</td>
+            </tr>
+            <tr>
+              <td>序列化</td>
+              <td><code>utils/serialize.js</code></td>
+              <td>展开 grid/tab，按 uid 筛选值并附带标签和选项，上传值转为 name/url；需区分公共值与业务提交格式。</td>
+            </tr>
+            <tr>
+              <td>宿主依赖</td>
+              <td><code>@/utils</code>、<code>@/locale</code>、<code>@/api/common</code>、<code>@/utils/auth</code></td>
+              <td>UID、剪贴板、国际化和请求服务需替换为包内实现或注入接口；检查全局 <code>$t</code>、图标、样式及自动导入。</td>
+            </tr>
+            <tr>
+              <td>构建</td>
+              <td><code>E:\Workspace\E9\admin-app\e9tech\keystone-deliver-ui\package.json</code></td>
+              <td>声明 Vue <code>~3.3.13</code>、Arco <code>^2.59.0</code>、Vite <code>^4.3.9</code>、vuedraggable <code>^4.1.0</code>；这些是宿主声明范围，实际安装版本需核对锁文件。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 4 -->
+      <h2 id="s4">4. 方案设计</h2>
+
+      <h3 id="s4-1">4.1 审计方法</h3>
+
+      <ol class="method">
+        <li>建立字段矩阵，按类型记录配置入口、渲染组件、默认值、值类型、校验、禁用/隐藏、嵌套、依赖和已知问题。逐项对照控件注册、属性面板与渲染映射。</li>
+        <li>建立依赖矩阵，记录来源、用途、是否公开依赖、目标处理方式和验证责任。检查别名、全局组件、图标、样式变量、国际化及构建插件。</li>
+        <li>收集脱敏 Schema，覆盖普通字段、嵌套栅格/标签、上传、联动和历史规则。记录来源版本、预期值和渲染结果，保留原始样例用于后续迁移验证。</li>
+        <li>对上传及联动建立场景表。上传覆盖成功、失败、取消、删除、已有文件回显与多文件；联动覆盖字段变更触发显隐、禁用、选项刷新、值清理和异步响应乱序。逐项区分现有行为与新增需求。</li>
+        <li>与业务构建配置对照，记录 Vue/Arco 版本、浏览器要求、ESM 消费方式和 Node 工具版本。以现代浏览器近两年版本、当前 Node LTS 为建议范围，核对后定稿。</li>
+      </ol>
+
+      <h3 id="s4-2">4.2 输出结构</h3>
+
+      <p>计划将审计结果保存至 <code>E:\Npm Public\tim-form-builder\docs\analyze\</code>，包括：</p>
+
+      <div class="paths">
+        <div class="item"><span class="bullet">•</span><code>form-builder-capability-matrix.md</code></div>
+        <div class="item"><span class="bullet">•</span><code>form-builder-dependency-audit.md</code></div>
+        <div class="item"><span class="bullet">•</span><code>form-builder-upload-linkage.md</code></div>
+        <div class="item"><span class="bullet">•</span><code>form-builder-compatibility.md</code></div>
+      </div>
+
+      <p>脱敏样例建议放入同目录的 <code>fixtures</code> 子目录。以上为实施步骤 01 时的计划产出。</p>
+
+      <h3 id="s4-3">4.3 决策记录</h3>
+
+      <p>每条能力标记为保留、改造、待确认或延期，写明源码位置、原因和后续步骤。上传与复杂联动可以拆成独立任务，并在首发验收前完成。UI 专有配置标明适配器归属。审计发现的协议问题交给步骤 02 定义。</p>
+
+      <!-- 5 -->
+      <h2 id="s5">5. 文件变更清单</h2>
+
+      <div class="table-wrap">
+        <table class="files-table">
+          <thead>
+            <tr>
+              <th>路径</th>
+              <th>计划动作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>E:\Npm Public\tim-form-builder\docs\analyze\form-builder-capability-matrix.md</code></td>
+              <td>新增字段与布局能力矩阵</td>
+            </tr>
+            <tr>
+              <td><code>E:\Npm Public\tim-form-builder\docs\analyze\form-builder-dependency-audit.md</code></td>
+              <td>新增依赖与业务耦合清单</td>
+            </tr>
+            <tr>
+              <td><code>E:\Npm Public\tim-form-builder\docs\analyze\form-builder-upload-linkage.md</code></td>
+              <td>新增上传和联动场景及差距清单</td>
+            </tr>
+            <tr>
+              <td><code>E:\Npm Public\tim-form-builder\docs\analyze\form-builder-compatibility.md</code></td>
+              <td>新增版本与环境基线</td>
+            </tr>
+            <tr>
+              <td><code>E:\Npm Public\tim-form-builder\docs\analyze\fixtures</code></td>
+              <td>收集脱敏 Schema 样例</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 6 -->
+      <h2 id="s6">6. 接口与类型变更</h2>
+
+      <p>本步骤不修改公共接口。记录现有 <code>schema</code>、<code>formModel</code>、<code>disabled</code>、<code>upload-status</code>、<code>getSchema</code>、<code>validate</code> 和 <code>getValue</code> 的输入输出与边界，供步骤 02 定义受控事件、值更新和服务注入契约。</p>
+
+      <!-- 7 -->
+      <h2 id="s7">7. 迁移步骤</h2>
+
+      <ol>
+        <li>按源码目录建立能力清单并标注证据。</li>
+        <li>收集业务调用、脱敏 Schema、上传和联动场景。</li>
+        <li>核对宿主依赖与版本，整理首发差距和适配边界。</li>
+        <li>审阅基线，记录未决事项及责任人，交给步骤 02。</li>
+      </ol>
+
+      <!-- 8 -->
+      <h2 id="s8">8. 测试计划</h2>
+
+      <p>本阶段制定验证用例。后续实现需覆盖默认值不覆盖已有值、隐藏与禁用、嵌套 uid、规则解析、上传生命周期、联动循环和异步竞态、旧 Schema 迁移与序列化。审计阶段记录现有行为的证据与无法静态确认的项目，供后续自动化测试使用。</p>
+
+      <!-- 9 -->
+      <h2 id="s9">9. 验收标准</h2>
+
+      <ul>
+        <li>所有内置字段和布局均有配置、渲染、数据行为及依赖记录。</li>
+        <li>上传和复杂联动均有首发场景清单、现状差距及任务归属。</li>
+        <li>至少覆盖普通、嵌套、上传、联动和历史规则的脱敏样例；缺失样例明确标记阻塞项。</li>
+        <li>版本矩阵区分声明版本、锁定版本与待验证版本，标明 ESM 和浏览器基线。</li>
+        <li>每个业务耦合点有处理建议，步骤 02 所需决策可追溯。</li>
+      </ul>
+
+      <!-- 10 -->
+      <h2 id="s10">10. 风险与回滚</h2>
+
+      <p>线上样例可能包含个人信息、地址或凭证，收集前须脱敏。联动配置存在不代表运行链已完整实现，须结合业务场景核实。源码审计发现的行为需经运行验证才能承诺兼容。本阶段仅产生文档和脱敏样例，错误记录可通过版本控制修订。</p>
+
+      <!-- 11 -->
+      <h2 id="s11">11. 回复与审计结论</h2>
+
+      <h3 id="s11-1">11.1 存量 Schema 与上传</h3>
+
+      <p>已收到 <code>E:\Npm Public\tim-form-builder\docs\prompt\需求与源码审计详细设计的回复.txt</code> 中的 JSON 样例。它包含 14 个平铺字段，覆盖输入、选择、日期、级联、展示和上传，上传配置为默认占位。可作为旧格式迁移的基础样例。样例未覆盖 grid/tab 嵌套、实际上传响应和复杂联动，后续需补充对应业务样例或记录为待验证项。</p>
+
+      <p>上传后续作为独立任务处理，仍列入首发验收范围。步骤 01 记录现有上传耦合和待补场景，后续任务负责服务注入、进度、失败、取消、删除和回显。复杂联动也应收集触发条件、目标字段、执行顺序及异步行为。</p>
+
+      <h3 id="s11-2">11.2 第二套 UI</h3>
+
+      <p>已确认选择 Element Plus，面向 Vue 3。后续适配器、包命名和支持矩阵统一使用 Element Plus。首发仍为 Arco Design。 <span class="badge">已确认</span></p>
+
+      <h3 id="s11-3">11.3 浏览器基线和锁文件</h3>
+
+      <p>浏览器基线指业务承诺支持的浏览器及最低版本。它决定组件能否使用某些语法、浏览器 API 和 CSS 特性。构建目标只说明编译配置，不能单独证明浏览器实际支持范围。</p>
+
+      <p>锁文件记录依赖解析后的具体版本。<code>E:\Workspace\E9\admin-app\e9tech\keystone-deliver-ui\pnpm-lock.yaml</code> 已存在，锁文件格式为 9.0。可用它核实 Vue、Arco、拖放等依赖的实际锁定版本。<code>E:\Workspace\E9\admin-app\e9tech\keystone-deliver-ui\vite.config.js</code> 中构建目标为 <code>es2019</code>。业务是否有单独的最低浏览器承诺仍需确认。</p>
+
+      <p>建议沿用已讨论的 Chrome、Edge、Firefox、Safari 近两年版本作为首发目标。审计时记录具体最低版本，检查宿主构建配置和浏览器 API 使用情况。Node 使用当前 LTS 进行开发和 CI，具体版本通过项目工具配置固定。无需提交锁文件内容到对外发布包。</p>
+
+      <h3 id="s11-4">11.4 许可证与发布信息建议</h3>
+
+      <p>建议采用 MIT，参考 <code>E:\Npm Public\tunnel-template\packages\core\package.json</code> 的 MIT 和公开发布配置。发布包建议设置 <code>publishConfig.access</code> 为 <code>public</code>。本项目仓库地址应填写自身真实地址，发布维护者以实际 npm 账号或组织为准。许可证最终采用与否、仓库地址和维护者信息可在发布准备阶段确认。凭证由维护者安全配置。 <span class="badge warn">待确认</span></p>
+
+      <h3 id="s11-5">11.5 待补信息</h3>
+
+      <ol class="todo">
+        <li>可提供脱敏的栅格/标签页、联动和实际上传响应样例时，补入审计基线。</li>
+        <li>若业务有比近两年版本更旧的浏览器要求，请提供最低版本。</li>
+        <li>确认是否采用 MIT，并在发布准备前补充本项目仓库地址与 npm 发布维护者。</li>
+      </ol>
+
+      <div class="note">
+        <p><strong>审阅边界：</strong>本阶段只产生审计文档与脱敏样例，不修改公共接口、不迁移业务代码、不执行构建与发布。待补信息与上述结论经确认后，作为步骤 02 公共协议与 API 定义的输入。</p>
+      </div>
+
+    </article>
+  </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>表单设计器 npm 化改造大纲（决策记录已更新）</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --text: #1f2328;
+    --text-soft: #57606a;
+    --border: #e3e6ea;
+    --accent: #2563eb;
+    --accent-soft: #eff4ff;
+    --warn-bg: #fff8e6;
+    --warn-border: #f0c36d;
+    --warn: #b45309;
+    --code-bg: #f3f5f7;
+    --ok: #1a7f37;
+    --ok-bg: #e9f7ee;
+    --ok-border: #9fd6b3;
+    --edge: #94a3b8;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 32px;
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 32px 24px 96px;
+  }
+
+  /* ---------- 侧边目录 ---------- */
+  .toc {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    font-size: 13.5px;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .toc-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .toc a {
+    display: block;
+    padding: 5px 10px;
+    color: var(--text-soft);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    border-radius: 0 4px 4px 0;
+    transition: all .15s ease;
+  }
+
+  .toc a:hover {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+  }
+
+  .toc .sub { padding-left: 22px; font-size: 12.5px; }
+
+  /* ---------- 正文 ---------- */
+  main { min-width: 0; }
+
+  .doc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 44px 48px 52px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .04);
+  }
+
+  h1 {
+    font-size: 28px;
+    line-height: 1.35;
+    margin: 0 0 18px;
+    letter-spacing: -.01em;
+    font-weight: 700;
+  }
+
+  h2 {
+    font-size: 20px;
+    margin: 44px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    letter-spacing: -.01em;
+    scroll-margin-top: 24px;
+  }
+
+  h3 {
+    font-size: 16px;
+    margin: 28px 0 10px;
+    font-weight: 700;
+    color: #2c3338;
+    scroll-margin-top: 24px;
+  }
+
+  p { margin: 0 0 14px; }
+
+  ul, ol { margin: 0 0 16px; padding-left: 22px; }
+
+  li { margin-bottom: 7px; }
+
+  li > ul, li > ol { margin-top: 7px; }
+
+  a { color: var(--accent); }
+
+  strong { font-weight: 600; }
+
+  /* 状态提示条 */
+  .status {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-left-width: 4px;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #6b4a00;
+    margin-bottom: 24px;
+  }
+
+  .status .dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    margin-top: 8px;
+    border-radius: 50%;
+    background: #d9a13b;
+  }
+
+  .status p { margin: 0 0 4px; }
+  .status p:last-child { margin-bottom: 0; }
+
+  .basis {
+    font-size: 14px;
+    color: var(--text-soft);
+    background: #fafbfc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 26px;
+    word-break: break-word;
+  }
+
+  .basis code {
+    font-size: 12.5px;
+    white-space: normal;
+    word-break: break-all;
+    display: inline-block;
+    margin-top: 2px;
+  }
+
+  /* 已确认事项条 */
+  .confirmed {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    border-left: 4px solid var(--ok);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #14532d;
+    margin-bottom: 20px;
+  }
+
+  .confirmed .check {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    border-radius: 50%;
+    background: var(--ok);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+
+  .confirmed p { margin: 0; }
+
+  .badge {
+    display: inline-block;
+    background: var(--ok-bg);
+    color: var(--ok);
+    border: 1px solid var(--ok-border);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .badge.warn {
+    background: var(--warn-bg);
+    color: var(--warn);
+    border-color: var(--warn-border);
+  }
+
+  .badge.info {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: #cfdefc;
+  }
+
+  /* 表格 */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 0 0 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    min-width: 620px;
+  }
+
+  thead th {
+    background: #f2f4f7;
+    text-align: left;
+    font-weight: 600;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    color: #344054;
+  }
+
+  tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #eef1f4;
+    vertical-align: top;
+    line-height: 1.65;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  tbody tr:nth-child(even) { background: #fbfcfd; }
+
+  tbody td:first-child {
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* 代码 */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0 0 20px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+      "Liberation Mono", monospace;
+    color: #24292f;
+    tab-size: 2;
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+      "Liberation Mono", monospace;
+    font-size: .88em;
+    background: #eef1f4;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    color: #b3261e;
+    word-break: break-word;
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  /* 依赖关系图 */
+  figure { margin: 0 0 20px; }
+
+  .diagram {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fbfcfd;
+    padding: 14px;
+    overflow-x: auto;
+  }
+
+  .diagram svg {
+    display: block;
+    width: 100%;
+    min-width: 760px;
+    height: auto;
+  }
+
+  .diagram svg text {
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    fill: var(--text);
+    text-anchor: middle;
+    dominant-baseline: middle;
+  }
+
+  .diagram svg .node rect {
+    fill: #ffffff;
+    stroke: #cbd5e1;
+    stroke-width: 1.5;
+  }
+
+  .diagram svg .node.accent rect {
+    fill: var(--accent-soft);
+    stroke: #93b4f5;
+  }
+
+  .diagram svg .edge {
+    fill: none;
+    stroke: var(--edge);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  figcaption {
+    font-size: 13px;
+    color: var(--text-soft);
+    margin-top: 8px;
+    padding-left: 2px;
+  }
+
+  details {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    background: #fff;
+    margin-bottom: 20px;
+  }
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--text-soft);
+    user-select: none;
+  }
+
+  details pre { margin: 12px 0 0; font-size: 12.5px; }
+
+  /* 步骤摘要卡片 */
+  .step-card {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    background: #fbfcfd;
+    padding: 16px 20px;
+    margin: 14px 0;
+  }
+
+  .step-card h3 { margin: 0 0 12px; font-size: 16px; }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 7px 16px;
+    margin: 0;
+  }
+
+  .meta-grid dt {
+    color: var(--text-soft);
+    font-weight: 600;
+    font-size: 13.5px;
+  }
+
+  .meta-grid dd { margin: 0; font-size: 14px; }
+
+  /* 编号问题 */
+  .questions {
+    counter-reset: question;
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .questions > li {
+    counter-increment: question;
+    position: relative;
+    padding: 11px 16px 11px 50px;
+    margin-bottom: 9px;
+    background: #fbfcfd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .questions > li::before {
+    content: counter(question);
+    position: absolute;
+    left: 15px;
+    top: 11px;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 待确认事项卡片（最新回复） */
+  .pending-list {
+    counter-reset: pending;
+    list-style: none;
+    padding-left: 0;
+    margin: 0 0 20px;
+  }
+
+  .pending-list > li {
+    counter-increment: pending;
+    position: relative;
+    padding: 16px 20px 16px 58px;
+    margin-bottom: 14px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .03);
+  }
+
+  .pending-list > li::before {
+    content: counter(pending);
+    position: absolute;
+    left: 18px;
+    top: 17px;
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  .pending-list .ptitle {
+    display: block;
+    font-weight: 700;
+    font-size: 15px;
+    color: #17327a;
+    margin-bottom: 6px;
+  }
+
+  .pending-list p { margin: 0 0 8px; font-size: 14px; }
+  .pending-list p:last-child { margin-bottom: 0; }
+
+  /* 回复说明卡片 */
+  .round-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fbfcfd;
+    padding: 18px 22px;
+    margin: 16px 0;
+  }
+
+  .round-card h3 {
+    margin: 0 0 10px;
+    font-size: 15.5px;
+    color: #1f3a8a;
+  }
+
+  .round-card p:last-child { margin-bottom: 0; }
+
+  .round-card ul { margin-bottom: 0; }
+
+  /* 本轮回复记录 */
+  .record {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fbfcfd;
+    padding: 16px 22px;
+    margin: 18px 0;
+  }
+
+  .record h3 { margin: 0 0 10px; font-size: 15.5px; }
+
+  .record ul { margin-bottom: 0; }
+
+  .note {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fafbfc;
+    padding: 14px 20px;
+    margin: 16px 0;
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+
+  .note p { margin: 0 0 6px; }
+  .note p:last-child { margin-bottom: 0; }
+
+  /* 审阅边界 */
+  .boundary {
+    display: flex;
+    gap: 12px;
+    margin-top: 36px;
+    padding: 16px 20px;
+    background: var(--accent-soft);
+    border: 1px solid #cfdefc;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    font-size: 14px;
+    color: #23408e;
+    scroll-margin-top: 24px;
+  }
+
+  .boundary p { margin: 0; }
+
+  .boundary strong { color: #17327a; }
+
+  /* 响应式 */
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding: 20px 16px 64px;
+    }
+    .toc {
+      position: static;
+      max-height: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .doc { padding: 28px 22px 36px; }
+    h1 { font-size: 23px; }
+    h2 { font-size: 18px; }
+    .meta-grid { grid-template-columns: 1fr; gap: 2px 0; }
+    .meta-grid dt { margin-top: 8px; }
+    .meta-grid dt:first-child { margin-top: 0; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .layout { display: block; max-width: none; padding: 0; }
+    .toc, details { display: none; }
+    .doc { border: none; box-shadow: none; padding: 0; border-radius: 0; }
+    pre, .table-wrap, .step-card, .round-card, .pending-list > li { page-break-inside: avoid; }
+    .diagram { overflow: visible; }
+    .diagram svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ============ 目录 ============ -->
+  <nav class="toc" aria-label="文档目录">
+    <div class="toc-title">目录</div>
+    <a href="#s1">1. 背景与目标</a>
+    <a href="#s2">2. 改造范围与非目标</a>
+    <a href="#s3">3. 关键约束与假设</a>
+    <a href="#s4">4. 步骤拆分总览</a>
+    <a href="#s5">5. 步骤依赖关系</a>
+    <a href="#s6">6. 每步摘要</a>
+    <a href="#s7">7. 里程碑与建议执行顺序</a>
+    <a href="#s8">8. 横向工程考虑</a>
+    <a href="#s9">9. 待确认问题</a>
+    <a href="#round">回复记录与补充说明</a>
+    <a href="#schema-mode" class="sub">Schema 更新模式</a>
+    <a href="#cross-framework" class="sub">跨 Vue/React 共用 Schema</a>
+    <a href="#build-format" class="sub">构建格式和运行环境建议</a>
+    <a href="#pending">待确认事项（已按第三次回复更新）</a>
+    <a href="#round-record" class="sub">本轮回复记录</a>
+    <a href="#boundary">审阅边界</a>
+  </nav>
+
+  <!-- ============ 正文 ============ -->
+  <main>
+    <article class="doc">
+
+      <h1>表单设计器 npm 化改造大纲</h1>
+
+      <div class="status">
+        <span class="dot" aria-hidden="true"></span>
+        <div>
+          <p><strong>状态：根据首轮回复更新，待确认大纲。</strong>本文仅拆分实施步骤与审阅边界，不包含各步骤详细设计。</p>
+          <p>决策记录已按第三次回复更新，并补充 MIT 许可证建议，详见文末“待确认事项”与“本轮回复记录”。</p>
+        </div>
+      </div>
+
+      <p class="basis">
+        <strong>依据：</strong>
+        <a href="file:///E:/Npm%20Public/tim-form-builder/docs/plan/form-builder-npm-requirements.md">需求文档</a>；
+        <strong>组件源码位置：</strong>
+        <code>E:\Workspace\E9\admin-app\e9tech\keystone-deliver-ui\src\components\FormBuilder</code>。
+      </p>
+
+      <div class="confirmed">
+        <span class="check" aria-hidden="true">✓</span>
+        <p><strong>已确认：</strong>首发 Vue 3 + Arco Design，Vue 2 不支持；源码和 npm 工程在本仓库，业务仓库通过 npm 安装；后续 UI 优先 Element UI；React 目标为 Ant Design；上传和复杂联动是首发要求（复杂时可拆成独立实施任务）；移动端排后。</p>
+      </div>
+
+      <!-- 1 -->
+      <h2 id="s1">1. 背景与目标</h2>
+
+      <p>当前表单设计器已具备 Vue + Arco Design 下的设计器、渲染器、常见字段与表单行为，但实现仍处于业务项目组件目录中。目标是将其演进为可独立安装、集成、升级和维护的 npm 产品，先建立稳定的 Vue 3 + Arco 首发版本，再以适配器和共享 Schema 支持其他 UI 库及 React。</p>
+
+      <p>改造完成后，消费者应能够安装所需包，在应用中编辑和渲染版本化 Schema，扩展自定义字段/布局，并获得明确的类型、兼容范围、文档和发布/回滚流程。</p>
+
+      <!-- 2 -->
+      <h2 id="s2">2. 改造范围与非目标</h2>
+
+      <h3>范围</h3>
+      <ul>
+        <li>需求与现有实现审计，明确公共行为、Schema 和支持矩阵。</li>
+        <li>架构分层：协议/核心、框架集成、UI 适配器、设计器与渲染器。</li>
+        <li>npm 包边界、构建产物、入口、类型、样式、peerDependencies 和按需使用策略。</li>
+        <li>受控 Schema 更新、版本迁移、自定义扩展及表单方法契约。</li>
+        <li>首发 Vue 3 + Arco；后续优先适配 Element UI；React 目标为 Ant Design。</li>
+        <li>测试、兼容性验证、CI、发布、文档、版本升级和回滚方案。</li>
+      </ul>
+
+      <h3>非目标（本轮规划不承诺首发交付）</h3>
+      <ul>
+        <li>首发同时支持所有 Vue/React 版本及所有 UI 框架。</li>
+        <li>移动端设计器、AI 表单生成、云端表单管理平台或服务端运行时。</li>
+        <li>为不同 UI 库保证完全相同的视觉效果或覆盖其全部专有能力。</li>
+        <li>未经单独评估即重写全部设计器交互或业务控件。</li>
+      </ul>
+
+      <!-- 3 -->
+      <h2 id="s3">3. 关键约束与假设</h2>
+
+      <ul>
+        <li>源码与 npm 工程位于本仓库，业务仓库后续通过 npm 安装使用。 <span class="badge">已确认</span></li>
+        <li>首发仅支持 Vue 3 + Arco Design，Vue 2 明确不纳入。 <span class="badge">已确认</span></li>
+        <li>公共 Schema 必须框架/UI 无关、带版本标识，并有迁移与未知字段处理策略。 <span class="badge">已确认</span></li>
+        <li>当前组件会原地修改传入 Schema/formModel；产品化方向建议公共 API 转向受控变更或明示可变模式，兼容策略待确认。 <span class="badge">已接受受控更新</span></li>
+        <li>上传、校验、异步数据源和联动存在宿主应用依赖，需通过接口/适配器注入。</li>
+        <li>Vue 与 React 视图层分别原生实现；共享协议和核心行为，不以跨框架复用视图组件为目标。 <span class="badge">已确认</span></li>
+        <li>发布包需遵循 semver，明确许可证、包作用域、浏览器与宿主框架版本支持。</li>
+      </ul>
+
+      <!-- 4 -->
+      <h2 id="s4">4. 步骤拆分总览</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>编号</th>
+              <th>步骤</th>
+              <th>一句话目标</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>01</td>
+              <td>需求与源码审计</td>
+              <td>把现有能力、依赖、边界和目标支持矩阵核实成可冻结基线。</td>
+            </tr>
+            <tr>
+              <td>02</td>
+              <td>公共协议与 API 定义</td>
+              <td>定义版本化 Schema、扩展点、数据流及框架/UI 适配契约。</td>
+            </tr>
+            <tr>
+              <td>03</td>
+              <td>包架构与代码分层</td>
+              <td>建立核心、Vue 集成、UI 适配器和组件视图的清晰边界。</td>
+            </tr>
+            <tr>
+              <td>04</td>
+              <td>构建、入口与类型系统</td>
+              <td>产出可被 npm 消费的模块、类型、样式入口及正确依赖声明。</td>
+            </tr>
+            <tr>
+              <td>05</td>
+              <td>兼容性与扩展适配</td>
+              <td>验证首发 Vue + Arco，并规划 Element UI 与 React + Ant Design 适配及 Schema 互通。</td>
+            </tr>
+            <tr>
+              <td>06</td>
+              <td>质量验证与 CI</td>
+              <td>建立协议、组件、打包和兼容性检查的自动化门禁。</td>
+            </tr>
+            <tr>
+              <td>07</td>
+              <td>文档、发布与回滚</td>
+              <td>形成可复现接入文档、版本发布和故障回退流程。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 5 -->
+      <h2 id="s5">5. 步骤依赖关系</h2>
+
+      <figure>
+        <div class="diagram">
+          <svg viewBox="0 0 980 330" role="img" aria-labelledby="diagramTitle diagramDesc">
+            <title id="diagramTitle">步骤依赖关系图</title>
+            <desc id="diagramDesc">01 指向 02，02 指向 03；03 分支到 04 和 05；04 和 05 汇合到 06；06 指向 07。</desc>
+
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+                      markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"></path>
+              </marker>
+            </defs>
+
+            <g class="edge">
+              <path d="M 230 49 H 290" marker-end="url(#arrow)"></path>
+              <path d="M 490 49 H 550" marker-end="url(#arrow)"></path>
+
+              <path d="M 650 76 V 110 H 570 V 148" marker-end="url(#arrow)"></path>
+              <path d="M 650 110 H 850 V 148" marker-end="url(#arrow)"></path>
+
+              <path d="M 570 202 V 250" marker-end="url(#arrow)"></path>
+              <path d="M 850 202 V 226 H 630 V 250" marker-end="url(#arrow)"></path>
+
+              <path d="M 670 277 H 750" marker-end="url(#arrow)"></path>
+            </g>
+
+            <g class="node">
+              <rect x="30" y="22" width="200" height="54" rx="10"></rect>
+              <text x="130" y="49">01 需求与源码审计</text>
+            </g>
+            <g class="node">
+              <rect x="290" y="22" width="200" height="54" rx="10"></rect>
+              <text x="390" y="49">02 公共协议与 API 定义</text>
+            </g>
+            <g class="node accent">
+              <rect x="550" y="22" width="200" height="54" rx="10"></rect>
+              <text x="650" y="49">03 包架构与代码分层</text>
+            </g>
+
+            <g class="node">
+              <rect x="470" y="148" width="200" height="54" rx="10"></rect>
+              <text x="570" y="175">04 构建、入口与类型系统</text>
+            </g>
+            <g class="node">
+              <rect x="750" y="148" width="200" height="54" rx="10"></rect>
+              <text x="850" y="175">05 兼容性与扩展适配</text>
+            </g>
+
+            <g class="node">
+              <rect x="470" y="250" width="200" height="54" rx="10"></rect>
+              <text x="570" y="277">06 质量验证与 CI</text>
+            </g>
+            <g class="node accent">
+              <rect x="750" y="250" width="200" height="54" rx="10"></rect>
+              <text x="850" y="277">07 文档、发布与回滚</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption>步骤依赖关系：03 之后可并行设计 04 与 05，最终汇合至 06、07。</figcaption>
+      </figure>
+
+      <details>
+        <summary>查看 Mermaid 源码</summary>
+        <pre><code>flowchart TD
+  S01[01 需求与源码审计] --&gt; S02[02 公共协议与 API 定义]
+  S02 --&gt; S03[03 包架构与代码分层]
+  S03 --&gt; S04[04 构建、入口与类型系统]
+  S03 --&gt; S05[05 兼容性与扩展适配]
+  S04 --&gt; S06[06 质量验证与 CI]
+  S05 --&gt; S06
+  S06 --&gt; S07[07 文档、发布与回滚]</code></pre>
+      </details>
+
+      <p>步骤 01、02 完成评审后再冻结实施边界；步骤 04 与步骤 05 可在架构边界稳定后并行设计，但集成验收依赖两者完成。</p>
+
+      <!-- 6 -->
+      <h2 id="s6">6. 每步摘要</h2>
+
+      <section class="step-card" id="step01">
+        <h3>01 — 需求与源码审计</h3>
+        <dl class="meta-grid">
+          <dt>输入/前置条件</dt>
+          <dd>需求文档及当前 FormBuilder 源码；确认可访问业务仓库和目标 Vue/Arco 版本。</dd>
+          <dt>核心变更</dt>
+          <dd>盘点组件、控件、Schema 实例、交互、依赖、样式、校验/上传/数据源行为、测试与构建现状；标记业务耦合和兼容性风险。</dd>
+          <dt>主要产出</dt>
+          <dd>能力清单、依赖清单、Schema 样例、当前行为基线、首发支持矩阵建议。</dd>
+          <dt>验收标准</dt>
+          <dd>核心交互和公共行为均有记录；每项纳入/排除能力有理由；未知项列为决策，不臆测。</dd>
+          <dt>主要风险</dt>
+          <dd>只审计入口而遗漏深层控件或业务依赖；通过全量源码与宿主项目用例审阅缓解。</dd>
+        </dl>
+      </section>
+
+      <section class="step-card" id="step02">
+        <h3>02 — 公共协议与 API 定义</h3>
+        <dl class="meta-grid">
+          <dt>输入/前置条件</dt>
+          <dd>步骤 01 能力基线和产品方向评审结论。</dd>
+          <dt>核心变更</dt>
+          <dd>定义 Schema 版本与字段/布局/校验语义、迁移策略、受控更新、渲染器方法、错误与扩展注册契约。</dd>
+          <dt>主要产出</dt>
+          <dd>Schema/API 规范、版本兼容规则、扩展接口草案、旧 Schema 迁移示例。</dd>
+          <dt>验收标准</dt>
+          <dd>设计器、渲染器及未来 Vue/React 实现可用同一协议描述约定场景；默认值、隐藏、禁用、校验与值收集语义无歧义。</dd>
+          <dt>主要风险</dt>
+          <dd>过早承诺难以跨 UI 的专有属性；以核心通用语义加适配器扩展字段并标注能力差异。</dd>
+        </dl>
+      </section>
+
+      <section class="step-card" id="step03">
+        <h3>03 — 包架构与代码分层</h3>
+        <dl class="meta-grid">
+          <dt>输入/前置条件</dt>
+          <dd>获批的协议/API 草案与目标包命名方向。</dd>
+          <dt>核心变更</dt>
+          <dd>划分核心协议、Vue 设计器/渲染器、UI 适配器及可选 React 包；明确样式、依赖方向、源码归属和版本协同策略。</dd>
+          <dt>主要产出</dt>
+          <dd>包/目录拓扑、依赖图、公开/内部模块边界、迁移路线。</dd>
+          <dt>验收标准</dt>
+          <dd>核心不导入具体框架/UI；适配器依赖方向单向；消费者可仅安装需要的框架和 UI 包。</dd>
+          <dt>主要风险</dt>
+          <dd>包拆分过细增加维护负担，或过粗造成运行时耦合；以首发消费者体验和后续组合方式评审边界。</dd>
+        </dl>
+      </section>
+
+      <section class="step-card" id="step04">
+        <h3>04 — 构建、入口与类型系统</h3>
+        <dl class="meta-grid">
+          <dt>输入/前置条件</dt>
+          <dd>步骤 03 包边界和目标消费者模块环境结论。</dd>
+          <dt>核心变更</dt>
+          <dd>规划 ESM（建议首发）/CJS（仅在旧消费者确有需求时增加）、导出映射、类型声明、样式资源、外部化依赖、Tree-shaking 与 peerDependencies。</dd>
+          <dt>主要产出</dt>
+          <dd>可安装包产物规范、导出 API 清单、类型声明和包体/依赖检查规则。</dd>
+          <dt>验收标准</dt>
+          <dd>Vue + Arco 示例项目能从包入口导入组件、类型和样式；不需要的框架/UI 不被核心包强制安装。</dd>
+          <dt>主要风险</dt>
+          <dd>不同打包器对 Vue SFC、CSS 和条件导出的解析差异；以目标消费者矩阵验证产物。</dd>
+        </dl>
+      </section>
+
+      <section class="step-card" id="step05">
+        <h3>05 — 兼容性与扩展适配</h3>
+        <dl class="meta-grid">
+          <dt>输入/前置条件</dt>
+          <dd>步骤 02 协议和步骤 03 分层方案。</dd>
+          <dt>核心变更</dt>
+          <dd>定义 UI 组件映射、属性/事件/值转换、校验、布局、上传及自定义字段接入方式；规划第二 UI 与 React 的验证切片。</dd>
+          <dt>主要产出</dt>
+          <dd>首发 Arco 适配器能力表、扩展示例、第二适配器/React 概念验证范围及跨端一致性准则。</dd>
+          <dt>验收标准</dt>
+          <dd>支持控件均有映射或明确不支持行为；同 Schema 在目标端的关键数据语义一致；差异可被消费者识别。</dd>
+          <dt>主要风险</dt>
+          <dd>各 UI 表单模型/校验语义差异导致抽象失真；先以常用字段垂直切片验证协议，再扩展覆盖面。</dd>
+        </dl>
+      </section>
+
+      <section class="step-card" id="step06">
+        <h3>06 — 质量验证与 CI</h3>
+        <dl class="meta-grid">
+          <dt>输入/前置条件</dt>
+          <dd>包结构、产物和支持矩阵明确，首发功能具备可验证实现计划。</dd>
+          <dt>核心变更</dt>
+          <dd>规划 Schema 单元/迁移测试、组件集成测试、类型检查、打包消费测试、兼容性矩阵和 CI 门禁。</dd>
+          <dt>主要产出</dt>
+          <dd>自动化验证分层、CI 检查项、发布前验收清单及兼容性报告模板。</dd>
+          <dt>验收标准</dt>
+          <dd>关键 Schema 迁移和字段行为有覆盖；CI 能验证构建产物可安装导入；受支持环境有明确通过结果。</dd>
+          <dt>主要风险</dt>
+          <dd>矩阵膨胀造成维护成本；按承诺支持版本设主路径，其他环境按需抽样验证。</dd>
+        </dl>
+      </section>
+
+      <section class="step-card" id="step07">
+        <h3>07 — 文档、发布与回滚</h3>
+        <dl class="meta-grid">
+          <dt>输入/前置条件</dt>
+          <dd>通过步骤 06 验证，发布包元数据、许可证和 npm 权限已确认。</dd>
+          <dt>核心变更</dt>
+          <dd>编写安装、快速开始、扩展、迁移、兼容矩阵和故障排查；定义版本/changelog、预发布验证、正式发布、弃用及回滚流程。</dd>
+          <dt>主要产出</dt>
+          <dd>消费者文档、示例工程、发布清单、版本策略和回滚手册。</dd>
+          <dt>验收标准</dt>
+          <dd>新用户可按文档独立完成安装与设计/渲染；发布制品可追溯；发现问题可停止推广并发布修复/回退版本。</dd>
+          <dt>主要风险</dt>
+          <dd>Schema 变更造成已保存表单无法读取；通过迁移兼容、预发布验证和明确的破坏性变更策略控制。</dd>
+        </dl>
+      </section>
+
+      <!-- 7 -->
+      <h2 id="s7">7. 里程碑与建议执行顺序</h2>
+
+      <ol>
+        <li><strong>M1 基线评审：</strong>完成步骤 01，确认首发用户、源码基线和范围。</li>
+        <li><strong>M2 契约冻结：</strong>完成步骤 02，审阅 Schema、API 和兼容策略。</li>
+        <li><strong>M3 可消费架构：</strong>完成步骤 03、04，形成可安装的首发包结构及类型/入口方案。</li>
+        <li><strong>M4 适配验证：</strong>完成步骤 05，先完成 Vue + Arco 首发适配，并确定第二 UI/React 后续范围。</li>
+        <li><strong>M5 发布就绪：</strong>完成步骤 06、07，具备验证门禁、文档和受控发布/回滚流程。</li>
+      </ol>
+
+      <p>建议按 01 → 02 → 03 → 04/05 → 06 → 07 顺序评审和实施；未经步骤 02 定稿，不宜大规模迁移业务控件。</p>
+
+      <!-- 8 -->
+      <h2 id="s8">8. 横向工程考虑</h2>
+
+      <ul>
+        <li><strong>测试：</strong>覆盖默认值仅填空、隐藏字段校验行为、表单/字段禁用合并、规则解析、嵌套布局、上传状态、Schema 序列化与迁移。</li>
+        <li><strong>兼容性：</strong>明确 Vue/React 与 UI 库最低版本、浏览器范围、模块格式、SSR 支持与 peerDependencies；对 UI 专有特性公布适配能力矩阵。</li>
+        <li><strong>发布：</strong>使用语义化版本和变更日志；先预发布版本/内部消费验证，再正式发布；校验包内容、来源与不可变版本。</li>
+        <li><strong>回滚：</strong>npm 版本不可视为可覆盖制品；故障时停止升级/撤回文档推广，发布修复版或回退到已验证版本，并保留 Schema 迁移/读取兼容。</li>
+        <li><strong>文档：</strong>提供安装、最小示例、Schema 示例、自定义字段/适配器、迁移指南、支持矩阵和常见问题。</li>
+        <li><strong>CI：</strong>自动执行静态检查、类型检查、测试、构建、包内容审查和消费者安装验证；发布权限与构建验证分离。</li>
+      </ul>
+
+      <!-- 9 -->
+      <h2 id="s9">9. 待确认问题</h2>
+
+      <ol class="questions">
+        <li>首发是否明确限定 Vue 3 + Arco Design？Vue 2 是否完全不纳入路线图？</li>
+        <li>项目最终源代码与 npm 包工程位于本仓库，还是从现有业务仓库迁移/抽取？如何保持后续同步？</li>
+        <li>公共 API 是否采用受控 Schema 更新，停止静默原地修改传入对象？是否需要兼容期？</li>
+        <li>包名/作用域、许可证、仓库地址和发布账号由谁提供？</li>
+        <li>第二套 UI 库的优先级是什么？React 首发目标库是否已有偏好？</li>
+        <li>是否要求 ESM 与 CommonJS 双格式、SSR、特定浏览器及最低 Node/npm 版本？</li>
+        <li>哪些控件属于首发必须支持？上传、复杂联动、移动端是否纳入首发？</li>
+        <li>是否要求 Schema 跨 Vue/React 完全共用，旧业务 Schema 需要支持多久？</li>
+      </ol>
+
+      <!-- ======== 回复记录与补充说明 ======== -->
+      <h2 id="round">回复记录与补充说明</h2>
+
+      <div class="confirmed">
+        <span class="check" aria-hidden="true">✓</span>
+        <p><strong>已确认：</strong>首发 Vue 3 + Arco Design，Vue 2 不支持；源码和 npm 工程在本仓库，业务仓库通过 npm 安装；后续 UI 优先 Element UI；React 目标为 Ant Design；上传和复杂联动是首发要求（复杂时可拆成独立实施任务）；移动端排后。</p>
+      </div>
+
+      <section class="round-card" id="schema-mode">
+        <h3>Schema 更新模式</h3>
+        <p>目前设计器会直接修改调用方传入的 Schema 对象，调用方可能不知道何时发生变化。受控模式下，设计器发出更新事件并把新 Schema 交给调用方，由调用方决定保存和重新传入；好处是状态变更清楚，便于 React/Vue 状态管理、撤销和持久化。</p>
+        <p>建议 Schema 使用受控更新，同时保留明确的非受控便捷用法；填写态 <code>formModel</code> 单独定义更新行为。请确认是否接受。</p>
+      </section>
+
+      <section class="round-card" id="cross-framework">
+        <h3>跨 Vue/React 共用 Schema</h3>
+        <p>举例：保存一份 JSON 描述“姓名输入框、必填、排在第一项”，Vue 渲染器和 React 渲染器都能读取并还原表单。两端各自使用原生框架组件，不共享 Vue/React 视图代码；UI 库专有属性可用扩展配置表达，但不保证跨端生效。</p>
+        <p>建议共用字段、布局、校验和联动等通用语义。请确认这是否符合预期。</p>
+      </section>
+
+      <section class="round-card" id="build-format">
+        <h3>构建格式和运行环境建议</h3>
+        <p>建议首发 ESM + TypeScript 类型声明，仅在现有消费者有旧打包器需求时增加 CJS。运行目标建议为现代浏览器中的 Vue 3 + Arco；Node 用于开发、构建和发布，暂不承诺 SSR。React 包独立提供适配入口。浏览器最低版本、Node/npm 版本及 SSR 需求待确认。</p>
+        <p>发布时无需提供账号密码；维护者在本机 npm 登录，或在 CI 设置受保护的 token/可信发布凭证，不将凭证写进仓库。</p>
+      </section>
+
+      <!-- ======== 待确认事项（第三次回复更新） ======== -->
+      <h2 id="pending">待确认事项（已按第三次回复更新）</h2>
+
+      <ol class="pending-list">
+        <li>
+          <span class="ptitle">Schema 受控更新已接受。 <span class="badge">已确认</span></span>
+          <p><code>formModel</code> 为运行时字段值，与 Schema 分开。建议默认由渲染器管理值并发出完整值 <code>change</code> 事件，同时允许使用方传值并监听更新事件来受控管理。</p>
+          <p>请在步骤 02 详细设计时按这一方案设计，并核查既有 Arco 表单值行为。</p>
+        </li>
+        <li>
+          <span class="ptitle">已接受平台无关核心 Schema 语义。 <span class="badge">已确认</span></span>
+          <p>同一份 JSON 描述字段、布局、通用校验和联动，由 Vue/React 各自原生渲染；UI 专有配置进入适配器扩展配置，不承诺跨端通用。</p>
+        </li>
+        <li>
+          <span class="ptitle">包名已确定为 <code>@tim/form-builder</code>。 <span class="badge warn">部分待补</span></span>
+          <p>许可证、仓库地址和发布维护者信息尚未提供；发布凭证无需提供。</p>
+          <p>已参考 <code>E:\Npm Public\tunnel-template</code>：其 <code>packages/core/package.json</code> 使用 MIT 和公开发布，建议本项目采用 <strong>MIT</strong>、<code>publishConfig.access=public</code>。该文件未填写 <code>author</code>/<code>maintainers</code>/<code>repository</code>；参考仓库 origin 为 <code>https://gitee.com/air81192pla/tunnel3d-template.git</code>，<strong>不能直接作为本项目仓库地址</strong>。项目自己的仓库地址和 npm 发布维护者仍待确认，发布准备阶段补齐。</p>
+        </li>
+        <li>
+          <span class="ptitle">已确定首发 ESM + TypeScript 类型声明，暂不支持 CJS； <span class="badge">已确认</span></span>
+          <p>若审计发现业务构建链无法消费 ESM，再评估增加。暂不承诺 SSR，渲染器后续单独评估。</p>
+        </li>
+        <li>
+          <span class="ptitle">运行环境建议已接受： <span class="badge">已确认</span></span>
+          <p>当前 Chrome/Edge/Firefox/Safari 近两年版本；Node 当前 LTS 用于开发和 CI。详细最低版本在源码/业务构建链审计时校准。</p>
+        </li>
+        <li>
+          <span class="ptitle">存在存量 Schema，兼容一个主版本。 <span class="badge">已确认</span></span>
+          <p>步骤 01 需收集脱敏样例；步骤 02 需定义迁移器及一个主版本周期内的读取兼容。</p>
+        </li>
+      </ol>
+
+      <!-- ======== 本轮回复记录 ======== -->
+      <section class="record" id="round-record">
+        <h3>本轮回复记录</h3>
+        <ul>
+          <li>第三次回复已确认上列 1、2、4、5、6 项方案以及包名。</li>
+          <li>已参考 <code>E:\Npm Public\tunnel-template</code>：其 <code>packages/core/package.json</code> 使用 MIT 和公开发布，建议本项目采用 MIT、<code>publishConfig.access=public</code>。该文件未填写 <code>author</code>/<code>maintainers</code>/<code>repository</code>；参考仓库 origin 为 <code>https://gitee.com/air81192pla/tunnel3d-template.git</code>，不能直接作为本项目仓库地址。项目自己的仓库地址和 npm 发布维护者仍待确认，发布准备阶段补齐。</li>
+        </ul>
+      </section>
+
+      <div class="note">
+        <p><strong>发布信息待补：</strong>许可证建议 MIT（参考 tunnel-template，待确认）；项目仓库地址与 npm 发布维护者信息待提供。这些可在发布设计/准备阶段补齐，不影响开始源码审计。</p>
+      </div>
+
+      <div class="boundary" id="boundary">
+        <p><strong>审阅边界：</strong>大纲问题已按第三次回复完成决策记录。接下来可按提示词一次一步编写详细设计；详细设计从步骤 01（需求与源码审计）开始。</p>
+      </div>
+
+    </article>
+  </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>步骤 07 文档、发布与回滚详细设计</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --text: #1f2328;
+    --text-soft: #57606a;
+    --border: #e3e6ea;
+    --accent: #2563eb;
+    --accent-soft: #eff4ff;
+    --warn-bg: #fff8e6;
+    --warn-border: #f0c36d;
+    --warn: #b45309;
+    --code-bg: #f3f5f7;
+    --code-head: #eaeef2;
+    --ok: #1a7f37;
+    --ok-bg: #e9f7ee;
+    --ok-border: #9fd6b3;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 32px;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 32px 24px 96px;
+  }
+
+  /* ---------- 侧边目录 ---------- */
+  .toc {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    font-size: 13.5px;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .toc-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .toc a {
+    display: block;
+    padding: 4px 10px;
+    color: var(--text-soft);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    border-radius: 0 4px 4px 0;
+    transition: all .15s ease;
+  }
+
+  .toc a:hover {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+  }
+
+  .toc .sub { padding-left: 22px; font-size: 12.5px; }
+
+  /* ---------- 正文 ---------- */
+  main { min-width: 0; }
+
+  .doc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 44px 48px 52px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .04);
+  }
+
+  h1 {
+    font-size: 28px;
+    line-height: 1.35;
+    margin: 0 0 18px;
+    letter-spacing: -.01em;
+    font-weight: 700;
+  }
+
+  h2 {
+    font-size: 20px;
+    margin: 44px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    letter-spacing: -.01em;
+    scroll-margin-top: 24px;
+  }
+
+  h3 {
+    font-size: 16px;
+    margin: 30px 0 10px;
+    font-weight: 700;
+    color: #2c3338;
+    scroll-margin-top: 24px;
+  }
+
+  p { margin: 0 0 14px; }
+
+  ul, ol { margin: 0 0 16px; padding-left: 22px; }
+
+  li { margin-bottom: 7px; }
+
+  li > ul, li > ol { margin-top: 7px; }
+
+  a { color: var(--accent); }
+
+  strong { font-weight: 600; }
+
+  /* 状态提示条 */
+  .status {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-left-width: 4px;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #6b4a00;
+    margin-bottom: 20px;
+  }
+
+  .status .dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    margin-top: 8px;
+    border-radius: 50%;
+    background: #d9a13b;
+  }
+
+  .status p { margin: 0 0 4px; }
+  .status p:last-child { margin-bottom: 0; }
+
+  /* 依据条 */
+  .basis {
+    font-size: 14px;
+    color: var(--text-soft);
+    background: #fafbfc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 22px;
+    word-break: break-word;
+  }
+
+  .basis code {
+    font-size: 12.5px;
+    white-space: normal;
+    word-break: break-all;
+    display: inline-block;
+    margin-top: 2px;
+  }
+
+  /* 已确认信息条 */
+  .confirmed {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    border-left: 4px solid var(--ok);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #14532d;
+    margin-bottom: 22px;
+  }
+
+  .confirmed .check {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    border-radius: 50%;
+    background: var(--ok);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+
+  .confirmed p { margin: 0; }
+
+  /* 代码 */
+  code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+      "Liberation Mono", monospace;
+    font-size: .88em;
+    background: #eef1f4;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    color: #b3261e;
+    word-break: break-word;
+  }
+
+  /* 表格 */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 0 0 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    min-width: 620px;
+  }
+
+  thead th {
+    background: #f2f4f7;
+    text-align: left;
+    font-weight: 600;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    color: #344054;
+  }
+
+  tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #eef1f4;
+    vertical-align: top;
+    line-height: 1.65;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  tbody tr:nth-child(even) { background: #fbfcfd; }
+
+  .files-table tbody td:first-child {
+    white-space: normal;
+    word-break: break-all;
+    font-weight: 600;
+    color: #17327a;
+  }
+
+  .files-table tbody td:nth-child(2) { white-space: normal; }
+
+  /* 发布流程步骤 */
+  .steps {
+    counter-reset: step;
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .steps > li {
+    counter-increment: step;
+    position: relative;
+    padding: 12px 16px 12px 52px;
+    margin-bottom: 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+  }
+
+  .steps > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 16px;
+    top: 13px;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 审阅确认列表 */
+  .replies {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .replies > li {
+    position: relative;
+    padding: 12px 16px 12px 54px;
+    margin-bottom: 10px;
+    background: #fbfcfd;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--ok);
+    border-radius: 8px;
+  }
+
+  .replies > li::before {
+    content: "✓";
+    position: absolute;
+    left: 16px;
+    top: 12px;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    background: var(--ok);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 验收标准勾选列表 */
+  .checks {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .checks > li {
+    position: relative;
+    padding: 10px 16px 10px 46px;
+    margin-bottom: 9px;
+    background: #fbfcfd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .checks > li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 10px;
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    background: var(--ok);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 提醒条 */
+  .note {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fafbfc;
+    padding: 14px 20px;
+    margin: 16px 0;
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+
+  .note p { margin: 0 0 6px; }
+  .note p:last-child { margin-bottom: 0; }
+
+  .badge {
+    display: inline-block;
+    background: var(--ok-bg);
+    color: var(--ok);
+    border: 1px solid var(--ok-border);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .badge.warn {
+    background: var(--warn-bg);
+    color: var(--warn);
+    border-color: var(--warn-border);
+  }
+
+  /* 响应式 */
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding: 20px 16px 64px;
+    }
+    .toc {
+      position: static;
+      max-height: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .doc { padding: 28px 22px 36px; }
+    h1 { font-size: 23px; }
+    h2 { font-size: 18px; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .layout { display: block; max-width: none; padding: 0; }
+    .toc { display: none; }
+    .doc { border: none; box-shadow: none; padding: 0; border-radius: 0; }
+    .table-wrap, .checks > li, .steps > li, .replies > li { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ============ 目录 ============ -->
+  <nav class="toc" aria-label="文档目录">
+    <div class="toc-title">目录</div>
+    <a href="#s1">1. 目标与范围</a>
+    <a href="#s2">2. 前置条件</a>
+    <a href="#s3">3. 现状分析</a>
+    <a href="#s4">4. 方案设计</a>
+    <a href="#s4-1" class="sub">4.1 文档结构</a>
+    <a href="#s4-2" class="sub">4.2 版本与变更记录</a>
+    <a href="#s4-3" class="sub">4.3 发布流程</a>
+    <a href="#s4-4" class="sub">4.4 发布失败与回滚</a>
+    <a href="#s4-5" class="sub">4.5 发布权限和记录</a>
+    <a href="#s5">5. 文件变更清单</a>
+    <a href="#s6">6. 接口与类型变更</a>
+    <a href="#s7">7. 实施步骤</a>
+    <a href="#s8">8. 测试计划</a>
+    <a href="#s9">9. 验收标准</a>
+    <a href="#s10">10. 风险与回滚</a>
+    <a href="#s11">11. 审阅确认</a>
+  </nav>
+
+  <!-- ============ 正文 ============ -->
+  <main>
+    <article class="doc">
+
+      <h1>步骤 07 文档、发布与回滚详细设计</h1>
+
+      <div class="status">
+        <span class="dot" aria-hidden="true"></span>
+        <div>
+          <p><strong>状态：已确认。</strong>依据步骤 02 至 06 的设计。本阶段定义交付和维护流程。</p>
+        </div>
+      </div>
+
+      <p class="basis">
+        <strong>依据：</strong>步骤 02 至 06 的设计。本阶段定义交付和维护流程。
+      </p>
+
+      <div class="confirmed">
+        <span class="check" aria-hidden="true">✓</span>
+        <p><strong>审阅确认：</strong>Changesets 管理四包统一版本和变更记录；<code>next</code> 预发布标签、业务验证后发布稳定版本的流程；MIT 许可证；由维护者触发正式发布，并以已验证版本和 Schema 备份作为回退依据。</p>
+      </div>
+
+      <!-- 1 -->
+      <h2 id="s1">1. 目标与范围</h2>
+
+      <p>为 <code>@tim/form-builder</code> 及三个配套包建立消费者文档、版本管理、预发布、正式发布和故障回退流程。首发 Vue 3 + Arco Design，上传纳入首发，复杂联动由独立任务交付，本版保留扩展位置。</p>
+
+      <!-- 2 -->
+      <h2 id="s2">2. 前置条件</h2>
+
+      <ul>
+        <li>四包构建、类型、样式和包消费验证通过步骤 06 的门禁。</li>
+        <li>已确认 pnpm 工作区与统一版本策略。代码托管平台确定后配置对应 CI。</li>
+        <li>确认 npm 的 <code>@tim</code> 作用域发布权限、包名可用性、仓库地址和维护者。已接受 MIT 许可证。 <span class="badge">已确认</span></li>
+        <li>发布维护者在本机登录 npm，或为 CI 配置受保护的发布凭证。凭证不写入源码、日志或文档。</li>
+      </ul>
+
+      <!-- 3 -->
+      <h2 id="s3">3. 现状分析</h2>
+
+      <p>仓库目前以设计文档为主。步骤 03 确定 core、vue、vue-arco 和主入口四包结构。步骤 04 确定 ESM、类型声明及统一 CSS。步骤 06 确定静态检查、测试、构建和独立消费验证。发布流程应确保消费者获得同一版本的配套包。</p>
+
+      <!-- 4 -->
+      <h2 id="s4">4. 方案设计</h2>
+
+      <h3 id="s4-1">4.1 文档结构</h3>
+
+      <p>根 README 面向首次使用者，提供安装命令、最低环境、快速开始、样式引入和文档入口。每个发布包提供 README，说明职责、依赖与公开入口。</p>
+
+      <p>使用指南覆盖设计器保存 Schema、渲染器加载与取值、受控更新、校验、上传服务注入、自定义字段和旧格式迁移。列出支持版本、字段能力矩阵、已知限制和常见问题。复杂联动尚未启用时明确说明配置行为。</p>
+
+      <p>快速开始采用真实公开入口，示例中的组件、类型和 CSS 路径与发布产物保持一致。示例使用模拟上传服务，业务方按实际接口实现。</p>
+
+      <h3 id="s4-2">4.2 版本与变更记录</h3>
+
+      <p>采用语义化版本。四包统一版本，内部依赖在打包时转换为对应发布版本。破坏公共 API、移除支持范围或改变不兼容的数据语义时提升主版本。兼容功能增加次版本，兼容修复增加补丁版本。</p>
+
+      <p>建议使用 Changesets 管理变更记录和统一版本。每项变更记录受影响包、用户可见变化、迁移方式和风险。Schema 协议版本独立管理，旧格式从首个稳定版本起兼容一个主版本周期。移除兼容前提供迁移指南。 <span class="badge">已确认</span></p>
+
+      <h3 id="s4-3">4.3 发布流程</h3>
+
+      <ol class="steps">
+        <li>在变更分支准备变更记录，更新示例和迁移说明。</li>
+        <li>合并后由 CI 执行冻结锁文件安装、类型检查、测试、构建、包消费和完整兼容矩阵。</li>
+        <li>生成统一版本和变更日志，检查四包版本及内部依赖。</li>
+        <li>生成本地包归档，核对文件列表、许可证、导出、CSS、类型和依赖声明。</li>
+        <li>发布预发布版本至预发布标签，例如 <code>next</code>。业务方通过指定版本完成安装和关键场景验证。</li>
+        <li>确认候选版本通过后生成稳定版本，重新验证对应产物并按依赖顺序发布 core、vue、vue-arco、主包。</li>
+        <li>核对 registry 中各包版本和依赖，记录提交、版本、产物摘要及流水线结果，更新发布说明。</li>
+      </ol>
+
+      <p>预发布与稳定版本使用不同的不可覆盖版本号。稳定发布由授权维护者触发。优先评估可信发布方式，按最终托管平台配置受保护的凭证。 <span class="badge">已确认</span></p>
+
+      <h3 id="s4-4">4.4 发布失败与回滚</h3>
+
+      <p>发布中断时检查哪些版本已上传，保留日志，暂停主包推广。对已存在且内容一致的版本记录状态，继续发布缺失包；内容有误时分配新版本重新验证。确认所有依赖可解析后再推广主包。</p>
+
+      <p>发现稳定版本故障时，记录影响范围并通知维护者。消费者可锁回已验证版本及其配套依赖。维护者可调整发行标签指向已验证版本，并发布修复版。必要时标记问题版本为弃用并提供替代版本。调整标签不会自动改变已安装的依赖。</p>
+
+      <p>涉及 Schema 变更时保留原始文档备份。回退前检查旧版本能否读取新格式。无法读取时使用已验证备份或迁移方案恢复，避免覆盖线上表单数据。 <span class="badge">已确认</span></p>
+
+      <h3 id="s4-5">4.5 发布权限和记录</h3>
+
+      <p>本地与 CI 均使用最小必要权限。发布凭证由维护者管理，CI 发布任务使用受保护环境。记录每次发布的版本、提交标识、变更记录、验证结果和处理人。发布流程按最终托管平台实现。</p>
+
+      <!-- 5 -->
+      <h2 id="s5">5. 文件变更清单</h2>
+
+      <p>以下文件计划位于 <code>E:\Npm Public\tim-form-builder</code>。</p>
+
+      <div class="table-wrap">
+        <table class="files-table">
+          <thead>
+            <tr>
+              <th>文件或目录</th>
+              <th>计划内容</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>README.md</code></td>
+              <td>安装与快速开始</td>
+            </tr>
+            <tr>
+              <td><code>packages</code> 各包 <code>README.md</code></td>
+              <td>包职责与公开入口</td>
+            </tr>
+            <tr>
+              <td><code>LICENSE</code></td>
+              <td>经确认的许可证</td>
+            </tr>
+            <tr>
+              <td><code>docs/guide</code></td>
+              <td>接入、扩展、迁移和故障排查</td>
+            </tr>
+            <tr>
+              <td><code>CHANGELOG.md</code> 及各包变更日志</td>
+              <td>版本变更与迁移说明</td>
+            </tr>
+            <tr>
+              <td><code>.changeset</code></td>
+              <td>版本记录配置与变更说明</td>
+            </tr>
+            <tr>
+              <td><code>package.json</code></td>
+              <td>版本和发布辅助脚本</td>
+            </tr>
+            <tr>
+              <td>CI 配置</td>
+              <td>发布候选验证及受保护发布任务</td>
+            </tr>
+            <tr>
+              <td><code>docs/release</code></td>
+              <td>发布与回滚手册</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 6 -->
+      <h2 id="s6">6. 接口与类型变更</h2>
+
+      <p>本步骤保持已确认的公共契约。文档示例使用 <code>FormDesigner</code>、<code>FormRenderer</code>、<code>FormSchema</code>、<code>FormValues</code> 和公开样式入口。发现需要调整接口时记录影响并按版本策略处理。</p>
+
+      <!-- 7 -->
+      <h2 id="s7">7. 实施步骤</h2>
+
+      <ol class="steps">
+        <li>完成 README、接入示例、迁移指南和能力矩阵。</li>
+        <li>配置统一版本管理和变更记录。</li>
+        <li>编写包内容检查与预发布手册。</li>
+        <li>根据托管平台配置发布流水线及权限。</li>
+        <li>完成候选版本消费验证后，由维护者触发正式发布。</li>
+        <li>记录发布结果与回滚演练结论。</li>
+      </ol>
+
+      <!-- 8 -->
+      <h2 id="s8">8. 测试计划</h2>
+
+      <p>计划验证文档示例的安装、类型解析、样式和组件使用。使用本地包归档验证四包依赖解析及版本一致性。发布演练覆盖预发布标签、部分包发布失败、消费者锁回旧版本和旧 Schema 恢复。演练使用本地或隔离环境，正式发布由维护者触发。</p>
+
+      <!-- 9 -->
+      <h2 id="s9">9. 验收标准</h2>
+
+      <ul class="checks">
+        <li>新用户可按文档完成安装、设计、保存、渲染和校验。</li>
+        <li>四包版本、依赖、变更日志和许可证一致。</li>
+        <li>发布候选通过完整验证，正式发布可追溯至提交和产物。</li>
+        <li>发布失败可识别已上传包并安全恢复。</li>
+        <li>回滚手册覆盖包版本和 Schema 数据恢复。</li>
+      </ul>
+
+      <!-- 10 -->
+      <h2 id="s10">10. 风险与回滚</h2>
+
+      <p>多包发布可能部分成功，需记录每包状态。错误版本可能已被消费者安装，修复需使用新版本。凭证泄露时由维护者撤销并轮换凭证。文档与产物不一致时修订文档并验证示例。数据迁移前保留原始 Schema，回退前核对版本兼容。</p>
+
+      <!-- 11 -->
+      <h2 id="s11">11. 审阅确认</h2>
+
+      <ol class="replies">
+        <li>已接受 Changesets 管理四包统一版本和变更记录。</li>
+        <li>已接受 <code>next</code> 预发布标签、业务验证后发布稳定版本的流程。</li>
+        <li>已接受 MIT 许可证。仓库地址与 npm 发布维护者可在发布准备时补齐。</li>
+        <li>已接受由维护者触发正式发布，并以已验证版本和 Schema 备份作为回退依据。</li>
+      </ol>
+
+      <div class="note">
+        <p><strong>审阅边界：</strong>本文件为步骤 07 的详细设计，文档结构、版本策略、发布流程、失败回滚与权限记录均已确认；实际文档编写、流水线配置、发布演练与正式发布由实施阶段完成。</p>
+      </div>
+
+    </article>
+  </main>
+
+</div>
+
+</body>
+</html>

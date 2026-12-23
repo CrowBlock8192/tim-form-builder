@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>步骤 06 质量验证与 CI 详细设计</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --text: #1f2328;
+    --text-soft: #57606a;
+    --border: #e3e6ea;
+    --accent: #2563eb;
+    --accent-soft: #eff4ff;
+    --warn-bg: #fff8e6;
+    --warn-border: #f0c36d;
+    --warn: #b45309;
+    --code-bg: #f3f5f7;
+    --code-head: #eaeef2;
+    --ok: #1a7f37;
+    --ok-bg: #e9f7ee;
+    --ok-border: #9fd6b3;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 32px;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 32px 24px 96px;
+  }
+
+  /* ---------- 侧边目录 ---------- */
+  .toc {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    font-size: 13.5px;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .toc-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .toc a {
+    display: block;
+    padding: 4px 10px;
+    color: var(--text-soft);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    border-radius: 0 4px 4px 0;
+    transition: all .15s ease;
+  }
+
+  .toc a:hover {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+  }
+
+  .toc .sub { padding-left: 22px; font-size: 12.5px; }
+
+  /* ---------- 正文 ---------- */
+  main { min-width: 0; }
+
+  .doc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 44px 48px 52px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .04);
+  }
+
+  h1 {
+    font-size: 28px;
+    line-height: 1.35;
+    margin: 0 0 18px;
+    letter-spacing: -.01em;
+    font-weight: 700;
+  }
+
+  h2 {
+    font-size: 20px;
+    margin: 44px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    letter-spacing: -.01em;
+    scroll-margin-top: 24px;
+  }
+
+  h3 {
+    font-size: 16px;
+    margin: 30px 0 10px;
+    font-weight: 700;
+    color: #2c3338;
+    scroll-margin-top: 24px;
+  }
+
+  p { margin: 0 0 14px; }
+
+  ul, ol { margin: 0 0 16px; padding-left: 22px; }
+
+  li { margin-bottom: 7px; }
+
+  li > ul, li > ol { margin-top: 7px; }
+
+  a { color: var(--accent); }
+
+  strong { font-weight: 600; }
+
+  /* 状态提示条 */
+  .status {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-left-width: 4px;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #6b4a00;
+    margin-bottom: 20px;
+  }
+
+  .status .dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    margin-top: 8px;
+    border-radius: 50%;
+    background: #d9a13b;
+  }
+
+  .status p { margin: 0 0 4px; }
+  .status p:last-child { margin-bottom: 0; }
+
+  /* 依据条 */
+  .basis {
+    font-size: 14px;
+    color: var(--text-soft);
+    background: #fafbfc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 22px;
+    word-break: break-word;
+  }
+
+  .basis code {
+    font-size: 12.5px;
+    white-space: normal;
+    word-break: break-all;
+    display: inline-block;
+    margin-top: 2px;
+  }
+
+  /* 已确认信息条 */
+  .confirmed {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    border-left: 4px solid var(--ok);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #14532d;
+    margin-bottom: 22px;
+  }
+
+  .confirmed .check {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    border-radius: 50%;
+    background: var(--ok);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+
+  .confirmed p { margin: 0; }
+
+  /* 代码 */
+  code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+      "Liberation Mono", monospace;
+    font-size: .88em;
+    background: #eef1f4;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    color: #b3261e;
+    word-break: break-word;
+  }
+
+  /* 表格 */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 0 0 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    min-width: 620px;
+  }
+
+  thead th {
+    background: #f2f4f7;
+    text-align: left;
+    font-weight: 600;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    color: #344054;
+  }
+
+  tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #eef1f4;
+    vertical-align: top;
+    line-height: 1.65;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  tbody tr:nth-child(even) { background: #fbfcfd; }
+
+  .layer-table tbody td:first-child {
+    white-space: nowrap;
+    font-weight: 600;
+    color: #17327a;
+  }
+
+  /* 文件变更清单列表 */
+  .files {
+    list-style: none;
+    padding-left: 0;
+    margin: 0 0 20px;
+  }
+
+  .files > li {
+    position: relative;
+    padding: 10px 14px 10px 40px;
+    margin-bottom: 8px;
+    background: #fbfcfd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  .files > li::before {
+    content: "▸";
+    position: absolute;
+    left: 14px;
+    top: 10px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* 审阅确认列表 */
+  .replies {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .replies > li {
+    position: relative;
+    padding: 12px 16px 12px 54px;
+    margin-bottom: 10px;
+    background: #fbfcfd;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--ok);
+    border-radius: 8px;
+  }
+
+  .replies > li::before {
+    content: "✓";
+    position: absolute;
+    left: 16px;
+    top: 12px;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    background: var(--ok);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 验收标准勾选列表 */
+  .checks {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .checks > li {
+    position: relative;
+    padding: 10px 16px 10px 46px;
+    margin-bottom: 9px;
+    background: #fbfcfd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .checks > li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 10px;
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    background: var(--ok);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 实施步骤 */
+  .steps {
+    counter-reset: step;
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .steps > li {
+    counter-increment: step;
+    position: relative;
+    padding: 12px 16px 12px 52px;
+    margin-bottom: 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+  }
+
+  .steps > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 16px;
+    top: 13px;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 提醒条 */
+  .note {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fafbfc;
+    padding: 14px 20px;
+    margin: 16px 0;
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+
+  .note p { margin: 0 0 6px; }
+  .note p:last-child { margin-bottom: 0; }
+
+  .badge {
+    display: inline-block;
+    background: var(--ok-bg);
+    color: var(--ok);
+    border: 1px solid var(--ok-border);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .badge.warn {
+    background: var(--warn-bg);
+    color: var(--warn);
+    border-color: var(--warn-border);
+  }
+
+  /* 响应式 */
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding: 20px 16px 64px;
+    }
+    .toc {
+      position: static;
+      max-height: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .doc { padding: 28px 22px 36px; }
+    h1 { font-size: 23px; }
+    h2 { font-size: 18px; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .layout { display: block; max-width: none; padding: 0; }
+    .toc { display: none; }
+    .doc { border: none; box-shadow: none; padding: 0; border-radius: 0; }
+    .table-wrap, .checks > li, .steps > li, .replies > li { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ============ 目录 ============ -->
+  <nav class="toc" aria-label="文档目录">
+    <div class="toc-title">目录</div>
+    <a href="#s1">1. 目标与范围</a>
+    <a href="#s2">2. 前置条件</a>
+    <a href="#s3">3. 验证分层</a>
+    <a href="#s4">4. 方案设计</a>
+    <a href="#s4-1" class="sub">4.1 单元与组件用例</a>
+    <a href="#s4-2" class="sub">4.2 兼容矩阵</a>
+    <a href="#s4-3" class="sub">4.3 包消费检查</a>
+    <a href="#s4-4" class="sub">4.4 CI 流程</a>
+    <a href="#s5">5. 文件变更清单</a>
+    <a href="#s6">6. 接口与类型变更</a>
+    <a href="#s7">7. 实施步骤</a>
+    <a href="#s8">8. 验收标准</a>
+    <a href="#s9">9. 风险与回滚</a>
+    <a href="#s10">10. 审阅确认</a>
+  </nav>
+
+  <!-- ============ 正文 ============ -->
+  <main>
+    <article class="doc">
+
+      <h1>步骤 06 质量验证与 CI 详细设计</h1>
+
+      <div class="status">
+        <span class="dot" aria-hidden="true"></span>
+        <div>
+          <p><strong>状态：已收到审阅回复。</strong>依据步骤 02 至 05 的公共协议、包架构、构建和适配方案。</p>
+        </div>
+      </div>
+
+      <p class="basis">
+        <strong>依据：</strong>步骤 02 至 05 的公共协议、包架构、构建和适配方案。
+      </p>
+
+      <div class="confirmed">
+        <span class="check" aria-hidden="true">✓</span>
+        <p><strong>审阅确认：</strong>已接受 Vitest、Vue Test Utils 和 Playwright 作为验证工具；CI 平台尚未确定，优先使用代码最终托管平台自带的流水线，平台确定后配置对应文件并保留通用的 pnpm 检查脚本；已接受合并前执行浏览器验证、发布候选阶段执行完整版本矩阵。</p>
+      </div>
+
+      <!-- 1 -->
+      <h2 id="s1">1. 目标与范围</h2>
+
+      <p>建立四包工程的质量验证方案，确保 Vue 3 + Arco 首发组件可安装、可使用，旧 Schema 可迁移。Element Plus 和 React + Ant Design 在后续交付时扩展矩阵。上传纳入首发验证，复杂联动执行器由独立任务交付。</p>
+
+      <!-- 2 -->
+      <h2 id="s2">2. 前置条件</h2>
+
+      <p>完成工作区、构建入口和类型产物配置，获得脱敏旧 Schema 样例。CI 平台及仓库权限由项目维护者确定。当前文档定义验证方案，实施阶段再配置流水线。</p>
+
+      <!-- 3 -->
+      <h2 id="s3">3. 验证分层</h2>
+
+      <div class="table-wrap">
+        <table class="layer-table">
+          <thead>
+            <tr>
+              <th>层级</th>
+              <th>重点</th>
+              <th>建议工具</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>静态检查</td>
+              <td>TypeScript strict、Vue 类型、依赖边界</td>
+              <td><code>tsc</code>、<code>vue-tsc</code>、<code>ESLint</code></td>
+            </tr>
+            <tr>
+              <td>单元测试</td>
+              <td>Schema 校验、迁移、树操作、规则</td>
+              <td><code>Vitest</code></td>
+            </tr>
+            <tr>
+              <td>组件测试</td>
+              <td>设计器事件、渲染值、Arco 适配、上传状态</td>
+              <td><code>Vue Test Utils</code>、<code>Vitest</code></td>
+            </tr>
+            <tr>
+              <td>浏览器验证</td>
+              <td>拖放、嵌套布局、样式和真实交互</td>
+              <td><code>Playwright</code></td>
+            </tr>
+            <tr>
+              <td>包消费验证</td>
+              <td>ESM 导入、类型解析、CSS、依赖解析</td>
+              <td><code>pnpm pack</code>、独立消费项目</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>工具版本在工程初始化时按 Node LTS 和 Vue 版本兼容性锁定。</p>
+
+      <!-- 4 -->
+      <h2 id="s4">4. 方案设计</h2>
+
+      <h3 id="s4-1">4.1 单元与组件用例</h3>
+
+      <ul>
+        <li>Schema 覆盖重复 ID、未知类型、版本拒绝、默认值冲突和嵌套迁移。</li>
+        <li>值管理覆盖受控与非受控、重置、0、false、空数组、显式 null 和输入对象保持不变。</li>
+        <li>校验覆盖必填、范围、自定义异步规则、隐藏字段跳过、禁用字段参与校验。</li>
+        <li>设计器覆盖复制后 ID 唯一、删除、排序、嵌套和 <code>update:schema</code> 事件。</li>
+        <li>上传覆盖成功、失败、取消、多文件、删除失败、回显和提交拦截。使用模拟服务隔离网络。</li>
+        <li>联动配置保留及未启用诊断纳入本版。执行器交付后增加循环、竞态和条件撤销用例。</li>
+      </ul>
+
+      <h3 id="s4-2">4.2 兼容矩阵</h3>
+
+      <p>首轮以业务 Vue 3.3、Arco 2.59 版本为验证起点，增加计划支持范围内的较新版本组合。具体版本由锁文件固定。Node 使用项目固定的 LTS 版本。</p>
+
+      <p>浏览器按近两年 Chrome、Edge、Firefox、Safari 的支持目标制定。CI 优先覆盖 Chromium、Firefox、WebKit，Edge 和 Safari 的正式支持需补充对应浏览器验证。记录实际版本与结果，WebKit 自动化结果不能代替 Safari 验证。</p>
+
+      <h3 id="s4-3">4.3 包消费检查</h3>
+
+      <p>构建四包并生成本地压缩包，在工作区外的临时消费目录安装全部内部依赖包及宿主依赖。验证根入口、style.css、类型导入、核心独立导入和 peer 范围。检查包内容无宿主别名、重复 Vue 和缺失声明。临时目录在验证后清理。</p>
+
+      <h3 id="s4-4">4.4 CI 流程</h3>
+
+      <p>提交和合并请求触发安装、静态检查、单元及组件测试、构建、包消费验证。浏览器测试在合并前执行。发布候选版本执行完整兼容矩阵并保存报告。</p>
+
+      <p>使用锁文件冻结安装。缓存 pnpm 存储目录并按锁文件和工具版本区分。失败阻止合并或发布，保留失败日志和浏览器报告。发布权限由步骤 07 设计。</p>
+
+      <!-- 5 -->
+      <h2 id="s5">5. 文件变更清单</h2>
+
+      <p>计划在 <code>E:\Npm Public\tim-form-builder</code> 下新增或调整以下文件。</p>
+
+      <ul class="files">
+        <li><code>package.json</code> 中的检查、测试、构建脚本</li>
+        <li><code>vitest.config.ts</code> 和 <code>playwright.config.ts</code></li>
+        <li><code>packages</code> 下各包的测试目录</li>
+        <li><code>examples/vue-arco</code> 下的消费示例</li>
+        <li><code>scripts</code> 下的包消费验证脚本</li>
+        <li>CI 平台对应的流水线配置</li>
+        <li><code>docs/analyze</code> 下的兼容矩阵和验证记录</li>
+      </ul>
+
+      <!-- 6 -->
+      <h2 id="s6">6. 接口与类型变更</h2>
+
+      <p>沿用步骤 02 公共接口。测试使用公开入口及模拟 <code>FormServices</code>，发现契约歧义时记录并修订协议。</p>
+
+      <!-- 7 -->
+      <h2 id="s7">7. 实施步骤</h2>
+
+      <ol class="steps">
+        <li>配置静态检查和单元测试环境。</li>
+        <li>补齐组件、迁移和上传场景。</li>
+        <li>建立独立包消费验证和浏览器示例。</li>
+        <li>配置 CI 门禁并记录支持版本。</li>
+        <li>将验证报告交给发布流程使用。</li>
+      </ol>
+
+      <!-- 8 -->
+      <h2 id="s8">8. 验收标准</h2>
+
+      <ul class="checks">
+        <li>错误类型、失败用例和构建失败均使流水线失败。</li>
+        <li>四包可在独立消费环境安装并解析类型和样式。</li>
+        <li>首发必需场景均有对应自动化用例或明确的人工验证记录。</li>
+        <li>兼容矩阵记录实际版本、结果和未覆盖项。</li>
+      </ul>
+
+      <!-- 9 -->
+      <h2 id="s9">9. 风险与回滚</h2>
+
+      <p>版本矩阵可能增加维护成本，优先覆盖承诺支持的组合。浏览器交互测试失败时保留截图和日志。CI 配置异常可回退至已验证配置，发布继续使用已通过验证的产物。</p>
+
+      <!-- 10 -->
+      <h2 id="s10">10. 审阅确认</h2>
+
+      <ol class="replies">
+        <li>已接受 Vitest、Vue Test Utils 和 Playwright 作为验证工具。</li>
+        <li>CI 平台尚未确定，优先使用代码最终托管平台自带的流水线。平台确定后配置对应文件，保留通用的 pnpm 检查脚本。</li>
+        <li>已接受合并前执行浏览器验证，发布候选阶段执行完整版本矩阵。</li>
+      </ol>
+
+      <div class="note">
+        <p><strong>审阅边界：</strong>本文件为步骤 06 的详细设计，验证分层、用例范围、兼容矩阵、包消费检查与 CI 流程已确认；流水线配置、自动化执行与兼容矩阵结果由后续实施阶段落地。</p>
+      </div>
+
+    </article>
+  </main>
+
+</div>
+
+</body>
+</html>

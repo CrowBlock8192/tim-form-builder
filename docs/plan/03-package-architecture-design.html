@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>步骤 03 包架构与代码分层详细设计</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --text: #1f2328;
+    --text-soft: #57606a;
+    --border: #e3e6ea;
+    --accent: #2563eb;
+    --accent-soft: #eff4ff;
+    --warn-bg: #fff8e6;
+    --warn-border: #f0c36d;
+    --warn: #b45309;
+    --code-bg: #f3f5f7;
+    --code-head: #eaeef2;
+    --ok: #1a7f37;
+    --ok-bg: #e9f7ee;
+    --ok-border: #9fd6b3;
+    --edge: #94a3b8;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 32px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 24px 96px;
+  }
+
+  /* ---------- 侧边目录 ---------- */
+  .toc {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    font-size: 13.5px;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .toc-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .toc a {
+    display: block;
+    padding: 4px 10px;
+    color: var(--text-soft);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    border-radius: 0 4px 4px 0;
+    transition: all .15s ease;
+  }
+
+  .toc a:hover {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+  }
+
+  .toc .sub { padding-left: 22px; font-size: 12.5px; }
+
+  /* ---------- 正文 ---------- */
+  main { min-width: 0; }
+
+  .doc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 44px 48px 52px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .04);
+  }
+
+  h1 {
+    font-size: 28px;
+    line-height: 1.35;
+    margin: 0 0 18px;
+    letter-spacing: -.01em;
+    font-weight: 700;
+  }
+
+  h2 {
+    font-size: 20px;
+    margin: 44px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    letter-spacing: -.01em;
+    scroll-margin-top: 24px;
+  }
+
+  h3 {
+    font-size: 16px;
+    margin: 30px 0 10px;
+    font-weight: 700;
+    color: #2c3338;
+    scroll-margin-top: 24px;
+  }
+
+  p { margin: 0 0 14px; }
+
+  ul, ol { margin: 0 0 16px; padding-left: 22px; }
+
+  li { margin-bottom: 7px; }
+
+  li > ul, li > ol { margin-top: 7px; }
+
+  a { color: var(--accent); }
+
+  strong { font-weight: 600; }
+
+  /* 状态提示条 */
+  .status {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-left-width: 4px;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #6b4a00;
+    margin-bottom: 20px;
+  }
+
+  .status .dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    margin-top: 8px;
+    border-radius: 50%;
+    background: #d9a13b;
+  }
+
+  .status p { margin: 0 0 4px; }
+  .status p:last-child { margin-bottom: 0; }
+
+  /* 依据条 */
+  .basis {
+    font-size: 14px;
+    color: var(--text-soft);
+    background: #fafbfc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 22px;
+    word-break: break-word;
+  }
+
+  .basis code {
+    font-size: 12.5px;
+    white-space: normal;
+    word-break: break-all;
+    display: inline-block;
+    margin-top: 2px;
+  }
+
+  /* 补充说明条 */
+  .spec-note {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--accent-soft);
+    border: 1px solid #cfdefc;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 13px 18px;
+    font-size: 14px;
+    color: #23408e;
+    margin: 0 0 22px;
+  }
+
+  .spec-note .mark {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+
+  .spec-note p { margin: 0; }
+
+  /* 已确认信息条 */
+  .confirmed {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    border-left: 4px solid var(--ok);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 14px;
+    color: #14532d;
+    margin-bottom: 22px;
+  }
+
+  .confirmed .check {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
+    border-radius: 50%;
+    background: var(--ok);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+
+  .confirmed p { margin: 0; }
+
+  /* 代码块 */
+  .code-block {
+    margin: 0 0 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--code-bg);
+  }
+
+  .code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 14px;
+    background: var(--code-head);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    color: #5b6470;
+    letter-spacing: .02em;
+    user-select: none;
+  }
+
+  .code-head .lang {
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    font-size: 11px;
+    color: #6b7480;
+  }
+
+  .code-block pre {
+    margin: 0;
+    padding: 18px 20px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #24292f;
+    tab-size: 2;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+      "Liberation Mono", monospace;
+  }
+
+  pre code { font-family: inherit; font-size: inherit; }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+      "Liberation Mono", monospace;
+    font-size: .88em;
+    background: #eef1f4;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    color: #b3261e;
+    word-break: break-word;
+  }
+
+  .code-block code {
+    background: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+    word-break: normal;
+  }
+
+  /* 表格 */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 0 0 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    min-width: 640px;
+  }
+
+  thead th {
+    background: #f2f4f7;
+    text-align: left;
+    font-weight: 600;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    color: #344054;
+  }
+
+  tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #eef1f4;
+    vertical-align: top;
+    line-height: 1.65;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  tbody tr:nth-child(even) { background: #fbfcfd; }
+
+  .package-table tbody td:first-child {
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .package-table tbody td:first-child code {
+    color: #17327a;
+    background: #eef4ff;
+    font-weight: 600;
+  }
+
+  .package-table tbody td:first-child code.primary {
+    background: #e5f0ff;
+    border: 1px solid #bcd5fb;
+  }
+
+  .migrate-table tbody td:first-child {
+    white-space: normal;
+    word-break: break-all;
+    font-weight: 600;
+    color: #17327a;
+  }
+
+  .migrate-table tbody td:nth-child(2) {
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  /* 依赖方向图 */
+  figure { margin: 0 0 20px; }
+
+  .diagram {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fbfcfd;
+    padding: 14px;
+    overflow-x: auto;
+  }
+
+  .diagram svg {
+    display: block;
+    width: 100%;
+    min-width: 820px;
+    height: auto;
+  }
+
+  .diagram svg text {
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    fill: var(--text);
+    text-anchor: middle;
+    dominant-baseline: middle;
+  }
+
+  .diagram svg .node rect {
+    fill: #ffffff;
+    stroke: #cbd5e1;
+    stroke-width: 1.5;
+  }
+
+  .diagram svg .node.accent rect {
+    fill: var(--accent-soft);
+    stroke: #93b4f5;
+  }
+
+  .diagram svg .node.future rect {
+    fill: #f8fafc;
+    stroke: #cbd5e1;
+    stroke-dasharray: 5 4;
+  }
+
+  .diagram svg .node.future text {
+    fill: #64748b;
+  }
+
+  .diagram svg .edge {
+    fill: none;
+    stroke: var(--edge);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .diagram svg .edge.future {
+    stroke: #b6c2d0;
+    stroke-dasharray: 5 4;
+  }
+
+  figcaption {
+    font-size: 13px;
+    color: var(--text-soft);
+    margin-top: 8px;
+    padding-left: 2px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--text-soft);
+    margin-top: 8px;
+    padding-left: 2px;
+  }
+
+  .legend .item { display: inline-flex; align-items: center; gap: 6px; }
+
+  .legend .swatch {
+    width: 22px;
+    height: 10px;
+    border-radius: 3px;
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    display: inline-block;
+  }
+
+  .legend .swatch.accent { background: var(--accent-soft); border-color: #93b4f5; }
+  .legend .swatch.future { background: #f8fafc; border-style: dashed; }
+
+  details {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    background: #fff;
+    margin-bottom: 20px;
+  }
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--text-soft);
+    user-select: none;
+  }
+
+  details .code-block { margin: 12px 0 0; }
+  details .code-block pre { padding: 14px 16px; font-size: 12.5px; }
+
+  /* 编号问题 */
+  .questions {
+    counter-reset: question;
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .questions > li {
+    counter-increment: question;
+    position: relative;
+    padding: 12px 16px 12px 50px;
+    margin-bottom: 10px;
+    background: #fbfcfd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .questions > li::before {
+    content: counter(question);
+    position: absolute;
+    left: 15px;
+    top: 12px;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 审阅回复 */
+  .replies {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .replies > li {
+    position: relative;
+    padding: 12px 16px 12px 54px;
+    margin-bottom: 10px;
+    background: #fbfcfd;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--ok);
+    border-radius: 8px;
+  }
+
+  .replies > li::before {
+    content: "✓";
+    position: absolute;
+    left: 16px;
+    top: 12px;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    background: var(--ok);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 验收标准勾选列表 */
+  .checks {
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .checks > li {
+    position: relative;
+    padding: 10px 16px 10px 46px;
+    margin-bottom: 9px;
+    background: #fbfcfd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .checks > li::before {
+    content: "✓";
+    position: absolute;
+    left: 14px;
+    top: 10px;
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    background: var(--ok);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 实施顺序步骤 */
+  .steps {
+    counter-reset: step;
+    list-style: none;
+    padding-left: 0;
+  }
+
+  .steps > li {
+    counter-increment: step;
+    position: relative;
+    padding: 12px 16px 12px 52px;
+    margin-bottom: 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+  }
+
+  .steps > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 16px;
+    top: 13px;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    border-radius: 50%;
+  }
+
+  /* 协议示例卡片 */
+  .example-card {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    background: #fbfcfd;
+    padding: 16px 20px;
+    margin: 14px 0;
+  }
+
+  .example-card h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+  }
+
+  .example-card p:last-child { margin-bottom: 0; }
+
+  /* 提醒条 */
+  .note {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fafbfc;
+    padding: 14px 20px;
+    margin: 16px 0;
+    font-size: 14px;
+    color: var(--text-soft);
+  }
+
+  .note p { margin: 0 0 6px; }
+  .note p:last-child { margin-bottom: 0; }
+
+  /* 路径列表 */
+  .paths {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin: 0 0 20px;
+    padding: 16px 20px;
+    background: #fbfcfd;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  .paths .item { display: flex; gap: 10px; align-items: baseline; }
+
+  .paths .bullet {
+    flex: 0 0 auto;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .paths code { word-break: break-all; }
+
+  .badge {
+    display: inline-block;
+    background: var(--ok-bg);
+    color: var(--ok);
+    border: 1px solid var(--ok-border);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .badge.warn {
+    background: var(--warn-bg);
+    color: var(--warn);
+    border-color: var(--warn-border);
+  }
+
+  /* 响应式 */
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 20px;
+      padding: 20px 16px 64px;
+    }
+    .toc {
+      position: static;
+      max-height: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .doc { padding: 28px 22px 36px; }
+    h1 { font-size: 23px; }
+    h2 { font-size: 18px; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .layout { display: block; max-width: none; padding: 0; }
+    .toc, details { display: none; }
+    .doc { border: none; box-shadow: none; padding: 0; border-radius: 0; }
+    .code-block, .table-wrap, .questions > li, .checks > li, .steps > li, .replies > li { page-break-inside: avoid; }
+    .code-block pre { overflow: visible; }
+    .diagram { overflow: visible; }
+    .diagram svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ============ 目录 ============ -->
+  <nav class="toc" aria-label="文档目录">
+    <div class="toc-title">目录</div>
+    <a href="#s1">1. 目标与范围</a>
+    <a href="#s2">2. 前置条件与现状</a>
+    <a href="#s3">3. 架构方案</a>
+    <a href="#s3-1" class="sub">3.1 包边界</a>
+    <a href="#s3-2" class="sub">3.2 依赖方向</a>
+    <a href="#s3-3" class="sub">3.3 目录规划</a>
+    <a href="#s3-4" class="sub">3.4 各层职责</a>
+    <a href="#s4">4. 源码迁移设计</a>
+    <a href="#s5">5. 接口与类型边界</a>
+    <a href="#s6">6. 实施与迁移顺序</a>
+    <a href="#s7">7. 文件变更清单</a>
+    <a href="#s8">8. 测试计划</a>
+    <a href="#s9">9. 验收标准</a>
+    <a href="#s10">10. 风险与回滚</a>
+    <a href="#s11">11. 审阅回复与协议示例</a>
+    <a href="#s11-1" class="sub">11.1 隐藏字段保留值</a>
+    <a href="#s11-2" class="sub">11.2 禁用字段参与校验</a>
+    <a href="#s11-3" class="sub">11.3 何时确认例外</a>
+  </nav>
+
+  <!-- ============ 正文 ============ -->
+  <main>
+    <article class="doc">
+
+      <h1>步骤 03 包架构与代码分层详细设计</h1>
+
+      <div class="status">
+        <span class="dot" aria-hidden="true"></span>
+        <div>
+          <p><strong>状态：已收到审阅回复。</strong>本稿确定目录、依赖方向和迁移路线，实际源码迁移在设计确认后实施。</p>
+        </div>
+      </div>
+
+      <p class="basis">
+        <strong>依据：</strong>
+        <code>E:\Npm Public\tim-form-builder\docs\plan\00-migration-outline.md</code> 和
+        <code>E:\Npm Public\tim-form-builder\docs\plan\02-public-protocol-api-design.md</code>。
+        本稿确定目录、依赖方向和迁移路线，实际源码迁移在设计确认后实施。
+      </p>
+
+      <div class="spec-note">
+        <span class="mark" aria-hidden="true">i</span>
+        <p><strong>步骤 02 审阅补充：</strong>复杂联动本版预留协议和注册位置，执行器由独立任务实现。下文联动执行与验证内容按该独立任务安排，包结构保留扩展接口。</p>
+      </div>
+
+      <div class="confirmed">
+        <span class="check" aria-hidden="true">✓</span>
+        <p><strong>审阅结论：</strong>已接受核心、Vue、Arco 和主入口四个包的拆分；已接受 pnpm 工作区和统一版本发布策略；已确认 Element Plus 与 React 适配包在后续版本交付；隐藏和禁用的默认行为已在步骤 02 回复中接受，业务例外建议在公共协议冻结时确认。</p>
+      </div>
+
+      <!-- 1 -->
+      <h2 id="s1">1. 目标与范围</h2>
+
+      <p>在 <code>E:\Npm Public\tim-form-builder</code> 建立可维护的 npm 组件工程。首发 Vue 3 + Arco Design，包含设计器、渲染器和上传。复杂联动预留协议与注册位置，由独立任务实现。业务项目通过 <code>@tim/form-builder</code> 使用组件。后续支持 Vue 3 + Element Plus 和 React + Ant Design。</p>
+
+      <p>本步骤确定包边界、代码归属、运行时依赖和迁移顺序。步骤 04 负责构建、导出映射和类型产物的具体配置，步骤 05 负责适配验证。</p>
+
+      <!-- 2 -->
+      <h2 id="s2">2. 前置条件与现状</h2>
+
+      <ul>
+        <li>已确定公共 Schema、受控更新方向、值管理与服务注入契约，详见步骤 02。该步骤的待确认项仍需结合业务验收校准。</li>
+        <li>现有代码位于 <code>E:\Workspace\E9\admin-app\e9tech\keystone-deliver-ui\src\components\FormBuilder</code>。入口为 <code>FormDesign.vue</code> 和 <code>FormRender.vue</code>。</li>
+        <li>源码通过 <code>@/utils</code>、<code>@/locale</code>、<code>@/api/common</code>、<code>@/utils/auth</code> 使用宿主能力。Arco 表单、字段、布局和样式直接写在组件内。</li>
+        <li>业务项目声明 Vue <code>~3.3.13</code>、Arco <code>^2.59.0</code>、Vite <code>^4.3.9</code> 和 vuedraggable <code>^4.1.0</code>。最终支持范围需核对锁定版本和消费验证。</li>
+        <li>本仓库以 ESM 和 TypeScript 声明为首发目标。Node 用于开发及发布工具，暂不承诺 SSR。</li>
+      </ul>
+
+      <!-- 3 -->
+      <h2 id="s3">3. 架构方案</h2>
+
+      <h3 id="s3-1">3.1 包边界</h3>
+
+      <p>建议使用工作区管理源码，按功能边界拆成以下包。包名为拟议值，主入口已确定为 <code>@tim/form-builder</code>。 <span class="badge">已确认</span></p>
+
+      <div class="table-wrap">
+        <table class="package-table">
+          <thead>
+            <tr>
+              <th>包</th>
+              <th>职责</th>
+              <th>依赖</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>@tim/form-builder-core</code></td>
+              <td>Schema 类型、结构检查、迁移、规则语义、联动执行模型、注册元数据</td>
+              <td>不依赖框架和 UI</td>
+            </tr>
+            <tr>
+              <td><code>@tim/form-builder-vue</code></td>
+              <td>Vue 设计器、渲染器、状态桥接、视图注册接口</td>
+              <td>core、Vue</td>
+            </tr>
+            <tr>
+              <td><code>@tim/form-builder-vue-arco</code></td>
+              <td>Arco 字段和布局适配、属性编辑控件、上传视图、样式</td>
+              <td>core、Vue 集成接口、Vue、Arco</td>
+            </tr>
+            <tr>
+              <td><code class="primary">@tim/form-builder</code></td>
+              <td>首发便捷入口，组合 Vue 视图和 Arco 适配器，导出常用组件与类型</td>
+              <td>Vue 集成包、Arco 适配包</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>主入口默认提供已注册 Arco 的设计器和渲染器。高级使用方可直接使用 Vue 集成包和适配器包进行自定义组合。Vue 与 Arco 由消费项目提供，相关包声明匹配的 peerDependencies。内部包使用同一发布版本策略，避免接口版本错配。</p>
+
+      <p>后续 Element Plus 使用独立的 Vue 适配包，React 使用独立集成包与 Ant Design 适配包。主入口的默认 Arco 行为保持稳定。跨框架消费者可直接引用核心协议或对应框架入口。</p>
+
+      <h3 id="s3-2">3.2 依赖方向</h3>
+
+      <figure>
+        <div class="diagram">
+          <svg viewBox="0 0 960 420" role="img" aria-labelledby="depTitle depDesc">
+            <title id="depTitle">包依赖方向图</title>
+            <desc id="depDesc">主入口依赖 Vue 集成与 Arco 适配；Arco 适配依赖 Vue 集成与核心协议；Vue 集成依赖核心协议；后续 Element Plus 适配依赖 Vue 集成，React 集成依赖核心协议，Ant Design 适配依赖 React 集成。</desc>
+
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+                      markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"></path>
+              </marker>
+              <marker id="arrowFaint" viewBox="0 0 10 10" refX="8" refY="5"
+                      markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#b6c2d0"></path>
+              </marker>
+            </defs>
+
+            <!-- 连线：当前首发 -->
+            <g class="edge">
+              <path d="M 442 72 V 100 H 250 V 124" marker-end="url(#arrow)"></path>
+              <path d="M 518 72 V 100 H 710 V 124" marker-end="url(#arrow)"></path>
+              <path d="M 606 156 H 364" marker-end="url(#arrow)"></path>
+              <path d="M 250 182 V 210 H 480 V 234" marker-end="url(#arrow)"></path>
+              <path d="M 710 182 V 210 H 480 V 234" marker-end="url(#arrow)"></path>
+            </g>
+
+            <!-- 连线：后续适配 -->
+            <g class="edge future">
+              <path d="M 140 340 V 210 H 190 V 188" marker-end="url(#arrowFaint)"></path>
+              <path d="M 480 340 V 298" marker-end="url(#arrowFaint)"></path>
+              <path d="M 700 366 H 590" marker-end="url(#arrowFaint)"></path>
+            </g>
+
+            <!-- 节点：主入口 -->
+            <g class="node accent">
+              <rect x="360" y="20" width="240" height="52" rx="10"></rect>
+              <text x="480" y="46">@tim/form-builder（主入口）</text>
+            </g>
+
+            <!-- 节点：Vue 集成 / Arco 适配 -->
+            <g class="node">
+              <rect x="150" y="130" width="200" height="52" rx="10"></rect>
+              <text x="250" y="156">@tim/form-builder-vue</text>
+            </g>
+            <g class="node">
+              <rect x="610" y="130" width="200" height="52" rx="10"></rect>
+              <text x="710" y="156">…-vue-arco 适配</text>
+            </g>
+
+            <!-- 节点：核心 -->
+            <g class="node accent">
+              <rect x="380" y="240" width="200" height="52" rx="10"></rect>
+              <text x="480" y="266">…-core 核心协议</text>
+            </g>
+
+            <!-- 节点：后续适配（虚线） -->
+            <g class="node future">
+              <rect x="40" y="340" width="200" height="52" rx="10"></rect>
+              <text x="140" y="366">Element Plus 适配（后续）</text>
+            </g>
+            <g class="node future">
+              <rect x="380" y="340" width="200" height="52" rx="10"></rect>
+              <text x="480" y="366">React 集成（后续）</text>
+            </g>
+            <g class="node future">
+              <rect x="700" y="340" width="200" height="52" rx="10"></rect>
+              <text x="800" y="366">Ant Design 适配（后续）</text>
+            </g>
+          </svg>
+        </div>
+        <div class="legend">
+          <span class="item"><span class="swatch accent"></span>主入口 / 核心协议</span>
+          <span class="item"><span class="swatch"></span>首发框架与 UI 适配包</span>
+          <span class="item"><span class="swatch future"></span>后续阶段适配包</span>
+          <span class="item">箭头指向 = 依赖方向</span>
+        </div>
+        <figcaption>依赖方向：主入口组合 Vue 集成与 Arco 适配，适配层只依赖 Vue 集成接口与核心协议，不发生反向依赖。</figcaption>
+      </figure>
+
+      <details>
+        <summary>查看 Mermaid 源码</summary>
+        <div class="code-block">
+          <div class="code-head"><span>flowchart</span><span class="lang">mermaid</span></div>
+          <pre><code>flowchart TD
+  Main[主入口] --&gt; Vue[Vue 集成]
+  Main --&gt; Arco[Vue Arco 适配]
+  Arco --&gt; Vue
+  Arco --&gt; Core[核心协议]
+  Vue --&gt; Core
+  Element[后续 Element Plus 适配] --&gt; Vue
+  React[后续 React 集成] --&gt; Core
+  Ant[后续 React Ant Design 适配] --&gt; React</code></pre>
+        </div>
+      </details>
+
+      <p>Vue 集成包仅依赖适配接口。主入口负责把 Arco 实现注入 Vue 组件，Vue 集成包不反向导入 Arco 包。适配器可依赖 Vue 包导出的注册接口。框架与 UI 依赖由应用提供，防止重复加载 Vue 实例。</p>
+
+      <h3 id="s3-3">3.3 目录规划</h3>
+
+      <div class="code-block">
+        <div class="code-head"><span>目标目录结构</span><span class="lang">text</span></div>
+        <pre><code>E:\Npm Public\tim-form-builder\
+  packages/
+    core/src/
+      schema/           类型、结构检查、版本
+      migration/        旧格式迁移
+      validation/       通用规则
+      reactions/        依赖分析与联动状态
+      registry/         字段元数据
+      index.ts
+    vue/src/
+      designer/         画布、工具栏、属性面板容器
+      renderer/         字段与布局渲染
+      composables/      Vue 状态与生命周期桥接
+      adapters/         视图适配接口
+      index.ts
+    vue-arco/src/
+      fields/           字段视图
+      layouts/          栅格和标签页
+      editors/          属性编辑组件
+      styles/           样式与变量
+      index.ts
+    form-builder/src/
+      index.ts          默认注册与公共组件入口
+  examples/vue-arco/    消费示例
+  docs/analyze/         审计与协议资料
+  docs/plan/            设计文档</code></pre>
+      </div>
+
+      <p>目录为目标结构。工作区工具可优先采用 pnpm，结合现有业务项目使用的 pnpm 和参考项目 <code>E:\Npm Public\tunnel-template</code> 的工作区组织方式。锁文件由仓库维护。构建工具配置留到步骤 04。</p>
+
+      <h3 id="s3-4">3.4 各层职责</h3>
+
+      <ul>
+        <li><strong>core</strong> 保存纯数据契约与确定性逻辑。浏览器 File、AbortSignal、Vue 响应式对象和 UI 组件归入框架或服务边界。联动核心接收值快照，输出状态变更与服务请求描述。</li>
+        <li><strong>vue</strong> 保存组件生命周期、选择状态、拖放、撤销历史、受控事件和服务调用。通过注册表加载字段视图和属性面板。</li>
+        <li><strong>vue-arco</strong> 实现 Arco 表单项、字段控件、布局、属性编辑器和样式。使用显式导入，减少对宿主自动导入插件的依赖。</li>
+        <li><strong>主入口</strong> 提供默认注册、组件导出和常用类型。消费者可以单独导入设计器或渲染器，样式加载方式由步骤 04 定稿。</li>
+      </ul>
+
+      <!-- 4 -->
+      <h2 id="s4">4. 源码迁移设计</h2>
+
+      <div class="table-wrap">
+        <table class="migrate-table">
+          <thead>
+            <tr>
+              <th>现有位置</th>
+              <th>目标归属</th>
+              <th>处理方式</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>FormDesign.vue</code></td>
+              <td>vue/designer</td>
+              <td>拆出受控 Schema 入口，注入视图注册表</td>
+            </tr>
+            <tr>
+              <td><code>FormRender.vue</code></td>
+              <td>vue/renderer</td>
+              <td>拆出值管理、校验调用和服务生命周期</td>
+            </tr>
+            <tr>
+              <td><code>components/design-panel/</code></td>
+              <td>vue/designer 与 vue-arco</td>
+              <td>画布行为放 Vue，Arco 栅格和标签视图放适配层</td>
+            </tr>
+            <tr>
+              <td><code>components/widgets-panel/</code></td>
+              <td>core/registry 与 vue/designer</td>
+              <td>字段元数据与默认配置进入注册表，面板交互留在 Vue</td>
+            </tr>
+            <tr>
+              <td><code>components/attribute-panel/</code></td>
+              <td>vue/designer 与 vue-arco/editors</td>
+              <td>面板容器归 Vue，Arco 表单编辑控件归适配器</td>
+            </tr>
+            <tr>
+              <td><code>components/widget-renderer/</code></td>
+              <td>vue/renderer 与 vue-arco</td>
+              <td>字段分派归 Vue，具体控件及 Arco 表单项归适配器</td>
+            </tr>
+            <tr>
+              <td><code>hooks/context.js</code>、<code>hooks/widgets.js</code></td>
+              <td>vue/composables 与 core</td>
+              <td>Vue 注入留在 Vue，树操作和 ID 规则提取至核心</td>
+            </tr>
+            <tr>
+              <td><code>hooks/data-source.js</code></td>
+              <td>core 与 vue/composables</td>
+              <td>数据源描述归核心，异步调用与取消归运行时</td>
+            </tr>
+            <tr>
+              <td><code>utils/constants.js</code>、<code>utils/serialize.js</code></td>
+              <td>core/schema、migration</td>
+              <td>拆分协议常量和迁移逻辑，业务提交格式保留为可选转换</td>
+            </tr>
+            <tr>
+              <td><code>utils/method.js</code>、上传组件</td>
+              <td>vue-arco 与服务注入</td>
+              <td>替换宿主请求、登录态和固定删除地址</td>
+            </tr>
+            <tr>
+              <td><code>styles/index.scss</code></td>
+              <td>vue-arco/styles 与 vue 样式</td>
+              <td>按组件归属拆分，移除宿主全局样式依赖</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>以上为迁移映射，具体文件需结合逐项审计调整。宿主 UID、剪贴板和国际化调用分别迁入独立工具或服务接口。字段注册中已有动作配置须按步骤 02 的迁移规则处理。</p>
+
+      <!-- 5 -->
+      <h2 id="s5">5. 接口与类型边界</h2>
+
+      <p>核心公开 <code>FormSchema</code>、<code>FormValues</code>、<code>SchemaIssue</code>、<code>MigrationResult</code>、规则与联动类型及纯函数。Vue 包公开 <code>FormDesigner</code>、<code>FormRenderer</code>、视图注册接口和相关类型。Arco 包公开适配器工厂及默认注册项。主入口重新导出常用 API。</p>
+
+      <div class="code-block">
+        <div class="code-head"><span>主入口导入示例</span><span class="lang">ts</span></div>
+        <pre><code>import { FormDesigner, FormRenderer } from '@tim/form-builder'
+import type { FormSchema, FormValues } from '@tim/form-builder'</code></pre>
+      </div>
+
+      <p>组件通过 <code>update:schema</code> 和 <code>update:modelValue</code> 传递变更。上传和数据源通过 <code>FormServices</code> 注入。框架视图注册允许替换单个字段组件，重复注册需明确指定覆盖。核心 Schema 只保存可序列化配置。</p>
+
+      <p>入口示例为拟议接口。步骤 04 确认具体导出映射和样式入口，避免消费方依赖内部文件路径。</p>
+
+      <!-- 6 -->
+      <h2 id="s6">6. 实施与迁移顺序</h2>
+
+      <ol class="steps">
+        <li>在本仓库建立工作区和包目录，确定包依赖图与版本管理方式。</li>
+        <li>提取 Schema 类型、纯树操作、校验和迁移逻辑，使用脱敏旧样例核对语义。</li>
+        <li>建立 Vue 状态桥接、设计器与渲染器入口，替换原地修改和宿主注入。</li>
+        <li>迁移 Arco 控件、布局和属性编辑器，逐项核对现有字段能力。</li>
+        <li>接入上传服务并完成上传独立任务。预留联动执行器注册位置，实际执行能力由独立任务交付。</li>
+        <li>组合主入口，准备消费示例，交由步骤 04 完成构建和类型产物。</li>
+      </ol>
+
+      <p>迁移期间业务仓库继续使用现有组件。新包通过消费示例及兼容验证后，业务方再切换 npm 依赖并保留回退版本。</p>
+
+      <!-- 7 -->
+      <h2 id="s7">7. 文件变更清单</h2>
+
+      <p>计划新增以下目录与文件；构建、CI 和发布配置分别由步骤 04、06、07 定稿。</p>
+
+      <div class="paths">
+        <div class="item"><span class="bullet">•</span><code>E:\Npm Public\tim-form-builder\packages\core</code></div>
+        <div class="item"><span class="bullet">•</span><code>E:\Npm Public\tim-form-builder\packages\vue</code></div>
+        <div class="item"><span class="bullet">•</span><code>E:\Npm Public\tim-form-builder\packages\vue-arco</code></div>
+        <div class="item"><span class="bullet">•</span><code>E:\Npm Public\tim-form-builder\packages\form-builder</code></div>
+        <div class="item"><span class="bullet">•</span><code>E:\Npm Public\tim-form-builder\examples\vue-arco</code></div>
+        <div class="item"><span class="bullet">•</span>工作区配置文件与锁文件</div>
+      </div>
+
+      <p>各包包含源码入口及包元数据。现有业务仓库源码由维护者确认迁移范围后复制并保留来源记录。构建、CI 和发布配置分别由步骤 04、06、07 定稿。</p>
+
+      <!-- 8 -->
+      <h2 id="s8">8. 测试计划</h2>
+
+      <ul>
+        <li>核心包可在无 Vue、Arco 的环境中导入，Schema 迁移和联动结果可独立验证。</li>
+        <li>Vue 与 Arco 组合覆盖设计、渲染、校验、默认值、嵌套和受控更新。</li>
+        <li>验证上传取消、失败、删除与异步联动乱序，检查宿主服务替换能力。</li>
+        <li>检查依赖图无循环，主入口和高级入口共享同一注册契约。</li>
+        <li>使用同一 Schema 验证适配器替换的边界，后续以 Element Plus 和 React 验证协议复用。</li>
+      </ul>
+
+      <!-- 9 -->
+      <h2 id="s9">9. 验收标准</h2>
+
+      <ul class="checks">
+        <li>包职责、导出边界和依赖方向可通过目录及依赖声明核对。</li>
+        <li>核心源码无 Vue、Arco 和宿主别名依赖。</li>
+        <li>Vue 集成通过接口获取 UI 视图，Arco 适配层不引用业务仓库。</li>
+        <li>原有常用字段、嵌套、上传和联动均有明确迁移归属。</li>
+        <li>业务应用可通过主入口使用默认组合，扩展方可通过适配接口替换视图。</li>
+      </ul>
+
+      <!-- 10 -->
+      <h2 id="s10">10. 风险与回滚</h2>
+
+      <p>包拆分增加版本协同成本。建议使用统一版本管理，发布前验证内部依赖版本。主入口引入默认 Arco，核心消费者应使用独立核心入口。</p>
+
+      <p>现有组件依赖全局样式、翻译和自动导入，迁移后可能出现样式或组件缺失。通过独立示例和显式依赖核对。旧 Schema 迁移保留原始备份。业务切换失败时恢复原组件入口或锁回已验证的 npm 版本。</p>
+
+      <!-- 11 -->
+      <h2 id="s11">11. 审阅回复与协议示例</h2>
+
+      <ol class="replies">
+        <li>已接受核心、Vue、Arco 和主入口四个包的拆分。</li>
+        <li>已接受 pnpm 工作区和统一版本发布策略。</li>
+        <li>已确认 Element Plus 与 React 适配包在后续版本交付。</li>
+        <li>隐藏和禁用的默认行为已在步骤 02 回复中接受。建议在公共协议冻结时确认业务例外，时间点应早于相关功能实现。整体开发计划可继续推进。</li>
+      </ol>
+
+      <section class="example-card" id="s11-1">
+        <h3>11.1 隐藏字段保留值</h3>
+        <p>例如申请表先选择“有发票”，填写税号 <code>913...</code>，随后改选“无发票”。税号字段隐藏后保留已填值，提交时隐藏字段不参与校验。如果用户再次选择“有发票”，原税号可恢复显示。</p>
+        <p>如果业务要求无发票时彻底清除税号，可为该场景配置显式清值动作。清值动作由独立联动任务实现，需确认提交数据是否也应移除该键。</p>
+      </section>
+
+      <section class="example-card" id="s11-2">
+        <h3>11.2 禁用字段参与校验</h3>
+        <p>例如审批详情中“申请编号”为禁用且必填。系统已填入编号时，校验通过；若编号为空，按默认规则校验失败。若某个流程允许编号稍后生成，应由业务明确配置该字段在此阶段不参与校验或调整必填规则。</p>
+      </section>
+
+      <section class="example-card" id="s11-3">
+        <h3>11.3 何时确认例外</h3>
+        <p>建议在步骤 02 的协议冻结前确认默认语义及已知例外。当前默认值已经接受，可以开展后续架构和构建设计。发现新的业务例外时，在实现前补充协议与验收场景。全项目计划冻结时汇总这些决定即可。</p>
+      </section>
+
+      <div class="note">
+        <p><strong>审阅边界：</strong>本文件为步骤 03 的详细设计，确定包边界、依赖方向、目录结构与迁移路线；实际源码迁移、构建配置与 CI 发布流程分别由后续步骤实施。</p>
+      </div>
+
+    </article>
+  </main>
+
+</div>
+
+</body>
+</html>
