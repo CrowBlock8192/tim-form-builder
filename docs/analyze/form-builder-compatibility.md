@@ -88,7 +88,7 @@
 - 宿主使用 `i18next` + `i18next-vue@5.4.0`（`HOST/src/locale/index.js:1-3`），语言存于 `localStorage['arco-locale']`，支持 `zh` / `en`。
 - FormBuilder 的文案全部以**中文原文作为 i18n key**（如 `$t('复制')`、`$t('请从左侧拖曳或点击控件绘制您的表单')`），翻译位于 `HOST/src/locale/basic_components/{zh,en}.json`。
 - 另有未走 i18n 的硬编码中文：`TranslationWidget` 映射（`FB/utils/constants.js:24-43`）、必填提示 `'${label}为必填项！'`（`widget-renderer/index.vue:63`）、`'删除成功' / '删除失败'`（`upload-widget.vue:123-125`）、`'操作终止 / 操作失败'`（`upload-widget copy.vue:120-126`）。
-- **对新包的要求**：不依赖宿主 `@/locale`；自带 zh-CN / en 文案表，并提供 `t` / locale 注入点；业务页面按 `docs/rules/frontend-page-coding-standard.md` 直接使用中文。
+- **对新包的要求**：不依赖宿主 `@/locale`；自带 zh-CN / en 文案表，并提供 `t` / locale 注入点；业务页面按 `docs/rules/frontend-page-coding-standard.md`（该文件已从仓库移除，此处引用 `114b4a2` 中的版本）直接使用中文。
 
 ### 7.2 组件解析方式
 
@@ -124,5 +124,5 @@
 
 1. 移动端 WebView 的最低承诺（iOS 系统版本 / 微信客户端版本 / Android 内核版本）——影响渲染器验证矩阵与可用的浏览器 API。
 2. 业务是否存在比"近两年"更旧的桌面浏览器要求——若无，按 §5 基线执行。
-3. `docs/rules/project_architecture.md` 描述的是 `apps/web/src` 结构，步骤 03 规划的消费示例目录为 `examples/vue-arco/`，实施前需统一目录约定。
+3. `docs/rules/project_architecture.md`（已从仓库移除，此处引用 `114b4a2` 中的版本）描述的是 `apps/web/src` 结构，步骤 03 规划的消费示例目录为 `examples/vue-arco/`，实施前需统一目录约定。
 4. `docs/rules/code-commit-standard.md` 的分支模型为 `master` / `stable`，本仓库当前默认分支为 `main`，是否需要调整仓库分支或规则文档。
