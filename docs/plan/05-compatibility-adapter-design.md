@@ -142,3 +142,14 @@ Element Plus 使用独立 Vue 适配包，复用 Vue 集成层。React 使用独
 | # | 决议 | 说明 |
 |---|---|---|
 | B9 | **根因**：vuedraggable 的 `clone` 回调入参是面板列表元素（`{ type, meta }` 对象），而非类型字符串；原实现按字符串查注册表 → `builtinTypes["[object Object]"]` 未命中抛错 → 拖拽回弹（点击添加不受影响，因为走的是 `element.type`）。修正为从元素对象取 `type` | 运行时证据来自 playwright-core（根 devDep，驱动系统 Edge 无头）真实拖拽复现的 pageerror；修复后自动化验证：拖入 14→15、拖拽柄排序首节点 id 变化、点击输入框位置焦点未抢占（`activeElement` 为 BODY）且节点选中 |
+
+### 14.2 设计态显示兜底（画布观感对齐旧版）
+
+业务上 label 拖入后必填写，空标签只存在于「拖入 → 填写」的设计过渡态，兜底价值限于设计画布观感；生产保持协议语义「label 空 → 不显示」。旧版生产同样兜底只是设计与生产共用 `widget-renderer/index.vue` 的附带结果，非有意设计。
+
+| # | 决议 | 说明 |
+|---|---|---|
+| B10 | **标签兜底**：渲染上下文增加 `designing?: boolean`（仅设计器画布上下文置 true）；`FieldFormItem` 在设计态且 label 缺省时回落 `metas[type].title`（复用 A16 显示名表，等价旧版 `label \|\| TranslationWidget[type]` 渲染时兜底）。生产渲染不受影响。属性面板「标签」输入框以类型显示名作 placeholder 引导填写 | 必填消息维持 core `label ?? type` 不动（评审决议：业务必填写 label，无需中文兜底） |
+| B11 | **占位提示兜底**：`WidgetTypeMeta` 增加 `placeholder?: string`（设计态默认占位提示）；内置 6 类输入型补齐——input/textarea/input-tag「请输入」、input-number「请输入数字」、select/cascader「请选择」；视图经 `views/placeholder.ts` 的 `usePlaceholder` 解析（props.placeholder 已配置优先，仅设计态回落）。date-picker 不设：Arco locale 自带「请选择日期」回落，不与 locale 机制冲突 | Arco 的 input/select 等组件 placeholder 是无默认值 prop，未配置即空白；旧版画布的观感来自宿主 ConfigProvider，协议侧不可依赖 |
+
+验证：`pnpm build` / `pnpm typecheck` 全绿；playwright-core Edge 无头自动化（vite --force 隔离服务）：6 类控件画布标签/占位断言全过、已配置 placeholder 优先生效、渲染器页签（可见 pane 范围）无占位/标签注入；截图确认画布观感与旧版一致。
