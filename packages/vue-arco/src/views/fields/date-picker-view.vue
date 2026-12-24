@@ -46,7 +46,7 @@ const pickerValue = computed<unknown>({
     <a-range-picker
       v-if="range"
       v-model="pickerValue"
-      class="fb-full"
+      class="w-full"
       :mode="mode"
       :show-time="showTime"
       :format="p.format as string | undefined"
@@ -59,7 +59,7 @@ const pickerValue = computed<unknown>({
     <a-date-picker
       v-else-if="mode === 'date'"
       v-model="pickerValue"
-      class="fb-full"
+      class="w-full"
       :show-time="showTime"
       :format="p.format as string | undefined"
       :placeholder="p.placeholder as string | undefined"
@@ -68,9 +68,9 @@ const pickerValue = computed<unknown>({
       :style="widthStyle(p.width)"
       :disabled="disabled"
     />
-    <a-week-picker v-else-if="mode === 'week'" v-model="pickerValue" class="fb-full" :format="p.format as string | undefined" :placeholder="p.placeholder as string | undefined" :allow-clear="p.clearable === true" :readonly="p.readonly === true" :style="widthStyle(p.width)" :disabled="disabled" />
-    <a-month-picker v-else-if="mode === 'month'" v-model="pickerValue" class="fb-full" :format="p.format as string | undefined" :placeholder="p.placeholder as string | undefined" :allow-clear="p.clearable === true" :readonly="p.readonly === true" :style="widthStyle(p.width)" :disabled="disabled" />
-    <a-quarter-picker v-else-if="mode === 'quarter'" v-model="pickerValue" class="fb-full" :format="p.format as string | undefined" :placeholder="p.placeholder as string | undefined" :allow-clear="p.clearable === true" :readonly="p.readonly === true" :style="widthStyle(p.width)" :disabled="disabled" />
-    <a-year-picker v-else v-model="pickerValue" class="fb-full" :format="p.format as string | undefined" :placeholder="p.placeholder as string | undefined" :allow-clear="p.clearable === true" :readonly="p.readonly === true" :style="widthStyle(p.width)" :disabled="disabled" />
+    <a-week-picker v-else-if="mode === 'week'" v-model="pickerValue" class="w-full" :format="p.format as string | undefined" :placeholder="p.placeholder as string | undefined" :allow-clear="p.clearable === true" :readonly="p.readonly === true" :style="widthStyle(p.width)" :disabled="disabled" />
+    <a-month-picker v-else-if="mode === 'month'" v-model="pickerValue" class="w-full" :format="p.format as string | undefined" :placeholder="p.placeholder as string | undefined" :allow-clear="p.clearable === true" :readonly="p.readonly === true" :style="widthStyle(p.width)" :disabled="disabled" />
+    <a-quarter-picker v-else-if="mode === 'quarter'" v-model="pickerValue" class="w-full" :format="p.format as string | undefined" :placeholder="p.placeholder as string | undefined" :allow-clear="p.clearable === true" :readonly="p.readonly === true" :style="widthStyle(p.width)" :disabled="disabled" />
+    <a-year-picker v-else v-model="pickerValue" class="w-full" :format="p.format as string | undefined" :placeholder="p.placeholder as string | undefined" :allow-clear="p.clearable === true" :readonly="p.readonly === true" :style="widthStyle(p.width)" :disabled="disabled" />
   </FieldFormItem>
 </template>
