@@ -400,6 +400,17 @@
   font-weight: 600;
 }
 
+/* 开关类属性行：label 左、控件右、垂直居中（迁移自旧面板「是否禁用」行的 Tailwind 写法）。
+ * wrapper-col/content-wrapper 被 Arco 拉伸占满整行，右对齐要落在直接持有控件的 content 上 */
+.fb-switch-row {
+  display: flex;
+  align-items: center;
+
+  .arco-form-item-content {
+    justify-content: flex-end;
+  }
+}
+
 .fb-editor-row {
   display: flex;
   gap: 4px;
