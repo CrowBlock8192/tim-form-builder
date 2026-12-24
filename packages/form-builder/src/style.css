@@ -1,0 +1,3 @@
+/* 主入口汇总样式：集中引入各适配器样式，消费方只需 `@tim/form-builder/style.css`。
+ * 适配器样式在源码迁移阶段按组件拆分进各自包内，此处按适配器引入顺序汇总。 */
+@import "@tim/form-builder-vue-arco/style.css";
