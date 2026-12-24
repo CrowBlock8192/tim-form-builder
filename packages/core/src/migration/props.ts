@@ -31,33 +31,38 @@ export function mapProps(type: string, config: Dict, path: string, s: MigrateSta
 
   switch (type) {
     case 'input':
-      take('placeholder', 'maxLength', 'clearable')
+      take('placeholder', 'maxLength', 'clearable', 'width', 'readonly', 'showWordLimit')
       if (config.prefix !== undefined) arco.prepend = config.prefix as JsonValue
       if (config.suffix !== undefined) arco.append = config.suffix as JsonValue
       skip('prefix', 'suffix')
       break
     case 'textarea':
-      take('placeholder', 'maxLength', 'clearable')
+      take('placeholder', 'maxLength', 'clearable', 'width', 'readonly', 'showWordLimit')
       if (isNum(config.minRows) && config.minRows > 0 && config.minRows !== 2) props.minRows = config.minRows
       if (isNum(config.maxRows) && config.maxRows > 0 && config.maxRows !== 5) props.maxRows = config.maxRows
       skip('minRows', 'maxRows')
       break
     case 'input-number':
-      take('min', 'max', 'step', 'precision', 'placeholder', 'suffix')
+      take('min', 'max', 'step', 'precision', 'placeholder', 'suffix', 'width', 'readonly')
+      if (config.allowClear !== undefined) props.clearable = config.allowClear
+      skip('allowClear')
       break
     case 'input-tag':
-      take('placeholder')
+      take('placeholder', 'width', 'readonly')
       if (isNum(config.limit) && config.limit > 0) props.maxTagCount = config.limit
-      skip('limit')
+      if (config.allowClear !== undefined) props.clearable = config.allowClear
+      skip('limit', 'allowClear')
       break
     case 'select':
-      take('placeholder', 'allowCreate', 'allowSearch')
+      take('placeholder', 'allowCreate', 'allowSearch', 'width')
       if (isNum(config.limit) && config.limit > 1) props.multiple = true
-      skip('limit')
+      if (config.allowClear !== undefined) props.clearable = config.allowClear
+      skip('limit', 'allowClear')
       break
     case 'radio':
     case 'checkbox':
       take('direction')
+      if (type === 'checkbox') take('width')
       skip('type')
       break
     case 'switch':
@@ -68,10 +73,10 @@ export function mapProps(type: string, config: Dict, path: string, s: MigrateSta
       skip('checkedValue', 'defaultChecked')
       break
     case 'rate':
-      take('count', 'allowHalf', 'size')
+      take('count', 'allowHalf', 'size', 'readonly')
       break
     case 'slider':
-      take('min', 'max', 'step', 'showSteps')
+      take('min', 'max', 'step', 'showSteps', 'width')
       if (isObj(config.marks) && Object.keys(config.marks).length) props.marks = config.marks as JsonValue
       if (config.range) s.warnings.push(warning(`${path}/config/range`, LegacyIssueCode.SliderRangeUnsupported, '滑块 range 模式首版不支持'))
       skip('marks', 'range')
@@ -85,15 +90,17 @@ export function mapProps(type: string, config: Dict, path: string, s: MigrateSta
       } else if (DATE_MODES.includes(mode)) props.mode = mode
       else props.mode = 'date'
       if (props.mode === 'date') delete props.mode
-      take('showTime', 'format', 'placeholder', 'valueFormat')
-      skip('mode')
+      take('showTime', 'format', 'placeholder', 'valueFormat', 'width', 'readonly')
+      if (config.allowClear !== undefined) props.clearable = config.allowClear
+      skip('mode', 'allowClear')
       break
     }
     case 'cascader':
       take('placeholder')
       if (isNum(config.limit) && config.limit > 1) props.multiple = true
       if (config.strict === true) props.checkStrictly = true
-      skip('limit', 'strict')
+      if (config.allowClear !== undefined) props.clearable = config.allowClear
+      skip('limit', 'strict', 'allowClear')
       break
     case 'upload': {
       if (config.widgetType !== 'picture') props.listType = 'text'

@@ -38,10 +38,11 @@ function isEmptyValue(value: JsonValue | undefined): boolean {
   return value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0)
 }
 
-/** 显式 `rules` 与 `required` 的合并结果；属性面板与渲染器共用。 */
+/** 显式 `rules` 与 `required` 的合并结果；属性面板与渲染器共用。显式 required 规则存在时不重复生成隐含规则。 */
 export function resolveEffectiveRules(node: FieldNode): ValidationRule[] {
   const rules: ValidationRule[] = []
-  if (node.required) rules.push({ required: true, message: `${node.label ?? node.type}为必填项！` })
+  const hasExplicitRequired = node.rules?.some((rule) => rule.required === true) === true
+  if (node.required && !hasExplicitRequired) rules.push({ required: true, message: `${node.label ?? node.type}为必填项！` })
   if (node.rules?.length) rules.push(...node.rules)
   return rules
 }
