@@ -28,9 +28,11 @@ const groups = computed(() => {
   ]
 })
 
-// 面板条目只是"类型声明"；落进画布时由 clone 工厂生成带新 id 的完整节点
-const cloneFromPanel = (type: unknown): FormNode => {
-  const meta = builtinTypes[type as string]
+// 面板条目只是"类型声明"；落进画布时由 clone 工厂生成带新 id 的完整节点。
+// vuedraggable 的 clone 回调入参是列表元素（{ type, meta }），不是类型字符串。
+const cloneFromPanel = (element: unknown): FormNode => {
+  const type = typeof element === 'string' ? element : (element as { type: string }).type
+  const meta = builtinTypes[type]
   if (!meta) throw new Error(`[form-builder] 未注册的节点类型 "${String(type)}"`)
   const taken = collectIds(props.schema.nodes)
   let id = generateNodeId()
