@@ -153,3 +153,14 @@ Element Plus 使用独立 Vue 适配包，复用 Vue 集成层。React 使用独
 | B11 | **占位提示兜底**：`WidgetTypeMeta` 增加 `placeholder?: string`（设计态默认占位提示）；内置 6 类输入型补齐——input/textarea/input-tag「请输入」、input-number「请输入数字」、select/cascader「请选择」；视图经 `views/placeholder.ts` 的 `usePlaceholder` 解析（props.placeholder 已配置优先，仅设计态回落）。date-picker 不设：Arco locale 自带「请选择日期」回落，不与 locale 机制冲突 | Arco 的 input/select 等组件 placeholder 是无默认值 prop，未配置即空白；旧版画布的观感来自宿主 ConfigProvider，协议侧不可依赖 |
 
 验证：`pnpm build` / `pnpm typecheck` 全绿；playwright-core Edge 无头自动化（vite --force 隔离服务）：6 类控件画布标签/占位断言全过、已配置 placeholder 优先生效、渲染器页签（可见 pane 范围）无占位/标签注入；截图确认画布观感与旧版一致。
+
+### 14.3 属性面板输入修复与提示预设
+
+问题（人工复测反馈）：① 标签输入内容后无法删除；② 面板「标签」「占位提示」输入提示未体现画布预设值。
+
+| # | 决议 | 说明 |
+|---|---|---|
+| B12 | **删除失效双根因**：其一，Arco Input 为半受控实现——`computedValue = props.modelValue ?? 内部值`，`change` 仅在 blur 且值 ≠ preValue 时发出；面板只绑 `:model-value` + `@change`，输入中间值从未进入 Schema，blur 时 computedValue 回落旧 props 值与 preValue 相等 → `change('')` 永不发出 → 清空无法提交。其二，`setCommon` 删除分支是「整份节点拷贝去掉 key 后经浅合并 patchNode」，patch 缺 key 无法覆盖旧值 → 标签/标签提示清空与隐藏标签/必填/禁用/隐藏开关关闭全部失效 | 修复：文本输入改绑 `@update:model-value` 每次输入提交（中文输入法经 Arco composition 保护不受影响）；`setCommon` 删除语义改为显式 `{ [key]: undefined }` 覆盖（与 switchType 同一约定）；DisplayPropsEditor 文字类同步改绑并规范 `'' → undefined` 使清空回落视图预设。代价：文本输入每击键一条历史快照（旧版 v-model + watch 同粒度，可接受） |
+| B13 | **提示预设化**：面板「标签」「占位提示」输入框 placeholder 改为画布可见预设值（`metas.title` / `metas.placeholder`，FieldPropsEditor 经 `useRendererContext` 取 meta）；input-number 补占位提示编辑器（6 类输入型此前唯缺该行） | a-input-number 等非文本控件存在同类半受控清空问题，未在本轮处理，随嵌套拖放交互打磨任务跟进 |
+
+验证：`pnpm build` / `pnpm typecheck` 全绿；playwright-core Edge 无头：标签输入实时同步画布、清空后画布回落类型名、隐藏标签开→关全同步、select/input-number 提示断言、按钮文字清空回落预设「按钮」。
