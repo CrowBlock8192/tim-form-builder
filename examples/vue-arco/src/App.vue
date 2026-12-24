@@ -1,64 +1,90 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import {
   ARCO_NAMESPACE,
+  FormRenderer,
   arcoAdapter,
   validateSchema,
+  type FormRendererHandle,
   type FormSchema,
-  type SchemaIssue,
+  type FormValues,
+  type ValidationResult,
 } from '@tim/form-builder'
+import migratedFixture from '../../../docs/analyze/fixtures/migrated/legacy-flat-14-fields.migrated.json'
 
-// 最小样例 Schema：验证公共入口的类型解析、协议函数调用与结构校验结果
-const schema: FormSchema = {
-  schemaVersion: 1,
-  form: { layout: 'vertical', size: 'medium', labelAlign: 'left' },
-  nodes: [
-    { kind: 'field', id: 'demoName', type: 'input', label: '姓名', required: true },
-    {
-      kind: 'field',
-      id: 'demoLevel',
-      type: 'select',
-      label: '优先级',
-      source: {
-        kind: 'static',
-        options: [
-          { label: '普通', value: 'normal' },
-          { label: '紧急', value: 'urgent' },
-        ],
-      },
-    },
-  ],
+// 旧 Schema 迁移样例（含 upload 节点，用于演示服务未注入的契约行为）
+const schema = migratedFixture as unknown as FormSchema
+const schemaIssues = computed(() => validateSchema(schema))
+
+// 受控值：渲染器发出 update:modelValue，由本组件持有并回传
+const values = ref<FormValues>({})
+const result = ref<ValidationResult | null>(null)
+const rendererRef = ref<FormRendererHandle>()
+
+const handleValidate = async () => {
+  result.value = (await rendererRef.value?.validate()) ?? null
 }
-
-const issues = computed<SchemaIssue[]>(() => validateSchema(schema))
-const errors = computed(() => issues.value.filter((i) => i.severity === 'error'))
 </script>
 
 <template>
   <main class="example">
-    <h1>@tim/form-builder 消费示例</h1>
+    <h1>@tim/form-builder 消费示例（Vue 3 + Arco）</h1>
     <p>
-      适配器：{{ arcoAdapter.name }}（命名空间 {{ ARCO_NAMESPACE }}），视图注册数：
+      适配器：{{ arcoAdapter.name }}（命名空间 {{ ARCO_NAMESPACE }}），已注册视图：
       {{ Object.keys(arcoAdapter.views ?? {}).length }}
     </p>
-    <a-alert v-if="errors.length === 0" type="success">
-      Schema 校验通过，共 {{ schema.nodes.length }} 个节点
+    <a-alert v-if="schemaIssues.length === 0" type="success">Schema 结构校验通过</a-alert>
+    <a-alert v-else type="warning">
+      Schema 结构校验发现 {{ schemaIssues.length }} 个问题：
+      <div v-for="item in schemaIssues" :key="item.path + item.code">{{ item.path }} — {{ item.code }}</div>
     </a-alert>
-    <a-alert v-else type="error">
-      Schema 校验存在 {{ errors.length }} 个错误：
-      <ul>
-        <li v-for="item in errors" :key="item.code + item.path">
-          {{ item.path }} — {{ item.code }}：{{ item.message }}
-        </li>
-      </ul>
-    </a-alert>
+
+    <a-space class="toolbar">
+      <a-button type="primary" @click="handleValidate">校验</a-button>
+      <a-button @click="rendererRef?.reset()">重置</a-button>
+    </a-space>
+
+    <div class="panels">
+      <a-card title="表单" class="panel">
+        <FormRenderer ref="rendererRef" v-model:model-value="values" :schema="schema" />
+      </a-card>
+      <div class="panel">
+        <a-card title="受控值（modelValue）">
+          <pre class="dump">{{ JSON.stringify(values, null, 2) }}</pre>
+        </a-card>
+        <a-card v-if="result" :title="result.valid ? '校验通过' : `校验失败（${result.issues.length}）`" class="mt-16">
+          <pre class="dump">{{ JSON.stringify(result.issues, null, 2) }}</pre>
+        </a-card>
+      </div>
+    </div>
   </main>
 </template>
 
 <style scoped>
 .example {
-  max-width: 720px;
+  max-width: 1100px;
   margin: 24px auto;
   padding: 0 16px;
+}
+.toolbar {
+  margin: 16px 0;
+}
+.panels {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.panel {
+  flex: 1;
+  min-width: 0;
+}
+.dump {
+  max-height: 360px;
+  overflow: auto;
+  font-size: 12px;
+  margin: 0;
+}
+.mt-16 {
+  margin-top: 16px;
 }
 </style>
