@@ -4,6 +4,11 @@ export { NodeView } from './renderer/NodeView'
 export { useFormRenderer } from './renderer/useFormRenderer'
 export { rendererKey, useRendererContext, useFieldValue, useFieldOptions, type RendererContext } from './renderer/context'
 export type { FormRendererProps, FormRendererEmits, FormRendererHandle } from './renderer/types'
+export { useFormDesigner } from './designer/useFormDesigner'
+export { findNodeById, hasNode, insertAfter, patchNode, removeNode, replaceList, collectIds } from './designer/ops'
+// 设计器/适配器构建所需的核心协议函数（经本包转发，避免适配器直连多包）
+export { validateSchema, builtinTypes, createNode, generateNodeId } from '@tim/form-builder-core'
+export type { FormDesignerProps, FormDesignerEmits, FormDesignerHandle, ImportSchemaResult } from './designer/types'
 export type {
   FormSchema,
   FormValues,
@@ -14,6 +19,10 @@ export type {
   SchemaIssue,
   ValidationIssue,
   ValidationResult,
+  ValidationRule,
+  DataSourceOption,
+  JsonObject,
+  JsonValue,
   WidgetTypeMeta,
   FormServices,
   ValueChange,

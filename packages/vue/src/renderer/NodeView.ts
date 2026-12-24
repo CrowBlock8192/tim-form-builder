@@ -18,7 +18,8 @@ export const NodeView = defineComponent({
     return () => {
       const renderer = view.value
       const node = props.node
-      if (!renderer || ('hidden' in node && node.hidden)) return null
+      if (!renderer) return null
+      if (!ctx.showHidden && 'hidden' in node && node.hidden) return null
       return h('div', { class: 'fb-node' }, [h(renderer, { node })])
     }
   },
