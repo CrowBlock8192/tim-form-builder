@@ -54,8 +54,8 @@ const dateModes = [
     <DefaultValueEditor :node="node" :patch="patch" />
     <a-form-item label="宽度"><a-input size="small" :model-value="str(p.width)" placeholder="如 100% / 200px" allow-clear @update:model-value="(v: string) => setProp('width', v)" /></a-form-item>
     <a-form-item label="占位提示"><a-input size="small" :model-value="str(p.placeholder)" :placeholder="meta?.placeholder" allow-clear @update:model-value="(v: string) => setProp('placeholder', v)" /></a-form-item>
-    <a-form-item label="前缀文字"><a-input size="small" :model-value="str(arcoExt.prepend)" allow-clear @update:model-value="(v: string) => setArcoExt('prepend', v)" /></a-form-item>
-    <a-form-item label="后缀文字"><a-input size="small" :model-value="str(arcoExt.append)" allow-clear @update:model-value="(v: string) => setArcoExt('append', v)" /></a-form-item>
+    <a-form-item label="前缀文字"><a-input size="small" placeholder="留空则不显示" :model-value="str(arcoExt.prepend)" allow-clear @update:model-value="(v: string) => setArcoExt('prepend', v)" /></a-form-item>
+    <a-form-item label="后缀文字"><a-input size="small" placeholder="留空则不显示" :model-value="str(arcoExt.append)" allow-clear @update:model-value="(v: string) => setArcoExt('append', v)" /></a-form-item>
     <a-form-item label="最大长度"><a-input-number size="small" placeholder="留空则不限制" :model-value="num(p.maxLength)" :min="1" @change="(v: unknown) => setProp('maxLength', v)" /></a-form-item>
     <a-form-item class="fb-switch-row" :label-col-style="{ margin: 0 }" label="显示字数统计"><a-switch size="small" :model-value="p.showWordLimit === true" @change="(v: boolean) => setProp('showWordLimit', v)" /></a-form-item>
     <a-form-item class="fb-switch-row" :label-col-style="{ margin: 0 }" label="只读"><a-switch size="small" :model-value="p.readonly === true" @change="(v: boolean) => setProp('readonly', v)" /></a-form-item>
@@ -84,7 +84,7 @@ const dateModes = [
     <a-form-item label="最大值"><a-input-number size="small" placeholder="留空则不限制" :model-value="num(p.max)" @change="(v: unknown) => setProp('max', v)" /></a-form-item>
     <a-form-item label="小数位"><a-input-number size="small" placeholder="留空则不限制" :model-value="num(p.precision)" :min="0" @change="(v: unknown) => setProp('precision', v)" /></a-form-item>
     <a-form-item label="步长"><a-input-number size="small" placeholder="留空默认 1" :model-value="num(p.step)" :min="0" @change="(v: unknown) => setProp('step', v)" /></a-form-item>
-    <a-form-item label="单位后缀"><a-input size="small" :model-value="str(p.suffix)" allow-clear @update:model-value="(v: string) => setProp('suffix', v)" /></a-form-item>
+    <a-form-item label="单位后缀"><a-input size="small" placeholder="如 元，留空则不显示" :model-value="str(p.suffix)" allow-clear @update:model-value="(v: string) => setProp('suffix', v)" /></a-form-item>
     <a-form-item class="fb-switch-row" :label-col-style="{ margin: 0 }" label="只读"><a-switch size="small" :model-value="p.readonly === true" @change="(v: boolean) => setProp('readonly', v)" /></a-form-item>
     <a-form-item class="fb-switch-row" :label-col-style="{ margin: 0 }" label="允许清空"><a-switch size="small" :model-value="p.clearable === true" @change="(v: boolean) => setProp('clearable', v)" /></a-form-item>
   </template>
@@ -191,7 +191,7 @@ const dateModes = [
 
   <!-- 上传：提示→列表样式→多文件→数量→类型→拖拽（对齐旧版 upload-attribute 可迁移子集；地址/Token/大小限制随上传运行时任务） -->
   <template v-else-if="node.type === 'upload'">
-    <a-form-item label="提示文案"><a-input size="small" :model-value="str(p.tip)" allow-clear @update:model-value="(v: string) => setProp('tip', v)" /></a-form-item>
+    <a-form-item label="提示文案"><a-input size="small" placeholder="留空则不显示" :model-value="str(p.tip)" allow-clear @update:model-value="(v: string) => setProp('tip', v)" /></a-form-item>
     <a-form-item label="列表样式">
       <a-radio-group size="small" type="button" :model-value="(str(p.listType) ?? 'picture') as 'picture' | 'text'" @change="(v: unknown) => setProp('listType', v)">
         <a-radio value="picture">图片</a-radio>
