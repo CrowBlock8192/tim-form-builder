@@ -268,6 +268,7 @@ function setFormArco(key: 'labelSpan' | 'wrapperSpan', value: unknown): void {
           <a-input
             v-model="idText"
             size="small"
+            placeholder="字母、数字、下划线与连字符"
             allow-clear
             @blur="commitId"
             @press-enter="commitId"
