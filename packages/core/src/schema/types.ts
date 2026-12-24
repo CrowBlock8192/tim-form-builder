@@ -172,6 +172,8 @@ export type WidgetValueKind = 'string' | 'number' | 'boolean' | 'array' | 'objec
 export interface WidgetTypeMeta {
   /** 稳定类型名，如 `input`、`business:department`。 */
   type: string
+  /** 设计器面板显示名（缺省用 `type`）；i18n 由宿主经 `services.t` 覆盖。 */
+  title?: string
   kind: NodeKind
   category: string
   valueType: WidgetValueKind
