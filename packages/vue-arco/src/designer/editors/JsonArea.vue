@@ -18,7 +18,10 @@ const error = ref('')
 watch(
   () => props.value,
   (value) => {
-    text.value = value === undefined || value === null ? '' : JSON.stringify(value, null, 2)
+    text.value =
+      value === undefined || value === null
+        ? ''
+        : JSON.stringify(value, null, 2)
     error.value = ''
   },
   { immediate: true },
@@ -41,7 +44,7 @@ function apply(): void {
 </script>
 
 <template>
-  <div>
+  <div class="w-full">
     <a-textarea
       v-model="text"
       :placeholder="placeholder ?? 'JSON'"

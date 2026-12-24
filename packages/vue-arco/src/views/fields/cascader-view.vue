@@ -19,7 +19,7 @@ const placeholder = usePlaceholder(() => props.node)
   <FieldFormItem :node="node">
     <a-cascader
       v-model="modelValue"
-      class="fb-full"
+      class="w-full"
       :options="options"
       :placeholder="placeholder"
       :multiple="p.multiple === true"
