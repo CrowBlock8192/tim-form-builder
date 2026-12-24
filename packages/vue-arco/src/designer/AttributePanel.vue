@@ -288,6 +288,7 @@ function setFormArco(key: 'labelSpan' | 'wrapperSpan', value: unknown): void {
             ><a-input
               size="small"
               :model-value="fieldNode.tooltip"
+              placeholder="悬停标签时显示的提示文字"
               allow-clear
               @update:model-value="(v: string) => setCommon('tooltip', v)"
           /></a-form-item>
@@ -346,16 +347,17 @@ function setFormArco(key: 'labelSpan' | 'wrapperSpan', value: unknown): void {
             />
           </a-form-item>
           <a-form-item label="校验触发时机">
-            <a-checkbox-group
+            <a-select
               size="small"
+              multiple
+              :allow-search="false"
               :model-value="triggers"
-              @change="
-                (v: unknown) => setTriggers((v as ValidationTrigger[]) ?? [])
-              "
+              placeholder="留空则默认值变化时触发"
+              @change="(v: unknown) => setTriggers((v as ValidationTrigger[]) ?? [])"
             >
-              <a-checkbox value="change">值变化时</a-checkbox>
-              <a-checkbox value="blur">失去焦点时</a-checkbox>
-            </a-checkbox-group>
+              <a-option value="change">值变化时</a-option>
+              <a-option value="blur">失去焦点时</a-option>
+            </a-select>
           </a-form-item>
         </template>
       </a-form>

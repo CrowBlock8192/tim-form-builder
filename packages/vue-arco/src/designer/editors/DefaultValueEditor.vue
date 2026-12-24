@@ -43,22 +43,28 @@ const defaultPicker = computed({
 
 <template>
   <a-form-item label="默认值" :class="node.type === 'switch' ? 'fb-switch-row' : undefined" :label-col-style="node.type === 'switch' ? { margin: 0 } : undefined">
-    <a-input v-if="['input', 'textarea'].includes(node.type)" size="small" :model-value="typeof defaultValue === 'string' ? defaultValue : undefined" allow-clear @update:model-value="(v: string) => setDefault(v)" />
-    <a-input-number v-else-if="['input-number', 'rate', 'slider'].includes(node.type)" size="small" :model-value="typeof defaultValue === 'number' ? defaultValue : undefined" @update:model-value="(v: unknown) => setDefault(v)" />
+    <a-input v-if="['input', 'textarea'].includes(node.type)" size="small"
+      placeholder="留空则无初始值" :model-value="typeof defaultValue === 'string' ? defaultValue : undefined" allow-clear @update:model-value="(v: string) => setDefault(v)" />
+    <a-input-number v-else-if="['input-number', 'rate', 'slider'].includes(node.type)" size="small"
+      placeholder="留空则无初始值" :model-value="typeof defaultValue === 'number' ? defaultValue : undefined" @update:model-value="(v: unknown) => setDefault(v)" />
     <a-switch v-else-if="node.type === 'switch'" size="small" :model-value="defaultValue === true" @change="(v: boolean | undefined) => setDefault(v)" />
-    <a-input-tag v-else-if="node.type === 'input-tag'" size="small" :model-value="Array.isArray(defaultValue) ? (defaultValue as string[]) : []" :allow-clear="true" @update:model-value="(v: unknown) => setDefault(v)" />
+    <a-input-tag v-else-if="node.type === 'input-tag'" size="small"
+      placeholder="回车添加标签，留空则无初始值" :model-value="Array.isArray(defaultValue) ? (defaultValue as string[]) : []" :allow-clear="true" @update:model-value="(v: unknown) => setDefault(v)" />
     <a-select
       v-else-if="['select', 'radio', 'checkbox'].includes(node.type)"
       size="small"
       :model-value="defaultValue"
+      placeholder="留空则无初始值"
       :multiple="node.type === 'checkbox' || p.multiple === true"
       :allow-clear="true"
       @change="(v: unknown) => setDefault(v)"
     >
       <a-option v-for="opt in sourceOptions" :key="String(opt.value)" :label="opt.label" :value="opt.value" />
     </a-select>
-    <a-cascader v-else-if="node.type === 'cascader'" size="small" :model-value="defaultValue" :options="sourceOptions" :multiple="p.multiple === true" :check-strictly="p.checkStrictly === true" :allow-clear="true" @change="(v: unknown) => setDefault(v)" />
-    <a-range-picker v-else-if="node.type === 'date-picker' && p.range === true" size="small" v-model="defaultPicker" />
-    <a-date-picker v-else-if="node.type === 'date-picker'" size="small" v-model="defaultPicker" />
+    <a-cascader v-else-if="node.type === 'cascader'" size="small" :model-value="defaultValue" :options="sourceOptions" placeholder="留空则无初始值" :multiple="p.multiple === true" :check-strictly="p.checkStrictly === true" :allow-clear="true" @change="(v: unknown) => setDefault(v)" />
+    <a-range-picker v-else-if="node.type === 'date-picker' && p.range === true" size="small"
+      placeholder="留空则无初始值" v-model="defaultPicker" />
+    <a-date-picker v-else-if="node.type === 'date-picker'" size="small"
+      placeholder="留空则无初始值" v-model="defaultPicker" />
   </a-form-item>
 </template>
