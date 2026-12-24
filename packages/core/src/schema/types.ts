@@ -36,6 +36,10 @@ export interface NodeBase {
   id: string
   type: string
   label?: string
+  /** 静态隐藏：不渲染、不校验、保留值。 */
+  hidden?: boolean
+  hideLabel?: boolean
+  tooltip?: string
   extensions?: JsonObject
 }
 
@@ -50,10 +54,6 @@ export interface FieldNode extends NodeBase {
   defaultValue?: JsonValue
   required?: boolean
   disabled?: boolean
-  /** 静态隐藏：不渲染、不校验、保留值。 */
-  hidden?: boolean
-  hideLabel?: boolean
-  tooltip?: string
   rules?: ValidationRule[]
   source?: DataSourceSpec
   reactions?: ReactionSpec[]
