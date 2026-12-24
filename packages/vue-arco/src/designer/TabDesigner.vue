@@ -9,7 +9,7 @@ defineProps<{ node: LayoutNode }>()
 <template>
   <a-tabs>
     <a-tab-pane v-for="region in node.regions" :key="region.id" :title="region.label" class="fb-design-pane">
-      <RegionDrop :list-id="region.id" :nodes="region.nodes" placeholder="拖拽控件到该页签" />
+      <RegionDrop :list-id="region.id" :nodes="region.nodes" tone="tab" placeholder="拖拽控件到该页签" />
     </a-tab-pane>
   </a-tabs>
 </template>

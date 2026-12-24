@@ -12,7 +12,7 @@ const p = computed(() => props.node.props ?? {})
 <template>
   <a-row :gutter="(p.gutter as number | undefined) ?? 16" :align="(p.align as string | undefined) ?? 'stretch'" :justify="(p.justify as string | undefined) ?? 'start'">
     <a-col v-for="region in node.regions" :key="region.id" class="fb-design-col" :span="region.span ?? 24">
-      <RegionDrop :list-id="region.id" :nodes="region.nodes" placeholder="拖拽控件到该列" />
+      <RegionDrop :list-id="region.id" :nodes="region.nodes" tone="grid" placeholder="拖拽控件到该列" />
     </a-col>
   </a-row>
 </template>

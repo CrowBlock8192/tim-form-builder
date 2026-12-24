@@ -14,6 +14,6 @@ const p = computed(() => props.node.props ?? {})
 
 <template>
   <FieldFormItem :node="node">
-    <a-rate v-model="modelValue" :count="p.count as number | undefined" :allow-half="p.allowHalf === true" :disabled="disabled" />
+    <a-rate v-model="modelValue" :count="p.count as number | undefined" :allow-half="p.allowHalf === true" :readonly="p.readonly === true" :disabled="disabled" />
   </FieldFormItem>
 </template>

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import type { FieldNode } from '@tim/form-builder-core'
 import { useFieldValue } from '@tim/form-builder-vue'
 import FieldFormItem from '../../common/FieldFormItem.vue'
+import { widthStyle } from '../width.js'
 
 /** 数字输入框视图；有 suffix 时隐藏步进按钮（沿用旧行为）。 */
 const props = defineProps<{ node: FieldNode }>()
@@ -23,6 +24,9 @@ const p = computed(() => props.node.props ?? {})
       :placeholder="p.placeholder as string | undefined"
       :suffix="p.suffix as string | undefined"
       :hide-button="p.suffix !== undefined"
+      :allow-clear="p.clearable === true"
+      :readonly="p.readonly === true"
+      :style="widthStyle(p.width)"
       :disabled="disabled"
     />
   </FieldFormItem>

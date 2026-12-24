@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import type { FieldNode } from '@tim/form-builder-core'
 import { useFieldValue } from '@tim/form-builder-vue'
 import FieldFormItem from '../../common/FieldFormItem.vue'
+import { widthStyle } from '../width.js'
 
 /** 输入框视图。`prefix`/`suffix` 经迁移进入 `extensions.arco.prepend/append` 插槽。 */
 const props = defineProps<{ node: FieldNode }>()
@@ -20,6 +21,9 @@ const arcoExt = computed(() => (props.node.extensions?.['arco'] ?? {}) as Record
       :placeholder="p.placeholder as string | undefined"
       :max-length="p.maxLength as number | undefined"
       :allow-clear="p.clearable === true"
+      :readonly="p.readonly === true"
+      :show-word-limit="p.showWordLimit === true"
+      :style="widthStyle(p.width)"
       :disabled="disabled"
     >
       <template v-if="arcoExt.prepend" #prepend>{{ arcoExt.prepend }}</template>

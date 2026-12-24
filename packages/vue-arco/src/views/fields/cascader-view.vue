@@ -22,7 +22,7 @@ const { options, loading } = useFieldOptions(props.node.source)
       :placeholder="p.placeholder as string | undefined"
       :multiple="p.multiple === true"
       :check-strictly="p.checkStrictly === true"
-      :allow-clear="true"
+      :allow-clear="p.clearable === true"
       :loading="loading"
       :disabled="disabled"
     />

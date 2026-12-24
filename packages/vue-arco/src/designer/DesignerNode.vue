@@ -39,6 +39,8 @@ const selected = computed(() => canvas.selectedId.value === props.node.id)
     <template v-else>
       <component :is="view" v-if="view" :node="node" />
       <div v-else class="fb-design-node__unknown">未知类型：{{ node.type }}</div>
+      <!-- 透明遮罩：拦截控件交互（聚焦/输入），点击落在节点上完成选中（迁移自旧 wrapper-col::after） -->
+      <div class="fb-design-node__overlay" />
     </template>
 
     <span class="fb-design-node__type">{{ title }}</span>

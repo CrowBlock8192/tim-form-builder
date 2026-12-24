@@ -8,8 +8,10 @@ export interface DesignerCanvasContext {
   select(id: string | null): void
   copyNode(id: string): void
   removeNode(id: string): void
-  /** 整体替换根列表或布局区域的节点列表（拖放排序的 v-model 落点）。 */
-  replaceList(listId: string, nodes: FormNode[]): void
+  /** 拖放三原语：插入（面板拖入/跨列表移入）、按 id 移除（移出列表）、列表内排序。 */
+  insertIntoList(listId: string, node: FormNode, index: number): void
+  removeFromList(listId: string, id: string): void
+  moveInList(listId: string, oldIndex: number, newIndex: number): void
   /** 修改单个节点（浅合并 patch）。 */
   patchNode(id: string, patch: Partial<FormNode>): void
   /** 修改表单级配置（layout / size / labelAlign）。 */
