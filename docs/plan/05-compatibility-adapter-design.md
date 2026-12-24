@@ -103,3 +103,19 @@ Element Plus 使用独立 Vue 适配包，复用 Vue 集成层。React 使用独
 | A9 | `hidden`/`hideLabel`/`tooltip` 上移到 `NodeBase` | 展示节点同样需要 label 显隐；FieldNode 不再重复声明 |
 
 已落地：渲染链全量（18 类视图 + 值运行时 + 校验 + 上下文），主入口导出 `FormRenderer`；`examples/vue-arco` 升级为迁移样例真实渲染（受控值实时展示、校验/重置按钮）。验证：`pnpm build` / `pnpm typecheck` 全绿；Edge 无头截图确认 14 节点样例（含上传占位告警）渲染正常。待办：vitest 基建（步骤 06）、设计器（FormDesign + 拖拽 + 属性面板）、上传运行时、联动执行器、`services.t` 内置文案表。
+
+## 13. 实施记录与决议（设计器迁移）
+
+| # | 决议 | 说明 |
+|---|---|---|
+| A10 | 设计器分层：`vue` 层 `useFormDesigner()`（受控快照唯一入口 `applyChange`、历史栈 50、选中态、`importSchema`）+ `designer/ops.ts` 不可变树操作（`patchNode`/`removeNode`/`insertAfter`/`replaceList`，未修改节点保持引用相等）；`vue-arco` 层三栏 UI | 契约 §1 落实；props.schema 绝不被修改 |
+| A11 | 画布 WYSIWYG 复用渲染器视图：设计器提供设计态渲染上下文（内部值存储 + `showHidden: true`），字段/展示视图零改动渲染；布局节点用设计器专用结构（区域可拖入） | 隐藏节点在画布仍渲染（否则无法取消隐藏）；渲染器运行时不受影响 |
+| A12 | 拖放受控化：vuedraggable 以 `v-model`（computed get/set → `replaceList`）接入，面板 `pull: clone` 由克隆工厂经 `createNode` 生成全新 id 节点；列表 key 用 `node.id`（修正旧索引 key） | 已知偏差：跨容器拖放会依次发出源/目标两次快照，均为合法 Schema |
+| A13 | `vuedraggable` 为 UMD 产物，库构建必须外部化（打包即产生运行时 `require("vue")` 崩溃）；消费者经其 `module` 字段解析 ESM | 曾致示例整页崩溃；已列入 vue-arco vite external |
+| A14 | 属性面板：未选中 → 表单配置（layout/size/labelAlign）；选中字段 → 基础属性（id 唯一性与 `^[A-Za-z0-9_-]{1,64}$` 校验、label/tooltip/hideLabel/required/disabled/hidden）+ 校验规则 JSON（提交时追加在必填之后）+ 类型属性；布局/展示 → 类型属性 | 18 类类型编辑器仅覆盖迁移规范定义的 props 键；select/radio/checkbox 选项编辑首发补齐（R7）；grid 列管理（span/增删列）、tab 页签管理；JSON 编辑失败就地报错不改画布 |
+| A15 | 工具栏：设备切换（414px）、全屏（原生 requestFullscreen，不引 vueuse）、撤销/重做、预览 Modal（内嵌 `FormRenderer` + 校验取值）、Schema JSON（textarea + `JSON.parse` + 结构校验，弃用 Monaco）、清空（popconfirm） | 契约 §1"面板不依赖 Monaco"落实；导入失败只提示不改画布 |
+| A16 | `WidgetTypeMeta` 增加 `title?: string`（设计器显示名），内置 18 类补齐中文名 | 框架无关；i18n 后续经 `services.t` 覆盖 |
+| A17 | 提示一律就地渲染（a-alert / popconfirm / 面板内错误），不依赖全局 Message；图标暂用文本按钮 | 契约 §1；Arco 图标接入与 i18n 列入待办 |
+| A18 | Vue 3.3 已知限制：`FormSchema`（递归 JSON 树）参与 `watch` 泛型或 `ref()` 深层 unwrap 会触发 TS2589，分别以 `unknown` 断开推断、`shallowRef` 规避 | 后续升级 Vue 3.4+ 可复评 |
+
+已落地：设计器全量（组件面板、画布拖放/选中/复制/删除/排序、属性面板 18 类编辑器、工具栏、预览、Schema 导入导出、撤销重做），主入口导出 `FormDesigner`；示例增加设计器页签（受控 `v-model:schema`）。验证：`pnpm build` / `pnpm typecheck` 全绿；Edge 无头截图确认三栏布局与 14 节点画布渲染正常。待办：Arco 图标接入、`services.t` 文案、嵌套拖放交互打磨、上传运行时、联动执行器、vitest 基建（步骤 06）。
