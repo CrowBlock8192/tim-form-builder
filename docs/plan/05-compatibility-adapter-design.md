@@ -99,7 +99,7 @@ Element Plus 使用独立 Vue 适配包，复用 Vue 集成层。React 使用独
 | A5 | provider 数据源首发实现挂载时单次加载；重新加载随联动任务接入 | 规范 §4：provider 协议保留、执行最小化 |
 | A6 | 旧缺陷随迁移修正：grid 渲染全部子节点（原只渲染首列首个）、列表 key 由索引改 `node.id`、挂载 `Object.assign` 默认值副作用改为 builtin `defaultNode` 工厂、去除 Tailwind 依赖与 `!important` 技巧 | 能力矩阵 §3/§5 对应行 |
 | A7 | 日期值为毫秒时间戳：视图内完成 Arco `Date` ↔ 毫秒互转，`format` 仅影响展示 | 迁移规范决议（`date-picker` valueType `number`） |
-| A8 | 节点基础样式进 `vue-arco/src/style.css`（`.fb-node` 间距、`.fb-form-item`、`.fb-full`），随主包汇总样式分发 | 旧 Tailwind 类在包环境失效 |
+| A8 | 节点基础样式进 `vue-arco/src/style.css`（`.fb-node` 间距、`.fb-form-item`、`.w-full`），随主包汇总样式分发 | 旧 Tailwind 类在包环境失效 |
 | A9 | `hidden`/`hideLabel`/`tooltip` 上移到 `NodeBase` | 展示节点同样需要 label 显隐；FieldNode 不再重复声明 |
 
 已落地：渲染链全量（18 类视图 + 值运行时 + 校验 + 上下文），主入口导出 `FormRenderer`；`examples/vue-arco` 升级为迁移样例真实渲染（受控值实时展示、校验/重置按钮）。验证：`pnpm build` / `pnpm typecheck` 全绿；Edge 无头截图确认 14 节点样例（含上传占位告警）渲染正常。待办：vitest 基建（步骤 06）、设计器（FormDesign + 拖拽 + 属性面板）、上传运行时、联动执行器、`services.t` 内置文案表。
@@ -163,5 +163,6 @@ Element Plus 使用独立 Vue 适配包，复用 Vue 集成层。React 使用独
 | B12 | **删除失效双根因**：其一，Arco Input 为半受控实现——`computedValue = props.modelValue ?? 内部值`，`change` 仅在 blur 且值 ≠ preValue 时发出；面板只绑 `:model-value` + `@change`，输入中间值从未进入 Schema，blur 时 computedValue 回落旧 props 值与 preValue 相等 → `change('')` 永不发出 → 清空无法提交。其二，`setCommon` 删除分支是「整份节点拷贝去掉 key 后经浅合并 patchNode」，patch 缺 key 无法覆盖旧值 → 标签/标签提示清空与隐藏标签/必填/禁用/隐藏开关关闭全部失效 | 修复：文本输入改绑 `@update:model-value` 每次输入提交（中文输入法经 Arco composition 保护不受影响）；`setCommon` 删除语义改为显式 `{ [key]: undefined }` 覆盖（与 switchType 同一约定）；DisplayPropsEditor 文字类同步改绑并规范 `'' → undefined` 使清空回落视图预设。代价：文本输入每击键一条历史快照（旧版 v-model + watch 同粒度，可接受） |
 | B13 | **提示预设化**：面板「标签」「占位提示」输入框 placeholder 改为画布可见预设值（`metas.title` / `metas.placeholder`，FieldPropsEditor 经 `useRendererContext` 取 meta）；input-number 补占位提示编辑器（6 类输入型此前唯缺该行） | a-input-number 等非文本控件存在同类半受控清空问题，未在本轮处理，随嵌套拖放交互打磨任务跟进 |
 | B14 | **面板开关行横排**：全部开关行统一「label 左、控件右」单行——AttributePanel 公共属性 4 行 + FieldPropsEditor 23 处纯开关行直接套 `.fb-switch-row`，switch 节点「默认值」行按类型条件套用。工具类规则：行内 flex + `.arco-form-item-content` 层 `justify-content: flex-end`。旧面板该行用 Tailwind 原子类（`!flex`/`!items-center`），本包无 Tailwind 编译环境，等价能力以包内 SCSS 承载。**作用域仅属性面板**：规则嵌套在 `.fb-attr-panel` 下，类名外溢（画布/消费方/未来组件）不产生样式 | 右对齐必须落在直接持有控件的 `.arco-form-item-content`：Arco 将 wrapper-col/content-wrapper 拉伸占满整行，加在 wrapper-col 上没有可分配空隙。运维注意：样式经主包 `style.css` 构建期汇总，改 SCSS 后需重建 vue-arco **与主包**两层 dist。验证不变量：面板中任何含 `.arco-switch` 的 form-item 必须带该类（6 类节点 40 行实测通过；同类名 DOM 移出面板后计算样式不受影响） |
+| B15 | **属性面板分段对齐旧版**：字段节点分「基础属性 / 常用属性 / 规则校验」三段（居中分隔线，对齐旧版 WidgetConfig）——基础属性 = 组件类型/字段标识/标签/标签提示（勾选隐藏标签后提示行隐藏，对齐旧行为）；常用属性 = 类型专属编辑器 + 隐藏标签/禁用/静态隐藏开关；规则校验 = 必填/规则 JSON/触发时机，仅字段类显示。布局/展示节点只有基础属性 + 常用属性两段（旧版规则校验组对其隐藏已等效）。「节点 id」更名「字段标识」（纯叫法对齐） | 有意偏差两处：禁用/静态隐藏留在公共开关区不散回类型面板（B5/B6 协议统一决议）；「静态隐藏」不沿用旧名「隐藏组件」（语义不同，hidden 为静态隐藏，改名会以措辞掩盖协议差异） |
 
 验证：`pnpm build` / `pnpm typecheck` 全绿；playwright-core Edge 无头：标签输入实时同步画布、清空后画布回落类型名、隐藏标签开→关全同步、select/input-number 提示断言、按钮文字清空回落预设「按钮」。
