@@ -245,6 +245,7 @@ function setFormArco(key: 'labelSpan' | 'wrapperSpan', value: unknown): void {
     <template v-else>
       <div class="fb-attr-panel__title">节点属性 — {{ metaTitle }}</div>
       <a-form layout="vertical" size="small">
+        <a-divider orientation="center">基础属性</a-divider>
         <a-form-item label="组件类型">
           <a-select
             size="small"
@@ -260,7 +261,7 @@ function setFormArco(key: 'labelSpan' | 'wrapperSpan', value: unknown): void {
           </a-select>
         </a-form-item>
         <a-form-item
-          label="节点 id"
+          label="字段标识"
           :validate-status="idError ? 'error' : undefined"
           :error="idError"
         >
@@ -273,7 +274,7 @@ function setFormArco(key: 'labelSpan' | 'wrapperSpan', value: unknown): void {
           />
         </a-form-item>
 
-        <!-- 字段通用属性 -->
+        <!-- 基础属性（对齐旧版）：字段标签与提示；勾选隐藏标签后提示无意义，整行隐藏 -->
         <template v-if="fieldNode">
           <a-form-item label="标签"
             ><a-input
@@ -283,24 +284,24 @@ function setFormArco(key: 'labelSpan' | 'wrapperSpan', value: unknown): void {
               allow-clear
               @update:model-value="(v: string) => setCommon('label', v)"
           /></a-form-item>
-          <a-form-item label="标签提示"
+          <a-form-item v-if="!fieldNode.hideLabel" label="标签提示"
             ><a-input
               size="small"
               :model-value="fieldNode.tooltip"
               allow-clear
               @update:model-value="(v: string) => setCommon('tooltip', v)"
           /></a-form-item>
+        </template>
+
+        <!-- 常用属性（对齐旧版）：类型专属编辑器 + 公共开关（禁用/静态隐藏为迁移统一决议，不散回各类型面板） -->
+        <a-divider orientation="center">常用属性</a-divider>
+        <template v-if="fieldNode">
+          <FieldPropsEditor :node="fieldNode" :patch="patch" />
           <a-form-item class="fb-switch-row" :label-col-style="{ margin: 0 }" label="隐藏标签"
             ><a-switch
               size="small"
               :model-value="fieldNode.hideLabel === true"
               @change="(v: boolean) => setCommon('hideLabel', v)"
-          /></a-form-item>
-          <a-form-item class="fb-switch-row" :label-col-style="{ margin: 0 }" label="必填"
-            ><a-switch
-              size="small"
-              :model-value="fieldNode.required === true"
-              @change="(v: boolean) => setCommon('required', v)"
           /></a-form-item>
           <a-form-item class="fb-switch-row" :label-col-style="{ margin: 0 }" label="禁用"
             ><a-switch
@@ -313,6 +314,23 @@ function setFormArco(key: 'labelSpan' | 'wrapperSpan', value: unknown): void {
               size="small"
               :model-value="fieldNode.hidden === true"
               @change="(v: boolean) => setCommon('hidden', v)"
+          /></a-form-item>
+        </template>
+        <template v-else-if="layoutNode">
+          <LayoutPropsEditor :node="layoutNode" :patch="patch" />
+        </template>
+        <template v-else-if="displayNode">
+          <DisplayPropsEditor :node="displayNode" :patch="patch" />
+        </template>
+
+        <!-- 规则校验（对齐旧版）：仅字段类显示，布局/展示不出现 -->
+        <template v-if="fieldNode">
+          <a-divider orientation="center">规则校验</a-divider>
+          <a-form-item class="fb-switch-row" :label-col-style="{ margin: 0 }" label="必填"
+            ><a-switch
+              size="small"
+              :model-value="fieldNode.required === true"
+              @change="(v: boolean) => setCommon('required', v)"
           /></a-form-item>
           <a-form-item label="校验规则（JSON，追加在必填之后）">
             <JsonArea
@@ -339,20 +357,6 @@ function setFormArco(key: 'labelSpan' | 'wrapperSpan', value: unknown): void {
               <a-checkbox value="blur">失去焦点时</a-checkbox>
             </a-checkbox-group>
           </a-form-item>
-          <a-divider orientation="center">类型属性</a-divider>
-          <FieldPropsEditor :node="fieldNode" :patch="patch" />
-        </template>
-
-        <!-- 布局 -->
-        <template v-else-if="layoutNode">
-          <a-divider orientation="center">类型属性</a-divider>
-          <LayoutPropsEditor :node="layoutNode" :patch="patch" />
-        </template>
-
-        <!-- 展示 -->
-        <template v-else-if="displayNode">
-          <a-divider orientation="center">类型属性</a-divider>
-          <DisplayPropsEditor :node="displayNode" :patch="patch" />
         </template>
       </a-form>
     </template>
