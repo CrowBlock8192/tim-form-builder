@@ -1,3 +1,19 @@
-/* Arco 适配器样式入口。
- * 字段视图、布局与属性编辑器样式在源码迁移阶段按组件拆分到此目录下，并由本文件汇总。
- * 消费方通过 `@tim/form-builder/style.css` 引入（主入口包汇总），无需单独引入本包的样式。 */
+/* Arco 适配器基础样式：节点间距、满宽控件与布局容器。
+ * 字段视图、布局与属性编辑器的细粒度样式在源码迁移阶段按组件拆分到本目录下。
+ * 消费方通过 `@tim/form-builder/style.css` 引入（主入口包汇总），无需单独引入本文件。 */
+
+.fb-node {
+  margin-bottom: 16px;
+}
+
+.fb-node:last-child {
+  margin-bottom: 0;
+}
+
+.fb-form-item {
+  margin-bottom: 0;
+}
+
+.fb-full {
+  width: 100%;
+}

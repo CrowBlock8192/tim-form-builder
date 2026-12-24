@@ -1,8 +1,8 @@
 /**
  * `@tim/form-builder` 默认组合入口：Vue 集成 + Arco 适配。
- * 当前为步骤 03 骨架：FormDesigner / FormRenderer 组件在 Vue 集成层实现后在此导出。
+ * `FormRenderer` 为 Arco 默认组合；设计器组件在源码迁移完成后导出。
  */
-export { arcoAdapter, ARCO_NAMESPACE } from '@tim/form-builder-vue-arco'
+export { FormRenderer, arcoAdapter, ARCO_NAMESPACE } from '@tim/form-builder-vue-arco'
 export { defineAdapter } from '@tim/form-builder-vue'
 export {
   validateSchema,
@@ -30,7 +30,15 @@ export type {
   ValidationResult,
   ValidationRule,
   DataSourceSpec,
+  DataSourceOption,
+  ReactionSpec,
   UploadedFile,
+  UploadItem,
+  UploadContext,
   WidgetTypeMeta,
+  FormServices,
+  ValueChange,
+  ValueChangeReason,
 } from '@tim/form-builder-core'
 export type { AdapterDefinition, ViewRegistry, NodeTypeViews } from '@tim/form-builder-vue'
+export type { FormRendererProps, FormRendererEmits, FormRendererHandle } from '@tim/form-builder-vue-arco'
