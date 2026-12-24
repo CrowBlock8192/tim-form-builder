@@ -13,7 +13,7 @@ import {
 import type { AdapterDefinition } from '../adapters/types.js'
 import { rendererKey, type RendererContext } from '../renderer/context.js'
 import type { FormDesignerEmits, FormDesignerHandle, FormDesignerProps, ImportSchemaResult } from './types.js'
-import { collectIds as collectTreeIds, findNodeById, hasNode, insertAfter, patchNode, removeNode, replaceList } from './ops.js'
+import { collectIds as collectTreeIds, findNodeById, hasNode, insertAfter, mutateListById, patchNode, removeNode } from './ops.js'
 
 const HISTORY_LIMIT = 50
 
@@ -33,7 +33,10 @@ export function useFormDesigner(
   removeNodeById(id: string): void
   cloneNodeById(id: string): void
   patchNodeById(id: string, patch: Partial<FormNode>): void
-  replaceListById(listId: string, nodes: FormNode[]): void
+  /** 拖放三原语：插入（面板拖入或跨列表移入）、按 id 移除（移出列表）、列表内排序。 */
+  insertIntoList(listId: string, node: FormNode, index: number): void
+  removeFromList(listId: string, id: string): void
+  moveInList(listId: string, oldIndex: number, newIndex: number): void
   updateFormConfig(patch: Partial<FormSchema['form']>): void
   resetSchema(): void
   importSchema(raw: string): ImportSchemaResult
@@ -48,15 +51,19 @@ export function useFormDesigner(
     emit('select', id)
   }
 
-  // 快照历史：applyChange 入栈；外部整对象替换重置历史。
-  // shallowRef：FormSchema 为递归 JSON 树，深响应式 unwrap 会无限展开（TS2589），历史只整条替换也无需深响应。
-  const history = shallowRef<FormSchema[]>([props.schema])
+  // 内部最新 Schema：applyChange 立即更新，保证同一手势内连续操作（跨列表拖放的 removed→added）
+  // 都基于最新状态，而 props.schema 要等父组件重渲染才变化。
+  // shallowRef：FormSchema 为递归 JSON 树，深层 unwrap 会无限展开（TS2589），整条替换也无需深响应。
+  const current = shallowRef<FormSchema>(props.schema)
+  const history = shallowRef<FormSchema[]>([current.value])
   const pointer = ref(0)
   // FormSchema 是递归 JSON 树，Vue 3.3 的 watch 泛型会无限展开（TS2589）；以 unknown 断开推断
   watch(
     () => props.schema as unknown,
     (value) => {
       const schema = value as FormSchema
+      if (schema === current.value) return
+      current.value = schema
       if (selectedId.value && !hasNode(schema, selectedId.value)) select(null)
       const top = history.value[pointer.value]
       if (schema !== top) {
@@ -67,6 +74,7 @@ export function useFormDesigner(
   )
 
   const applyChange = (next: FormSchema): void => {
+    current.value = next
     history.value = [...history.value.slice(0, pointer.value + 1), next].slice(-HISTORY_LIMIT)
     pointer.value = history.value.length - 1
     emit('update:schema', next)
@@ -88,7 +96,7 @@ export function useFormDesigner(
   const createNodeFor = (type: string): FormNode => {
     const meta = metas[type]
     if (!meta) throw new Error(`[form-builder] 未注册的节点类型 "${type}"`)
-    const taken = collectTreeIds(props.schema.nodes)
+    const taken = collectTreeIds(current.value.nodes)
     let id = generateNodeId()
     while (taken.has(id)) id = generateNodeId()
     return createNode(type, id, meta)
@@ -96,38 +104,58 @@ export function useFormDesigner(
 
   const addNode = (type: string, afterId: string | null = selectedId.value): void => {
     const node = createNodeFor(type)
-    applyChange(insertAfter(props.schema, afterId, node))
+    applyChange(insertAfter(current.value, afterId, node))
     select(node.id)
   }
 
   const removeNodeById = (id: string): void => {
-    applyChange(removeNode(props.schema, id))
+    applyChange(removeNode(current.value, id))
     if (selectedId.value === id) select(null)
   }
 
   const cloneNodeById = (id: string): void => {
-    const node = findNodeById(props.schema, id)
+    const node = findNodeById(current.value, id)
     if (!node) return
-    const taken = collectTreeIds(props.schema.nodes)
+    const taken = collectTreeIds(current.value.nodes)
     const copy = cloneNodeWithNewIds(node, taken)
-    applyChange(insertAfter(props.schema, id, copy))
+    applyChange(insertAfter(current.value, id, copy))
     select(copy.id)
   }
 
   const patchNodeById = (id: string, patch: Partial<FormNode>): void => {
-    applyChange(patchNode(props.schema, id, patch))
+    applyChange(patchNode(current.value, id, patch))
   }
 
-  const replaceListById = (listId: string, nodes: FormNode[]): void => {
-    applyChange(replaceList(props.schema, listId, nodes))
+  const insertIntoList = (listId: string, node: FormNode, index: number): void => {
+    applyChange(mutateListById(current.value, listId, (nodes) => {
+      const next = [...nodes]
+      const at = Math.max(0, Math.min(index, next.length))
+      next.splice(at, 0, node)
+      return next
+    }))
+  }
+
+  const removeFromList = (listId: string, id: string): void => {
+    applyChange(mutateListById(current.value, listId, (nodes) => nodes.filter((n) => n.id !== id)))
+  }
+
+  const moveInList = (listId: string, oldIndex: number, newIndex: number): void => {
+    applyChange(mutateListById(current.value, listId, (nodes) => {
+      const next = [...nodes]
+      const from = Math.max(0, Math.min(oldIndex, next.length - 1))
+      const to = Math.max(0, Math.min(newIndex, next.length - 1))
+      const [item] = next.splice(from, 1)
+      if (item) next.splice(to, 0, item)
+      return next
+    }))
   }
 
   const updateFormConfig = (patch: Partial<FormSchema['form']>): void => {
-    applyChange({ ...props.schema, form: { ...props.schema.form, ...patch } })
+    applyChange({ ...current.value, form: { ...current.value.form, ...patch } })
   }
 
   const resetSchema = (): void => {
-    applyChange({ ...props.schema, nodes: [] })
+    applyChange({ ...current.value, nodes: [] })
     select(null)
   }
 
@@ -165,8 +193,8 @@ export function useFormDesigner(
   provide(rendererKey, canvasContext)
 
   const handle: FormDesignerHandle = {
-    getSchema: () => JSON.parse(JSON.stringify(props.schema)) as FormSchema,
-    validateSchema: () => validateSchemaStructure(props.schema),
+    getSchema: () => JSON.parse(JSON.stringify(current.value)) as FormSchema,
+    validateSchema: () => validateSchemaStructure(current.value),
     importSchema,
     undo,
     redo,
@@ -180,7 +208,9 @@ export function useFormDesigner(
     removeNodeById,
     cloneNodeById,
     patchNodeById,
-    replaceListById,
+    insertIntoList,
+    removeFromList,
+    moveInList,
     updateFormConfig,
     resetSchema,
     importSchema,

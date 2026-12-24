@@ -86,7 +86,37 @@ export function insertAfter(schema: FormSchema, afterId: string | null, node: Fo
   return next ? { ...schema, nodes: next } : schema
 }
 
-/** 整体替换某个列表（根列表或区域列表），供拖放排序的 v-model 使用。 */
+/** 按列表 id（root 或区域 id）对节点列表应用一次纯变换，其余路径保持引用相等。 */
+export function mutateListById(
+  schema: FormSchema,
+  listId: string,
+  mutate: (nodes: FormNode[]) => FormNode[],
+): FormSchema {
+  const walk = (list: FormNode[]): FormNode[] | null => {
+    if (listId === 'root') return mutate(list)
+    for (const n of list) {
+      if (n.kind !== 'layout') continue
+      for (let i = 0; i < n.regions.length; i++) {
+        const region = n.regions[i]
+        if (!region) continue
+        if (region.id === listId) {
+          const regions = n.regions.map((r, ri) => (ri === i ? { ...r, nodes: mutate(region.nodes) } : r))
+          return list.map((x) => (x.id === n.id ? { ...n, regions } : x))
+        }
+        const next = walk(region.nodes)
+        if (next) {
+          const regions = n.regions.map((r, ri) => (ri === i ? { ...r, nodes: next } : r))
+          return list.map((x) => (x.id === n.id ? { ...n, regions } : x))
+        }
+      }
+    }
+    return null
+  }
+  const next = walk(schema.nodes)
+  return next ? { ...schema, nodes: next } : schema
+}
+
+/** 整体替换某个列表（根列表或区域列表）。 */
 export function replaceList(
   schema: FormSchema,
   listId: string,

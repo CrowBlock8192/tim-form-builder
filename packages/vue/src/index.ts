@@ -20,6 +20,7 @@ export type {
   ValidationIssue,
   ValidationResult,
   ValidationRule,
+  ValidationTrigger,
   DataSourceOption,
   JsonObject,
   JsonValue,
