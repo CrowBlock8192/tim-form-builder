@@ -31,7 +31,8 @@
   },
   "dependencies": {
     "@tim/form-builder-core": "workspace:*",
-    "@tim/form-builder-vue": "workspace:*"
+    "@tim/form-builder-vue": "workspace:*",
+    "vuedraggable": "^4.1.0"
   },
   "peerDependencies": {
     "@arco-design/web-vue": ">=2.59.0",

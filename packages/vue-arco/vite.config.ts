@@ -38,7 +38,8 @@ export default defineConfig({
     target: 'es2020',
     emptyOutDir: true,
     rollupOptions: {
-      external: [/^vue($|\/)/, /^@arco-design\/web-vue($|\/)/, /^@tim\/form-builder-/],
+      // vuedraggable 为 UMD 产物，必须外部化由消费者解析其 ESM 入口，不能打包
+      external: [/^vue($|\/)/, /^@arco-design\/web-vue($|\/)/, /^@tim\/form-builder-/, 'vuedraggable'],
     },
   },
 })
