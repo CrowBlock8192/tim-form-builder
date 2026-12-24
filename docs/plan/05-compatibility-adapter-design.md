@@ -119,3 +119,20 @@ Element Plus 使用独立 Vue 适配包，复用 Vue 集成层。React 使用独
 | A18 | Vue 3.3 已知限制：`FormSchema`（递归 JSON 树）参与 `watch` 泛型或 `ref()` 深层 unwrap 会触发 TS2589，分别以 `unknown` 断开推断、`shallowRef` 规避 | 后续升级 Vue 3.4+ 可复评 |
 
 已落地：设计器全量（组件面板、画布拖放/选中/复制/删除/排序、属性面板 18 类编辑器、工具栏、预览、Schema 导入导出、撤销重做），主入口导出 `FormDesigner`；示例增加设计器页签（受控 `v-model:schema`）。验证：`pnpm build` / `pnpm typecheck` 全绿；Edge 无头截图确认三栏布局与 14 节点画布渲染正常。待办：Arco 图标接入、`services.t` 文案、嵌套拖放交互打磨、上传运行时、联动执行器、vitest 基建（步骤 06）。
+
+## 14. 实施记录与决议（样式还原与面板补齐）
+
+评审反馈：① 布局组件画布视觉与旧版不一致；② 组件设置/表单设置缺项。原因与处置：
+
+| # | 决议 | 说明 |
+|---|---|---|
+| B1 | 样式改用 SCSS：根 devDeps 加 `sass`（2.3），`vue-arco/src/style.scss` 按旧 `styles/index.scss` 逐条翻译（虚线节点框、左上类型角标、右上 id 角标、选中 2px 主色边框、悬浮主色浅底、栅格列灰底 / 页签绿底、面板折叠 3D 箭头、ghost） | 旧 scss 深度依赖宿主 Tailwind 原子类，不能原样拷贝；翻译时同步去除 Tailwind/`!important` 依赖。产物仍为 `dist/style.css`，导出路径不变 |
+| B2 | 画布字段/展示节点加透明遮罩层（`.fb-design-node__overlay`，迁移自旧 `wrapper-col::after`）拦截控件聚焦/输入，点击即选中 | 参考旧实现；拖拽柄与操作按钮 z-index 高于遮罩保持可点 |
+| B3 | 拖放改为受控三原语：列表 `:model-value` 单向 + `@change`（added/removed/moved）→ `insertIntoList` / `removeFromList` / `moveInList`；废弃 v-model computed 绑定 | v-model 模式期望自持数组，与 props 派生数组失同步导致克隆拖入回弹（评审实测）；跨列表拖放仍产生两次快照（已知偏差） |
+| B4 | 设计器内部维护 `current` 最新快照（`applyChange` 立即更新），连续操作不依赖父组件重渲染时序 | 修复跨列表拖放 removed→added 基于过期 Schema 产生重复节点的隐患 |
+| B5 | 协议 props 键补齐（旧面板有、渲染视图绑定的键）：`width`（8 类）、`readonly`（6 类）、`showWordLimit`（input/textarea）、`clearable`（select/date-picker/cascader/input-number/input-tag，迁移自旧 `allowClear`，与 input 系命名统一）；迁移器 `take()` 同步补键 | 渲染视图已绑定；`width` 纯数字按 px 处理（`views/width.ts`，兑现旧面板提示语义） |
+| B6 | 属性面板补齐：**默认值编辑**（按 valueType 分控件，日期毫秒时间戳双向转换）、**校验触发时机**（change/blur 多选，写入全部规则 trigger，必填时按迁移器约定补显式 required 规则）、**组件类型切换**（同 kind 内切换，props/source/regions 按注册表默认工厂重置，label/id 保留——既有协议决议） | |
+| B7 | 表单设置补 `labelSpan`/`wrapperSpan`：迁移器已归入 `form.extensions.arco`，属性面板（horizontal 布局时显示）与 `FormRenderer`（`label-col-props`/`wrapper-col-props`）打通；`autoLabel` 维持 Q-05 取消决议 | |
+| B8 | 修复 `resolveEffectiveRules` 重复必填：显式 required 规则存在时不再生成隐含必填（迁移器对 required+trigger 的产物是"标志 + 显式规则"，此前会校验两次报两条相同问题） | |
+
+验证：`pnpm build` / `pnpm typecheck` 全绿；Edge 无头截图确认画布视觉（虚线框/角标/区域底色）与旧版对齐。拖拽排序与遮罩选中需人工在浏览器确认。
