@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import type { FieldNode } from '@tim/form-builder-core'
 import { useFieldValue } from '@tim/form-builder-vue'
 import FieldFormItem from '../../common/FieldFormItem.vue'
+import { widthStyle } from '../width.js'
 
 /** 滑块视图；range 模式首发不支持（迁移时已告警）。 */
 const props = defineProps<{ node: FieldNode }>()
@@ -21,6 +22,7 @@ const p = computed(() => props.node.props ?? {})
       :step="p.step as number | undefined"
       :show-steps="p.showSteps === true"
       :marks="p.marks as Record<string, string> | undefined"
+      :style="widthStyle(p.width)"
       :disabled="disabled"
     />
   </FieldFormItem>

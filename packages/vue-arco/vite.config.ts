@@ -24,7 +24,7 @@ export default defineConfig({
     lib: {
       entry: {
         index: src('./src/index.ts'),
-        style: src('./src/style.css'),
+        style: src('./src/style.scss'),
       },
       formats: ['es'],
       // 函数形式需带扩展名；style 入口的样式产物按入口名输出为 style.css

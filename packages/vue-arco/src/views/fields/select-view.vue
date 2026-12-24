@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import type { FieldNode } from '@tim/form-builder-core'
 import { useFieldValue, useFieldOptions } from '@tim/form-builder-vue'
 import FieldFormItem from '../../common/FieldFormItem.vue'
+import { widthStyle } from '../width.js'
 
 /** 下拉选择视图：静态选项 / provider 数据源；`multiple` 显式声明（迁移自旧 `limit > 1`）。 */
 const props = defineProps<{ node: FieldNode }>()
@@ -21,6 +22,8 @@ const { options, loading } = useFieldOptions(props.node.source)
       :allow-create="p.allowCreate === true"
       :allow-search="p.allowSearch === true"
       :multiple="p.multiple === true"
+      :allow-clear="p.clearable === true"
+      :style="widthStyle(p.width)"
       :loading="loading"
       :disabled="disabled"
     >

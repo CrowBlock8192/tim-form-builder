@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import draggable from 'vuedraggable'
 import { builtinTypes, createNode, generateNodeId, collectIds, type FormNode, type FormSchema, type WidgetTypeMeta } from '@tim/form-builder-vue'
 
 /**
- * 控件面板：按内置类型元数据分组，拖拽（clone 新节点）或点击添加。
+ * 控件面板：按内置类型元数据分组，拖拽（clone 新节点）或点击添加，支持折叠。
  * 面板不持有业务状态；克隆工厂经 props 注入以保证 id 全局唯一。
  */
 const props = defineProps<{
@@ -15,6 +15,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'add', type: string): void
 }>()
+
+const collapsed = ref(false)
 
 const groups = computed(() => {
   const byCategory: Record<string, { type: string; meta: WidgetTypeMeta }[]> = { layout: [], field: [], display: [] }
@@ -38,7 +40,7 @@ const cloneFromPanel = (type: unknown): FormNode => {
 </script>
 
 <template>
-  <aside class="fb-widgets-panel" :class="{ 'fb-widgets-panel--collapsed': disabled }">
+  <aside class="fb-widgets-panel" :class="{ 'is-collapsed': collapsed, 'fb-widgets-panel--disabled': disabled }">
     <div class="fb-widgets-panel__title">组件库</div>
     <div v-for="group in groups" :key="group.key" class="fb-widgets-panel__group">
       <div class="fb-widgets-panel__group-title">{{ group.title }}</div>
@@ -59,5 +61,12 @@ const cloneFromPanel = (type: unknown): FormNode => {
       </draggable>
     </div>
     <div v-if="disabled" class="fb-widgets-panel__mask" />
+    <button
+      type="button"
+      class="fb-widgets-panel__arrow"
+      :class="{ 'is-collapsed': collapsed }"
+      :title="collapsed ? '展开组件库' : '收起组件库'"
+      @click="collapsed = !collapsed"
+    />
   </aside>
 </template>

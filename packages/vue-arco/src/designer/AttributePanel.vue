@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { collectIds, findNodeById, type FieldNode, type FormNode, type FormSchema, type LayoutNode, type DisplayNode, type ValidationRule } from '@tim/form-builder-vue'
+import { builtinTypes, collectIds, findNodeById, type FieldNode, type FormNode, type FormSchema, type JsonObject, type LayoutNode, type DisplayNode, type ValidationRule, type ValidationTrigger, type WidgetTypeMeta } from '@tim/form-builder-vue'
 import { useDesignerCanvas } from './context.js'
 import FieldPropsEditor from './editors/FieldPropsEditor.vue'
 import LayoutPropsEditor from './editors/LayoutPropsEditor.vue'
@@ -19,10 +19,46 @@ const node = computed(() => (canvas.selectedId.value ? findNodeById(props.schema
 const fieldNode = computed(() => (node.value?.kind === 'field' ? (node.value as FieldNode) : undefined))
 const layoutNode = computed(() => (node.value?.kind === 'layout' ? (node.value as LayoutNode) : undefined))
 const displayNode = computed(() => (node.value?.kind === 'display' ? (node.value as DisplayNode) : undefined))
-const metaTitle = computed(() => node.value?.type ?? '')
+const metaTitle = computed(() => (node.value ? (builtinTypes[node.value.type]?.title ?? node.value.type) : ''))
 
 const patch = (partial: Partial<FormNode>): void => {
   if (node.value) canvas.patchNode(node.value.id, partial)
+}
+
+/* ---------- 类型切换：同 kind 内切换，props/source/regions 按注册表默认工厂重置，label/id 保留 ---------- */
+const typeOptions = computed(() => {
+  const kind = node.value?.kind
+  if (!kind) return []
+  return Object.values(builtinTypes).filter((meta: WidgetTypeMeta) => meta.kind === kind)
+})
+
+function switchType(next: string): void {
+  const nodeValue = node.value
+  if (!nodeValue || next === nodeValue.type) return
+  const fresh = builtinTypes[next]?.defaultNode?.() ?? {}
+  patch({
+    type: next,
+    props: fresh.props ?? undefined,
+    source: (fresh as Partial<FieldNode>).source,
+    defaultValue: undefined,
+    regions: (fresh as Partial<LayoutNode>).regions,
+  } as Partial<FormNode>)
+}
+
+/* ---------- 校验触发时机：写入全部规则的 trigger（与迁移器约定一致） ---------- */
+const triggers = computed<ValidationTrigger[]>(() => {
+  const first = fieldNode.value?.rules?.find((rule) => rule.trigger?.length)
+  return (first?.trigger ?? ['change']) as ValidationTrigger[]
+})
+
+function setTriggers(list: ValidationTrigger[]): void {
+  const nodeValue = fieldNode.value
+  if (!nodeValue) return
+  const rules = (nodeValue.rules ?? []).map((rule) => ({ ...rule, trigger: list.length ? list : undefined }))
+  if (nodeValue.required === true && list.length > 0 && !rules.some((rule) => rule.required === true)) {
+    rules.push({ required: true, trigger: list })
+  }
+  patch({ rules: rules.length > 0 ? rules : undefined } as Partial<FormNode>)
 }
 
 /* ---------- id 编辑：唯一性 + 合法字符 ---------- */
@@ -66,7 +102,17 @@ function setCommon(key: 'label' | 'tooltip' | 'hideLabel' | 'required' | 'disabl
   canvas.patchNode(node.value!.id, next as Partial<FormNode>)
 }
 
+/* ---------- 表单配置：spans 由迁移器归入 form.extensions.arco ---------- */
 const form = computed(() => props.schema.form)
+const formArco = computed(() => (form.value.extensions?.['arco'] ?? {}) as JsonObject)
+
+function setFormArco(key: 'labelSpan' | 'wrapperSpan', value: unknown): void {
+  const nextArco: JsonObject = { ...formArco.value }
+  if (typeof value !== 'number') delete nextArco[key]
+  else nextArco[key] = value
+  const nextExtensions: JsonObject = { ...(form.value.extensions ?? {}), arco: nextArco }
+  canvas.updateFormConfig({ extensions: nextExtensions })
+}
 </script>
 
 <template>
@@ -93,6 +139,10 @@ const form = computed(() => props.schema.form)
             <a-radio value="right">右</a-radio>
           </a-radio-group>
         </a-form-item>
+        <template v-if="form.layout === 'horizontal'">
+          <a-form-item label="标签宽度占比"><a-input-number size="small" :model-value="formArco.labelSpan as number | undefined" :min="1" :max="24" hide-button @change="(v: unknown) => setFormArco('labelSpan', v)" /></a-form-item>
+          <a-form-item label="控件宽度占比"><a-input-number size="small" :model-value="formArco.wrapperSpan as number | undefined" :min="1" :max="24" hide-button @change="(v: unknown) => setFormArco('wrapperSpan', v)" /></a-form-item>
+        </template>
       </a-form>
       <div class="fb-editor-hint">点击画布中的节点编辑其属性；拖拽控件可排序或放入栅格列、页签内。</div>
     </template>
@@ -101,6 +151,11 @@ const form = computed(() => props.schema.form)
     <template v-else>
       <div class="fb-attr-panel__title">节点属性 — {{ metaTitle }}</div>
       <a-form layout="vertical" size="small">
+        <a-form-item label="组件类型">
+          <a-select size="small" :model-value="node.type" @change="(v: unknown) => switchType(v as string)">
+            <a-option v-for="opt in typeOptions" :key="opt.type" :label="opt.title ?? opt.type" :value="opt.type" />
+          </a-select>
+        </a-form-item>
         <a-form-item label="节点 id" :validate-status="idError ? 'error' : undefined" :error="idError">
           <a-input v-model="idText" size="small" allow-clear @blur="commitId" @press-enter="commitId" />
         </a-form-item>
@@ -120,6 +175,12 @@ const form = computed(() => props.schema.form)
               placeholder='[{"type":"email","message":"邮箱格式不正确"}]'
               :commit="(v) => patch({ rules: (v as ValidationRule[] | undefined) ?? undefined } as Partial<FormNode>)"
             />
+          </a-form-item>
+          <a-form-item label="校验触发时机">
+            <a-checkbox-group size="small" :model-value="triggers" @change="(v: unknown) => setTriggers((v as ValidationTrigger[]) ?? [])">
+              <a-checkbox value="change">值变化时</a-checkbox>
+              <a-checkbox value="blur">失去焦点时</a-checkbox>
+            </a-checkbox-group>
           </a-form-item>
           <a-divider orientation="center">类型属性</a-divider>
           <FieldPropsEditor :node="fieldNode" :patch="patch" />

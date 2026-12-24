@@ -1,34 +1,46 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import draggable from 'vuedraggable'
 import type { FormNode } from '@tim/form-builder-vue'
 import { useDesignerCanvas } from './context.js'
 import DesignerNode from './DesignerNode.vue'
 
-/** 布局区域的拖放列表：跨列表拖入/排序，经上下文整体替换该区域。 */
+/**
+ * 布局区域的拖放列表：单向绑定 + `@change` 提交快照（受控模式，v-model 会与 props 派生数组失同步）。
+ * tone 决定区域底色（栅格灰 / 页签绿）。
+ */
 const props = defineProps<{
   listId: string
   nodes: FormNode[]
   placeholder?: string
+  tone?: 'grid' | 'tab'
 }>()
 
 const canvas = useDesignerCanvas()
-const model = computed<FormNode[]>({
-  get: () => props.nodes,
-  set: (next) => canvas.replaceList(props.listId, next),
-})
+
+interface DragChange {
+  added?: { element: FormNode; newIndex: number }
+  removed?: { element: FormNode; oldIndex: number }
+  moved?: { oldIndex: number; newIndex: number }
+}
+
+function onChange(evt: DragChange): void {
+  if (evt.added) canvas.insertIntoList(props.listId, evt.added.element, evt.added.newIndex)
+  else if (evt.removed) canvas.removeFromList(props.listId, evt.removed.element.id)
+  else if (evt.moved) canvas.moveInList(props.listId, evt.moved.oldIndex, evt.moved.newIndex)
+}
 </script>
 
 <template>
   <draggable
-    v-model="model"
+    :model-value="nodes"
     item-key="id"
     handle=".fb-drag-handle"
     group="fb-canvas"
     animation="200"
     class="fb-region-drop"
-    :class="{ 'fb-region-drop--empty': nodes.length === 0 }"
+    :class="{ 'fb-region-drop--empty': nodes.length === 0, 'fb-region-drop--tab': props.tone === 'tab' }"
     :swap-threshold="0.1"
+    @change="onChange"
   >
     <template #item="{ element }">
       <DesignerNode :node="element" :selected="canvas.selectedId.value === element.id" :readonly="canvas.readonly.value" />
