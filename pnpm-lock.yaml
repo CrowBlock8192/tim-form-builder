@@ -258,6 +258,9 @@ importers:
       '@tim/form-builder-vue':
         specifier: workspace:*
         version: link:../vue
+      vuedraggable:
+        specifier: ^4.1.0
+        version: 4.1.0(vue@3.3.13(typescript@5.9.3))
     devDependencies:
       '@arco-design/web-vue':
         specifier: ~2.59.0
