@@ -96,10 +96,15 @@ function commitId(): void {
 }
 
 function setCommon(key: 'label' | 'tooltip' | 'hideLabel' | 'required' | 'disabled' | 'hidden', value: unknown): void {
-  const next = { ...node.value } as Record<string, unknown>
-  if (value === undefined || value === '' || value === false) delete next[key]
-  else next[key] = value
-  canvas.patchNode(node.value!.id, next as Partial<FormNode>)
+  const nodeValue = node.value
+  if (!nodeValue) return
+  // patchNode 是浅合并：删除语义必须显式置 undefined 覆盖旧值（与 switchType 同一约定），缺 key 无法表达删除
+  const patch = (
+    value === undefined || value === '' || value === false
+      ? { [key]: undefined }
+      : { [key]: value }
+  ) as Partial<FormNode>
+  canvas.patchNode(nodeValue.id, patch)
 }
 
 /* ---------- 表单配置：spans 由迁移器归入 form.extensions.arco ---------- */
@@ -162,8 +167,8 @@ function setFormArco(key: 'labelSpan' | 'wrapperSpan', value: unknown): void {
 
         <!-- 字段通用属性 -->
         <template v-if="fieldNode">
-          <a-form-item label="标签"><a-input size="small" :model-value="fieldNode.label" :placeholder="metaTitle" allow-clear @change="(v: string) => setCommon('label', v)" /></a-form-item>
-          <a-form-item label="标签提示"><a-input size="small" :model-value="fieldNode.tooltip" allow-clear @change="(v: string) => setCommon('tooltip', v)" /></a-form-item>
+          <a-form-item label="标签"><a-input size="small" :model-value="fieldNode.label" :placeholder="metaTitle" allow-clear @update:model-value="(v: string) => setCommon('label', v)" /></a-form-item>
+          <a-form-item label="标签提示"><a-input size="small" :model-value="fieldNode.tooltip" allow-clear @update:model-value="(v: string) => setCommon('tooltip', v)" /></a-form-item>
           <a-form-item label="隐藏标签"><a-switch size="small" :model-value="fieldNode.hideLabel === true" @change="(v: boolean) => setCommon('hideLabel', v)" /></a-form-item>
           <a-form-item label="必填"><a-switch size="small" :model-value="fieldNode.required === true" @change="(v: boolean) => setCommon('required', v)" /></a-form-item>
           <a-form-item label="禁用"><a-switch size="small" :model-value="fieldNode.disabled === true" @change="(v: boolean) => setCommon('disabled', v)" /></a-form-item>

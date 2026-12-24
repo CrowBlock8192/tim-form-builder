@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { DataSourceOption, FieldNode, FormNode, JsonObject, JsonValue } from '@tim/form-builder-vue'
+import { useRendererContext, type DataSourceOption, type FieldNode, type FormNode, type JsonObject, type JsonValue } from '@tim/form-builder-vue'
 import OptionsList from './OptionsList.vue'
 import JsonArea from './JsonArea.vue'
 
@@ -12,6 +12,9 @@ const props = defineProps<{
   node: FieldNode
   patch: (partial: Partial<FormNode>) => void
 }>()
+
+const { metas } = useRendererContext()
+const meta = computed(() => metas[props.node.type])
 
 const p = computed(() => (props.node.props ?? {}) as JsonObject)
 const arcoExt = computed(() => (props.node.extensions?.['arco'] ?? {}) as Record<string, JsonValue>)
@@ -97,8 +100,8 @@ const dateModes = [
 
   <!-- 文本类 -->
   <template v-if="['input', 'textarea'].includes(node.type)">
-    <a-form-item label="占位提示"><a-input size="small" :model-value="str(p.placeholder)" allow-clear @change="(v: string) => setProp('placeholder', v)" /></a-form-item>
-    <a-form-item label="宽度"><a-input size="small" :model-value="str(p.width)" placeholder="如 100% / 200px" allow-clear @change="(v: string) => setProp('width', v)" /></a-form-item>
+    <a-form-item label="占位提示"><a-input size="small" :model-value="str(p.placeholder)" :placeholder="meta?.placeholder" allow-clear @update:model-value="(v: string) => setProp('placeholder', v)" /></a-form-item>
+    <a-form-item label="宽度"><a-input size="small" :model-value="str(p.width)" placeholder="如 100% / 200px" allow-clear @update:model-value="(v: string) => setProp('width', v)" /></a-form-item>
     <a-form-item label="最大长度"><a-input-number size="small" :model-value="num(p.maxLength)" :min="1" @change="(v: unknown) => setProp('maxLength', v)" /></a-form-item>
     <a-form-item label="显示字数统计"><a-switch size="small" :model-value="p.showWordLimit === true" @change="(v: boolean) => setProp('showWordLimit', v)" /></a-form-item>
     <a-form-item label="允许清空"><a-switch size="small" :model-value="p.clearable === true" @change="(v: boolean) => setProp('clearable', v)" /></a-form-item>
@@ -107,39 +110,40 @@ const dateModes = [
       <a-form-item label="最小行数"><a-input-number size="small" :model-value="num(p.minRows)" :min="1" @change="(v: unknown) => setProp('minRows', v)" /></a-form-item>
       <a-form-item label="最大行数"><a-input-number size="small" :model-value="num(p.maxRows)" :min="1" @change="(v: unknown) => setProp('maxRows', v)" /></a-form-item>
     </template>
-    <a-form-item v-if="node.type === 'input'" label="前缀文字"><a-input size="small" :model-value="str(arcoExt.prepend)" allow-clear @change="(v: string) => setArcoExt('prepend', v)" /></a-form-item>
-    <a-form-item v-if="node.type === 'input'" label="后缀文字"><a-input size="small" :model-value="str(arcoExt.append)" allow-clear @change="(v: string) => setArcoExt('append', v)" /></a-form-item>
+    <a-form-item v-if="node.type === 'input'" label="前缀文字"><a-input size="small" :model-value="str(arcoExt.prepend)" allow-clear @update:model-value="(v: string) => setArcoExt('prepend', v)" /></a-form-item>
+    <a-form-item v-if="node.type === 'input'" label="后缀文字"><a-input size="small" :model-value="str(arcoExt.append)" allow-clear @update:model-value="(v: string) => setArcoExt('append', v)" /></a-form-item>
   </template>
 
   <!-- 数字 -->
   <template v-else-if="node.type === 'input-number'">
+    <a-form-item label="占位提示"><a-input size="small" :model-value="str(p.placeholder)" :placeholder="meta?.placeholder" allow-clear @update:model-value="(v: string) => setProp('placeholder', v)" /></a-form-item>
     <a-form-item label="最小值"><a-input-number size="small" :model-value="num(p.min)" @change="(v: unknown) => setProp('min', v)" /></a-form-item>
     <a-form-item label="最大值"><a-input-number size="small" :model-value="num(p.max)" @change="(v: unknown) => setProp('max', v)" /></a-form-item>
     <a-form-item label="步长"><a-input-number size="small" :model-value="num(p.step)" :min="0" @change="(v: unknown) => setProp('step', v)" /></a-form-item>
     <a-form-item label="小数位"><a-input-number size="small" :model-value="num(p.precision)" :min="0" @change="(v: unknown) => setProp('precision', v)" /></a-form-item>
-    <a-form-item label="单位后缀"><a-input size="small" :model-value="str(p.suffix)" allow-clear @change="(v: string) => setProp('suffix', v)" /></a-form-item>
-    <a-form-item label="宽度"><a-input size="small" :model-value="str(p.width)" placeholder="如 100% / 200px" allow-clear @change="(v: string) => setProp('width', v)" /></a-form-item>
+    <a-form-item label="单位后缀"><a-input size="small" :model-value="str(p.suffix)" allow-clear @update:model-value="(v: string) => setProp('suffix', v)" /></a-form-item>
+    <a-form-item label="宽度"><a-input size="small" :model-value="str(p.width)" placeholder="如 100% / 200px" allow-clear @update:model-value="(v: string) => setProp('width', v)" /></a-form-item>
     <a-form-item label="允许清空"><a-switch size="small" :model-value="p.clearable === true" @change="(v: boolean) => setProp('clearable', v)" /></a-form-item>
     <a-form-item label="只读"><a-switch size="small" :model-value="p.readonly === true" @change="(v: boolean) => setProp('readonly', v)" /></a-form-item>
   </template>
 
   <!-- 标签输入 -->
   <template v-else-if="node.type === 'input-tag'">
-    <a-form-item label="占位提示"><a-input size="small" :model-value="str(p.placeholder)" allow-clear @change="(v: string) => setProp('placeholder', v)" /></a-form-item>
+    <a-form-item label="占位提示"><a-input size="small" :model-value="str(p.placeholder)" :placeholder="meta?.placeholder" allow-clear @update:model-value="(v: string) => setProp('placeholder', v)" /></a-form-item>
     <a-form-item label="最多标签数"><a-input-number size="small" :model-value="num(p.maxTagCount)" :min="1" @change="(v: unknown) => setProp('maxTagCount', v)" /></a-form-item>
-    <a-form-item label="宽度"><a-input size="small" :model-value="str(p.width)" placeholder="如 100% / 200px" allow-clear @change="(v: string) => setProp('width', v)" /></a-form-item>
+    <a-form-item label="宽度"><a-input size="small" :model-value="str(p.width)" placeholder="如 100% / 200px" allow-clear @update:model-value="(v: string) => setProp('width', v)" /></a-form-item>
     <a-form-item label="允许清空"><a-switch size="small" :model-value="p.clearable === true" @change="(v: boolean) => setProp('clearable', v)" /></a-form-item>
     <a-form-item label="只读"><a-switch size="small" :model-value="p.readonly === true" @change="(v: boolean) => setProp('readonly', v)" /></a-form-item>
   </template>
 
   <!-- 选项类 -->
   <template v-else-if="['select', 'radio', 'checkbox'].includes(node.type)">
-    <a-form-item label="占位提示" v-if="node.type === 'select'"><a-input size="small" :model-value="str(p.placeholder)" allow-clear @change="(v: string) => setProp('placeholder', v)" /></a-form-item>
+    <a-form-item label="占位提示" v-if="node.type === 'select'"><a-input size="small" :model-value="str(p.placeholder)" :placeholder="meta?.placeholder" allow-clear @update:model-value="(v: string) => setProp('placeholder', v)" /></a-form-item>
     <a-form-item label="允许多选" v-if="node.type !== 'radio'"><a-switch size="small" :model-value="p.multiple === true" @change="(v: boolean) => setProp('multiple', v)" /></a-form-item>
     <a-form-item label="允许搜索" v-if="node.type === 'select'"><a-switch size="small" :model-value="p.allowSearch === true" @change="(v: boolean) => setProp('allowSearch', v)" /></a-form-item>
     <a-form-item label="允许创建" v-if="node.type === 'select'"><a-switch size="small" :model-value="p.allowCreate === true" @change="(v: boolean) => setProp('allowCreate', v)" /></a-form-item>
     <a-form-item label="允许清空" v-if="node.type === 'select'"><a-switch size="small" :model-value="p.clearable === true" @change="(v: boolean) => setProp('clearable', v)" /></a-form-item>
-    <a-form-item label="宽度" v-if="node.type !== 'radio'"><a-input size="small" :model-value="str(p.width)" placeholder="如 100% / 200px" allow-clear @change="(v: string) => setProp('width', v)" /></a-form-item>
+    <a-form-item label="宽度" v-if="node.type !== 'radio'"><a-input size="small" :model-value="str(p.width)" placeholder="如 100% / 200px" allow-clear @update:model-value="(v: string) => setProp('width', v)" /></a-form-item>
     <a-form-item label="排列方向" v-if="node.type !== 'select'">
       <a-radio-group size="small" type="button" :model-value="(str(p.direction) ?? 'horizontal') as 'horizontal' | 'vertical'" @change="(v: unknown) => setProp('direction', v)">
         <a-radio value="horizontal">横向</a-radio>
@@ -162,7 +166,7 @@ const dateModes = [
     <a-form-item label="最大值"><a-input-number size="small" :model-value="num(p.max)" @change="(v: unknown) => setProp('max', v)" /></a-form-item>
     <a-form-item label="步长"><a-input-number size="small" :model-value="num(p.step)" :min="0" @change="(v: unknown) => setProp('step', v)" /></a-form-item>
     <a-form-item label="显示步进"><a-switch size="small" :model-value="p.showSteps === true" @change="(v: boolean) => setProp('showSteps', v)" /></a-form-item>
-    <a-form-item label="宽度"><a-input size="small" :model-value="str(p.width)" placeholder="如 100% / 200px" allow-clear @change="(v: string) => setProp('width', v)" /></a-form-item>
+    <a-form-item label="宽度"><a-input size="small" :model-value="str(p.width)" placeholder="如 100% / 200px" allow-clear @update:model-value="(v: string) => setProp('width', v)" /></a-form-item>
     <a-form-item label="刻度标记"><JsonArea :value="p.marks" :rows="4" placeholder='{"0": "0", "50": "50"}' :commit="(v: unknown) => setProp('marks', v)" /></a-form-item>
   </template>
 
@@ -175,15 +179,15 @@ const dateModes = [
       </a-select>
     </a-form-item>
     <a-form-item label="显示时间"><a-switch size="small" :model-value="p.showTime === true" @change="(v: boolean) => setProp('showTime', v)" /></a-form-item>
-    <a-form-item label="展示格式"><a-input size="small" :model-value="str(p.format)" placeholder="YYYY-MM-DD" allow-clear @change="(v: string) => setProp('format', v)" /></a-form-item>
-    <a-form-item label="宽度"><a-input size="small" :model-value="str(p.width)" placeholder="如 100% / 200px" allow-clear @change="(v: string) => setProp('width', v)" /></a-form-item>
+    <a-form-item label="展示格式"><a-input size="small" :model-value="str(p.format)" placeholder="YYYY-MM-DD" allow-clear @update:model-value="(v: string) => setProp('format', v)" /></a-form-item>
+    <a-form-item label="宽度"><a-input size="small" :model-value="str(p.width)" placeholder="如 100% / 200px" allow-clear @update:model-value="(v: string) => setProp('width', v)" /></a-form-item>
     <a-form-item label="允许清空"><a-switch size="small" :model-value="p.clearable === true" @change="(v: boolean) => setProp('clearable', v)" /></a-form-item>
     <a-form-item label="只读"><a-switch size="small" :model-value="p.readonly === true" @change="(v: boolean) => setProp('readonly', v)" /></a-form-item>
   </template>
 
   <!-- 级联 -->
   <template v-else-if="node.type === 'cascader'">
-    <a-form-item label="占位提示"><a-input size="small" :model-value="str(p.placeholder)" allow-clear @change="(v: string) => setProp('placeholder', v)" /></a-form-item>
+    <a-form-item label="占位提示"><a-input size="small" :model-value="str(p.placeholder)" :placeholder="meta?.placeholder" allow-clear @update:model-value="(v: string) => setProp('placeholder', v)" /></a-form-item>
     <a-form-item label="允许多选"><a-switch size="small" :model-value="p.multiple === true" @change="(v: boolean) => setProp('multiple', v)" /></a-form-item>
     <a-form-item label="可选任意级"><a-switch size="small" :model-value="p.checkStrictly === true" @change="(v: boolean) => setProp('checkStrictly', v)" /></a-form-item>
     <a-form-item label="允许清空"><a-switch size="small" :model-value="p.clearable === true" @change="(v: boolean) => setProp('clearable', v)" /></a-form-item>
@@ -209,7 +213,7 @@ const dateModes = [
     <a-form-item label="数量上限"><a-input-number size="small" :model-value="num(p.limit)" :min="1" @change="(v: unknown) => setProp('limit', v)" /></a-form-item>
     <a-form-item label="可拖拽"><a-switch size="small" :model-value="p.draggable === true" @change="(v: boolean) => setProp('draggable', v)" /></a-form-item>
     <a-form-item label="接受类型"><JsonArea :value="p.accept" :rows="2" placeholder='[".jpg", ".png"]' :commit="(v: unknown) => setProp('accept', v)" /></a-form-item>
-    <a-form-item label="提示文案"><a-input size="small" :model-value="str(p.tip)" allow-clear @change="(v: string) => setProp('tip', v)" /></a-form-item>
+    <a-form-item label="提示文案"><a-input size="small" :model-value="str(p.tip)" allow-clear @update:model-value="(v: string) => setProp('tip', v)" /></a-form-item>
   </template>
 
   <!-- 开关：仅 checkedValue 需经 JSON 设置 -->
