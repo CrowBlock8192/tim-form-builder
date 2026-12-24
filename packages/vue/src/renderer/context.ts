@@ -20,6 +20,8 @@ export interface RendererContext {
   views: Record<string, NodeTypeViews>
   /** 设计器画布复用字段视图时置 true：隐藏节点仍渲染（否则无法取消隐藏）。 */
   showHidden?: boolean
+  /** 设计态画布标志：视图可做展示兜底（label 缺省回落类型显示名、占位提示回落类型默认值），生产渲染不受影响。 */
+  designing?: boolean
   /** 每字段的问题列表（来自最近一次校验；字段无问题时缺省）。 */
   issues: ComputedRef<Record<string, ValidationIssue[]>>
   /** 上传运行时挂钩：进行中的字段集合（上传任务实现，渲染器只读）。 */

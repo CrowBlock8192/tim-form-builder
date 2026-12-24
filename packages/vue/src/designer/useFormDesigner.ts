@@ -186,6 +186,7 @@ export function useFormDesigner(
     metas,
     views,
     showHidden: true,
+    designing: true,
     issues: computed(() => ({})),
     uploadingFields: shallowRef(new Set<string>()),
     markUploading: () => {},

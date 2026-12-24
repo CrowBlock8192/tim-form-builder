@@ -4,6 +4,7 @@ import type { FieldNode } from '@tim/form-builder-core'
 import { useFieldValue } from '@tim/form-builder-vue'
 import FieldFormItem from '../../common/FieldFormItem.vue'
 import { widthStyle } from '../width.js'
+import { usePlaceholder } from '../placeholder.js'
 
 /** 数字输入框视图；有 suffix 时隐藏步进按钮（沿用旧行为）。 */
 const props = defineProps<{ node: FieldNode }>()
@@ -11,6 +12,7 @@ const props = defineProps<{ node: FieldNode }>()
 const { modelValue, disabled: formDisabled } = useFieldValue(props.node.id)
 const disabled = computed(() => formDisabled.value || props.node.disabled === true)
 const p = computed(() => props.node.props ?? {})
+const placeholder = usePlaceholder(() => props.node)
 </script>
 
 <template>
@@ -21,7 +23,7 @@ const p = computed(() => props.node.props ?? {})
       :max="p.max as number | undefined"
       :step="p.step as number | undefined"
       :precision="p.precision as number | undefined"
-      :placeholder="p.placeholder as string | undefined"
+      :placeholder="placeholder"
       :suffix="p.suffix as string | undefined"
       :hide-button="p.suffix !== undefined"
       :allow-clear="p.clearable === true"

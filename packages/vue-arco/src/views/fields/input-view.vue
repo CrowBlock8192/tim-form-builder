@@ -4,6 +4,7 @@ import type { FieldNode } from '@tim/form-builder-core'
 import { useFieldValue } from '@tim/form-builder-vue'
 import FieldFormItem from '../../common/FieldFormItem.vue'
 import { widthStyle } from '../width.js'
+import { usePlaceholder } from '../placeholder.js'
 
 /** 输入框视图。`prefix`/`suffix` 经迁移进入 `extensions.arco.prepend/append` 插槽。 */
 const props = defineProps<{ node: FieldNode }>()
@@ -12,13 +13,14 @@ const { modelValue, disabled: formDisabled } = useFieldValue(props.node.id)
 const disabled = computed(() => formDisabled.value || props.node.disabled === true)
 const p = computed(() => props.node.props ?? {})
 const arcoExt = computed(() => (props.node.extensions?.['arco'] ?? {}) as Record<string, unknown>)
+const placeholder = usePlaceholder(() => props.node)
 </script>
 
 <template>
   <FieldFormItem :node="node">
     <a-input
       v-model="modelValue"
-      :placeholder="p.placeholder as string | undefined"
+      :placeholder="placeholder"
       :max-length="p.maxLength as number | undefined"
       :allow-clear="p.clearable === true"
       :readonly="p.readonly === true"

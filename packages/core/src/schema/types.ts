@@ -174,6 +174,8 @@ export interface WidgetTypeMeta {
   type: string
   /** 设计器面板显示名（缺省用 `type`）；i18n 由宿主经 `services.t` 覆盖。 */
   title?: string
+  /** 设计态画布默认占位提示（生产渲染不生效）；仅输入型字段需要，i18n 同上。 */
+  placeholder?: string
   kind: NodeKind
   category: string
   valueType: WidgetValueKind
