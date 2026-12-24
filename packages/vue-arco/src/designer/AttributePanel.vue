@@ -162,7 +162,7 @@ function setFormArco(key: 'labelSpan' | 'wrapperSpan', value: unknown): void {
 
         <!-- 字段通用属性 -->
         <template v-if="fieldNode">
-          <a-form-item label="标签"><a-input size="small" :model-value="fieldNode.label" allow-clear @change="(v: string) => setCommon('label', v)" /></a-form-item>
+          <a-form-item label="标签"><a-input size="small" :model-value="fieldNode.label" :placeholder="metaTitle" allow-clear @change="(v: string) => setCommon('label', v)" /></a-form-item>
           <a-form-item label="标签提示"><a-input size="small" :model-value="fieldNode.tooltip" allow-clear @change="(v: string) => setCommon('tooltip', v)" /></a-form-item>
           <a-form-item label="隐藏标签"><a-switch size="small" :model-value="fieldNode.hideLabel === true" @change="(v: boolean) => setCommon('hideLabel', v)" /></a-form-item>
           <a-form-item label="必填"><a-switch size="small" :model-value="fieldNode.required === true" @change="(v: boolean) => setCommon('required', v)" /></a-form-item>

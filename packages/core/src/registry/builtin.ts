@@ -9,8 +9,9 @@ const field = (
   type: string,
   valueType: WidgetTypeMeta['valueType'],
   title: string,
+  placeholder?: string,
   defaultNode?: () => Partial<FormNode>,
-): WidgetTypeMeta => ({ type, title, kind: 'field', category: 'field', valueType, defaultNode })
+): WidgetTypeMeta => ({ type, title, kind: 'field', category: 'field', valueType, placeholder, defaultNode })
 
 const display = (type: string, title: string, defaultNode?: () => Partial<FormNode>): WidgetTypeMeta => ({
   type,
@@ -40,19 +41,19 @@ const staticSource = (options: DataSourceOption[]) => ({ kind: 'static' as const
 const node = (type: string, extra: Partial<FieldNode> = {}): (() => Partial<FormNode>) => () => ({ type, ...extra })
 
 export const builtinTypes: Record<string, WidgetTypeMeta> = {
-  'input': field('input', 'string', '输入框'),
-  'textarea': field('textarea', 'string', '文本框'),
-  'input-number': field('input-number', 'number', '数字输入框'),
-  'input-tag': field('input-tag', 'array', '标签输入框'),
-  'select': field('select', 'string', '下拉选择器', node('select', { source: staticSource(defaultOptions('下拉选项')) })),
-  'radio': field('radio', 'string', '单选框组', node('radio', { source: staticSource(defaultOptions('单选项')) })),
-  'checkbox': field('checkbox', 'array', '多选框组', node('checkbox', { source: staticSource(defaultOptions('多选项')), defaultValue: [] })),
+  'input': field('input', 'string', '输入框', '请输入'),
+  'textarea': field('textarea', 'string', '文本框', '请输入'),
+  'input-number': field('input-number', 'number', '数字输入框', '请输入数字'),
+  'input-tag': field('input-tag', 'array', '标签输入框', '请输入'),
+  'select': field('select', 'string', '下拉选择器', '请选择', node('select', { source: staticSource(defaultOptions('下拉选项')) })),
+  'radio': field('radio', 'string', '单选框组', undefined, node('radio', { source: staticSource(defaultOptions('单选项')) })),
+  'checkbox': field('checkbox', 'array', '多选框组', undefined, node('checkbox', { source: staticSource(defaultOptions('多选项')), defaultValue: [] })),
   'switch': field('switch', 'boolean', '开关'),
   'rate': field('rate', 'number', '评分'),
   'slider': field('slider', 'number', '滑块'),
   'date-picker': field('date-picker', 'number', '日期选择器'),
-  'cascader': field('cascader', 'string', '级联选择器', node('cascader', { source: staticSource([]) })),
-  'upload': field('upload', 'file', '上传', node('upload', { props: { listType: 'picture' } })),
+  'cascader': field('cascader', 'string', '级联选择器', '请选择', node('cascader', { source: staticSource([]) })),
+  'upload': field('upload', 'file', '上传', undefined, node('upload', { props: { listType: 'picture' } })),
 
   'button': display('button', '按钮', node('button', { label: '按钮', hideLabel: true, props: { variant: 'primary', shape: 'square', size: 'medium', status: 'normal' } })),
   'typography': display('typography', '文本', node('typography', { label: '文本', hideLabel: true, props: { variant: 'primary' } })),

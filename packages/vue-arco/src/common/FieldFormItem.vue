@@ -9,9 +9,15 @@ import { useFieldValue } from '@tim/form-builder-vue'
  */
 const props = defineProps<{ node: FieldNode }>()
 
-const { issues } = useFieldValue(props.node.id)
+const { issues, designing, metas } = useFieldValue(props.node.id)
 const required = computed(() => resolveEffectiveRules(props.node).some((rule) => rule.required === true))
 const firstIssue = computed(() => issues.value[0])
+/** 设计画布 label 缺省时回落类型显示名（旧版渲染时兜底）；生产保持「无标签不显示」。 */
+const label = computed(() => {
+  if (props.node.hideLabel) return undefined
+  if (props.node.label) return props.node.label
+  return designing === true ? metas[props.node.type]?.title : undefined
+})
 </script>
 
 <template>
@@ -19,7 +25,7 @@ const firstIssue = computed(() => issues.value[0])
     class="fb-form-item"
     :field="node.id"
     :data-fb-field="node.id"
-    :label="node.hideLabel ? undefined : node.label"
+    :label="label"
     :hide-label="node.hideLabel"
     :tooltip="node.tooltip"
     :required="required"
