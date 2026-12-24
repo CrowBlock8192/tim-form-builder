@@ -22,6 +22,7 @@
     "@microsoft/api-extractor": "^7.61.2",
     "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/language-core": "~3.4.4",
     "typescript": "~5.9.3",
     "vite": "^8.4.5",
     "vite-plugin-dts": "^5.1.2",
