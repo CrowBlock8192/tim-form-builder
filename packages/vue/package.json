@@ -15,8 +15,8 @@
   ],
   "sideEffects": false,
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "prepublishOnly": "pnpm build"
   },
   "engines": {
