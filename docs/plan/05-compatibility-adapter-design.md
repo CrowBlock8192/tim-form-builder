@@ -136,3 +136,9 @@ Element Plus 使用独立 Vue 适配包，复用 Vue 集成层。React 使用独
 | B8 | 修复 `resolveEffectiveRules` 重复必填：显式 required 规则存在时不再生成隐含必填（迁移器对 required+trigger 的产物是"标志 + 显式规则"，此前会校验两次报两条相同问题） | |
 
 验证：`pnpm build` / `pnpm typecheck` 全绿；Edge 无头截图确认画布视觉（虚线框/角标/区域底色）与旧版对齐。拖拽排序与遮罩选中需人工在浏览器确认。
+
+### 14.1 面板拖入画布修复（人工复测反馈）
+
+| # | 决议 | 说明 |
+|---|---|---|
+| B9 | **根因**：vuedraggable 的 `clone` 回调入参是面板列表元素（`{ type, meta }` 对象），而非类型字符串；原实现按字符串查注册表 → `builtinTypes["[object Object]"]` 未命中抛错 → 拖拽回弹（点击添加不受影响，因为走的是 `element.type`）。修正为从元素对象取 `type` | 运行时证据来自 playwright-core（根 devDep，驱动系统 Edge 无头）真实拖拽复现的 pageerror；修复后自动化验证：拖入 14→15、拖拽柄排序首节点 id 变化、点击输入框位置焦点未抢占（`activeElement` 为 BODY）且节点选中 |
