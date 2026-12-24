@@ -86,4 +86,20 @@ Element Plus 使用独立 Vue 适配包，复用 Vue 集成层。React 使用独
 
 1. 已接受统一字段能力矩阵及未知能力诊断。
 2. 已接受上传独立任务和复杂联动预留接口的安排。
-3. 已接受后续以 Element Plus 和 React + Ant Design 验证协议复用。
+3. 已接受后续以 Element Plus 和 React + Ant Design 协议复用验证。
+
+## 12. 实施记录与决议（渲染链迁移）
+
+| # | 决议 | 说明 |
+|---|---|---|
+| A1 | 渲染器分层：`vue` 层 `useFormRenderer()` composable（值存储、受控/非受控、默认值 init、校验编排、上下文注入）+ `NodeView` 渲染函数分发；`vue-arco` 层 `FormRenderer.vue`（a-form 容器）+ 18 类视图 | Vue 层无 UI 依赖、无 SFC（渲染函数实现），声明产物不依赖 vue 语言工具 |
+| A2 | 校验由核心执行：`core/runtime/values.ts`（`validateValues` / `validateFieldValue` / `resolveEffectiveRules`），Arco 仅展示错误（form-item `error` + `validate-status`） | 落实规范 §5：required 隐含规则 + 显式 rules 追加（Q-04 合并决议）、隐藏跳过、`false`/`0` 有值；问题码精确到 `rule.required/type/min/max/custom/validator.missing` |
+| A3 | core 增加 `platform.d.ts`：`AbortSignal`/`File` 最小环境声明 | 契约签名需要平台类型而 core 不含 DOM lib（03 步 A5）；与宿主 lib.dom 同名合并，Node 20 与浏览器原生提供 |
+| A4 | 上传占位视图：未注入 `services.upload` 显示配置错误并在 `validate()` 返回 `service.upload.missing` | 契约 §5 行为先行；上传运行时（状态机、并发、重试）留独立任务 |
+| A5 | provider 数据源首发实现挂载时单次加载；重新加载随联动任务接入 | 规范 §4：provider 协议保留、执行最小化 |
+| A6 | 旧缺陷随迁移修正：grid 渲染全部子节点（原只渲染首列首个）、列表 key 由索引改 `node.id`、挂载 `Object.assign` 默认值副作用改为 builtin `defaultNode` 工厂、去除 Tailwind 依赖与 `!important` 技巧 | 能力矩阵 §3/§5 对应行 |
+| A7 | 日期值为毫秒时间戳：视图内完成 Arco `Date` ↔ 毫秒互转，`format` 仅影响展示 | 迁移规范决议（`date-picker` valueType `number`） |
+| A8 | 节点基础样式进 `vue-arco/src/style.css`（`.fb-node` 间距、`.fb-form-item`、`.fb-full`），随主包汇总样式分发 | 旧 Tailwind 类在包环境失效 |
+| A9 | `hidden`/`hideLabel`/`tooltip` 上移到 `NodeBase` | 展示节点同样需要 label 显隐；FieldNode 不再重复声明 |
+
+已落地：渲染链全量（18 类视图 + 值运行时 + 校验 + 上下文），主入口导出 `FormRenderer`；`examples/vue-arco` 升级为迁移样例真实渲染（受控值实时展示、校验/重置按钮）。验证：`pnpm build` / `pnpm typecheck` 全绿；Edge 无头截图确认 14 节点样例（含上传占位告警）渲染正常。待办：vitest 基建（步骤 06）、设计器（FormDesign + 拖拽 + 属性面板）、上传运行时、联动执行器、`services.t` 内置文案表。
