@@ -169,8 +169,7 @@ function setFormArco(key: 'labelSpan' | 'wrapperSpan', value: unknown): void {
       <div class="fb-attr-panel__title">表单配置</div>
       <a-form layout="vertical" size="small">
         <a-form-item label="布局">
-          <a-radio-group
-            type="button"
+          <a-select
             size="small"
             :model-value="form.layout"
             @change="
@@ -180,10 +179,8 @@ function setFormArco(key: 'labelSpan' | 'wrapperSpan', value: unknown): void {
                 })
             "
           >
-            <a-radio value="vertical">垂直</a-radio>
-            <a-radio value="horizontal">水平</a-radio>
-            <a-radio value="inline">行内</a-radio>
-          </a-radio-group>
+            <a-option label="垂直" value="vertical" /><a-option label="水平" value="horizontal" /><a-option label="行内" value="inline" />
+          </a-select>
         </a-form-item>
         <a-form-item label="尺寸">
           <a-select
@@ -202,8 +199,7 @@ function setFormArco(key: 'labelSpan' | 'wrapperSpan', value: unknown): void {
           </a-select>
         </a-form-item>
         <a-form-item label="标签对齐">
-          <a-radio-group
-            type="button"
+          <a-select
             size="small"
             :model-value="form.labelAlign ?? 'left'"
             @change="
@@ -211,9 +207,8 @@ function setFormArco(key: 'labelSpan' | 'wrapperSpan', value: unknown): void {
                 canvas.updateFormConfig({ labelAlign: v as 'left' | 'right' })
             "
           >
-            <a-radio value="left">左</a-radio>
-            <a-radio value="right">右</a-radio>
-          </a-radio-group>
+            <a-option label="左" value="left" /><a-option label="右" value="right" />
+          </a-select>
         </a-form-item>
         <template v-if="form.layout === 'horizontal'">
           <a-form-item label="标签宽度占比"
