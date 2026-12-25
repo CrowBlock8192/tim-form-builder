@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { defineComponent, h } from 'vue'
+import { computed, defineComponent, h, provide, reactive, ref } from 'vue'
 import { mount } from '@vue/test-utils'
-import { useFormRenderer, type FieldNode, type FormRendererEmits, type FormRendererProps, type FormSchema, type UploadedFile } from '@tim/form-builder-vue'
+import { rendererKey, useFormRenderer, type FieldNode, type FormRendererEmits, type FormRendererProps, type FormSchema, type RendererContext, type UploadedFile } from '@tim/form-builder-vue'
 import { arcoAdapter } from '../../adapter.js'
 import UploadView from './upload-view.vue'
 
@@ -121,5 +121,32 @@ describe('上传视图集成', () => {
   it('生产态无服务：显示配置错误告警', () => {
     const wrapper = mount(Host, { props: { node: uploadNode, services: {} } })
     expect(wrapper.find('.arco-alert').text()).toContain('上传服务未注入')
+  })
+})
+
+describe('设计态', () => {
+  it('选择器禁用且无配置错误告警', () => {
+    const DesignHost = defineComponent({
+      setup() {
+        const context = {
+          values: reactive({}),
+          setValue: () => {},
+          disabled: computed(() => false),
+          services: {},
+          metas: {},
+          views: {},
+          designing: true,
+          issues: computed(() => ({})),
+          uploadingFields: ref(new Set<string>()),
+          failedFields: ref(new Set<string>()),
+          markUploadStatus: () => {},
+        } as RendererContext
+        provide(rendererKey, context)
+        return () => h(UploadView, { node: uploadNode })
+      },
+    })
+    const wrapper = mount(DesignHost)
+    expect(wrapper.find('.arco-alert').exists()).toBe(false)
+    expect(wrapper.find('.arco-upload').classes()).toContain('arco-upload-disabled')
   })
 })

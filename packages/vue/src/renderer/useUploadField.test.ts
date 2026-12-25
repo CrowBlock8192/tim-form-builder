@@ -275,3 +275,50 @@ describe('回显与外部值对齐', () => {
     expect(setValueCalls).toHaveLength(0)
   })
 })
+
+describe('评审修复回归', () => {
+  it('C2 卸载后：排队条目不得被启动', async () => {
+    const { tasks, calls, deferreds } = mountField(node())
+    tasks.addFiles([file('a', 10), file('b', 10), file('c', 10), file('d', 10), file('e', 10)])
+    expect(calls).toHaveLength(3)
+    tasks.stopAll()
+    deferreds[0]?.resolve({ name: 'a', url: 'https://x/a' })
+    deferreds[1]?.resolve({ name: 'b', url: 'https://x/b' })
+    deferreds[2]?.resolve({ name: 'c', url: 'https://x/c' })
+    await flush()
+    expect(calls).toHaveLength(3)
+  })
+
+  it('I4 removeItem 对 uploading 条目先取消：迟到 resolve 不写值', async () => {
+    const { tasks, deferreds, setValueCalls } = mountField(node())
+    tasks.addFiles([file('a', 10)])
+    const item = tasks.items.value[0]!
+    await tasks.removeItem(item)
+    expect(tasks.items.value).toHaveLength(0)
+    // removeItem 自身的值同步（空列表）是契约行为；此后迟到结果不得再写
+    expect(setValueCalls).toHaveLength(1)
+    expect(setValueCalls[0]?.value).toEqual([])
+    deferreds[0]?.resolve({ name: 'a', url: 'https://x/a' })
+    await flush()
+    expect(setValueCalls).toHaveLength(1)
+  })
+
+  it('I5 limit 数量上限：超出部分标 error 不入队', () => {
+    const { tasks, calls } = mountField(node({ limit: 1 }))
+    tasks.addFiles([file('a', 10), file('b', 10), file('c', 10)])
+    const statuses = tasks.items.value.map((i) => i.status)
+    expect(statuses).toEqual(['uploading', 'error', 'error'])
+    expect(calls).toHaveLength(1)
+  })
+})
+
+describe('C1 选择器累计列表去重', () => {
+  it('同一 File 实例跨调用重复提交不重复入队（Arco 逐文件 emit change 场景）', () => {
+    const { tasks } = mountField(node())
+    const f = file('a', 10)
+    const f2 = file('b', 10)
+    tasks.addFiles([f])
+    tasks.addFiles([f, f2])
+    expect(tasks.items.value.map((i) => i.raw?.name)).toEqual(['a', 'b'])
+  })
+})
