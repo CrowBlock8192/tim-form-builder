@@ -27,6 +27,8 @@ export type {
   JsonValue,
   WidgetTypeMeta,
   FormServices,
+  UploadContext,
+  UploadedFile,
   ValueChange,
   ValueChangeReason,
   UploadItem,

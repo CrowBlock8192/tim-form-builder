@@ -51,12 +51,13 @@ describe('提交校验（validate）', () => {
     expect(wrapper.text()).toContain('上传服务未注入')
   })
 
-  it('注入 services.upload 后不再报配置错误（运行时占位提示仍展示）', async () => {
+  it('注入 services.upload 后不再报配置错误（上传视图正常渲染）', async () => {
     const uploadNode = { kind: 'field', id: 'file', type: 'upload', label: '附件' } as FieldNode
-    const wrapper = mountRenderer({ modelValue: {}, schema: schema([uploadNode]), services: { upload: async () => ({}) } })
+    const wrapper = mountRenderer({ modelValue: {}, schema: schema([uploadNode]), services: { upload: async () => ({ name: 'a', url: 'u' }) } })
     const result = await wrapper.vm.validate()
     expect(result.valid).toBe(true)
-    expect(wrapper.text()).toContain('上传运行时尚未实现')
+    expect(wrapper.find('.arco-alert-error').exists()).toBe(false)
+    expect(wrapper.find('.fb-upload').exists()).toBe(true)
   })
 })
 
