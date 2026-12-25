@@ -1,20 +1,43 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { IconMinus } from '@arco-design/web-vue/es/icon'
 import type { DataSourceOption, FieldNode, FormNode } from '@tim/form-builder-vue'
+import JsonArea from './JsonArea.vue'
 
-/** 静态选项编辑（select / radio / checkbox）：标签-值成对增删改。 */
+/**
+ * 可选项编辑（select / radio / checkbox）：对齐旧版属性面板的数据源三态
+ * （静态数据 / JSON数据 / 接口数据）。静态与 JSON 同写 `source.kind='static'`；
+ * 接口数据无运行时（旧版同为占位），不改写 source；切换态记录在
+ * `extensions.dataSourceMode`，缺省/非法值回落静态。
+ */
 const props = defineProps<{
   node: FieldNode
   patch: (partial: Partial<FormNode>) => void
 }>()
+
+type DataSourceMode = 'static' | 'json' | 'remote'
+
+const mode = computed<DataSourceMode>(() => {
+  const v = (props.node.extensions as Record<string, unknown> | undefined)?.dataSourceMode
+  return v === 'json' || v === 'remote' ? v : 'static'
+})
 
 const rows = computed<DataSourceOption[]>(() => {
   const source = props.node.source
   return source?.kind === 'static' ? (source.options ?? []) : []
 })
 
+function setMode(next: DataSourceMode): void {
+  props.patch({ extensions: { ...(props.node.extensions ?? {}), dataSourceMode: next } } as Partial<FormNode>)
+}
+
 function write(next: DataSourceOption[]): void {
   props.patch({ source: { kind: 'static', options: next } } as Partial<FormNode>)
+}
+
+/** JSON 模式提交：非数组原样透传，schema 校验负责报错（与级联一致）。 */
+const commitJson = (v: unknown): void => {
+  props.patch({ source: { kind: 'static', options: v } } as Partial<FormNode>)
 }
 
 const setLabel = (i: number, label: string) => write(rows.value.map((o, oi) => (oi === i ? { ...o, label } : o)))
@@ -24,10 +47,24 @@ const remove = (i: number) => write(rows.value.filter((_, oi) => oi !== i))
 </script>
 
 <template>
-  <div v-for="(opt, i) in rows" :key="i" class="fb-editor-row">
-    <a-input :model-value="opt.label" placeholder="标签" size="small" @change="(v: string) => setLabel(i, v)" />
-    <a-input :model-value="String(opt.value)" placeholder="值" size="small" @change="(v: string) => setValue(i, v)" />
-    <a-button size="mini" status="danger" @click="remove(i)">删</a-button>
-  </div>
-  <a-button size="mini" long class="fb-editor-row__add" @click="add">添加选项</a-button>
+  <a-radio-group size="small" type="button" class="w-full" :model-value="mode" @change="(v: unknown) => setMode(v as DataSourceMode)">
+    <a-radio value="static">静态数据</a-radio>
+    <a-radio value="json">JSON数据</a-radio>
+    <a-radio value="remote">接口数据</a-radio>
+  </a-radio-group>
+  <!-- 静态数据 -->
+  <template v-if="mode === 'static'">
+    <div v-for="(opt, i) in rows" :key="i" class="fb-editor-row">
+      <a-input :model-value="opt.label" placeholder="选项名" size="small" @update:model-value="(v: string) => setLabel(i, v)" />
+      <a-input :model-value="String(opt.value)" placeholder="值" size="small" @update:model-value="(v: string) => setValue(i, v)" />
+      <a-button size="mini" status="danger" type="outline" @click="remove(i)">
+        <template #icon><IconMinus /></template>
+      </a-button>
+    </div>
+    <a-button size="mini" long type="outline" class="fb-editor-row__add" @click="add">增加可选值</a-button>
+  </template>
+  <!-- JSON数据：编辑同一份静态选项 -->
+  <JsonArea v-else-if="mode === 'json'" :value="rows" :rows="6" placeholder='[{"label":"选项","value":"option 1"}]' :commit="commitJson" />
+  <!-- 接口数据：无运行时，占位 -->
+  <div v-else class="fb-editor-hint">远程请求开发中</div>
 </template>
