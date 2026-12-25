@@ -30,12 +30,21 @@ export function useUploadField(node: FieldNode): {
   const items = ref<UploadTaskItem[]>([])
   const started = new WeakSet<UploadTaskItem>()
   const tasks = new WeakMap<UploadTaskItem, TaskState>()
+  // 已入队的 File 实例：选择器对批量选择逐文件上报累计列表，同实例跨调用重复不得重复入队
+  const enqueued = new WeakSet<File>()
   const lastSynced = ref('')
+  // 卸载后停机：pump 不得再发起新任务（不依赖 active 计数与并发恰好相等的巧合）
+  let stopped = false
 
   const prop = (key: string): unknown => (node.props as Record<string, unknown> | undefined)?.[key]
   const concurrent = (): number => {
     const n = prop('maxConcurrent')
     return typeof n === 'number' && n > 0 ? n : 3
+  }
+  /** 数量上限；未配置 = 不限（Infinity）。 */
+  const limitCount = (): number => {
+    const n = prop('limit')
+    return typeof n === 'number' && n > 0 ? n : Number.POSITIVE_INFINITY
   }
   const counts = () => ({
     uploading: items.value.filter((i) => i.status === 'uploading' && started.has(i)).length,
@@ -75,6 +84,7 @@ export function useUploadField(node: FieldNode): {
   }
 
   const pump = (): void => {
+    if (stopped) return
     let active = items.value.filter((i) => i.status === 'uploading' && started.has(i)).length
     for (const item of items.value) {
       if (active >= concurrent()) return
@@ -86,8 +96,11 @@ export function useUploadField(node: FieldNode): {
   }
 
   const addFiles = (files: unknown[]): void => {
+    const occupied = items.value.filter((i) => i.status !== 'error').length
+    let quota = limitCount() - occupied
     for (const f of files) {
-      if (!(f instanceof File)) continue
+      if (!(f instanceof File) || enqueued.has(f)) continue
+      enqueued.add(f)
       const maxSizeMb = prop('maxSizeMb')
       const item: UploadTaskItem = {
         file: { name: f.name, url: '' },
@@ -100,6 +113,11 @@ export function useUploadField(node: FieldNode): {
       if (typeof maxSizeMb === 'number' && maxSizeMb > 0 && f.size > maxSizeMb * 1024 * 1024) {
         item.status = 'error'
         item.error = `文件大小超过 ${maxSizeMb} MB 限制`
+      } else if (quota <= 0) {
+        item.status = 'error'
+        item.error = `数量已达上限 ${limitCount()} 个`
+      } else {
+        quota--
       }
       items.value.push(item)
     }
@@ -151,7 +169,15 @@ export function useUploadField(node: FieldNode): {
   }
 
   // 删除：先调 removeFile 成功才移除；失败保留并条目级提示（不阻塞提交）。
+  // 对进行中条目先取消任务——迟到的服务结果经 aborted 守卫不得写回值。
   const removeItem = async (item: UploadTaskItem): Promise<void> => {
+    if (item.status === 'uploading') {
+      const state = tasks.get(item)
+      if (state) {
+        state.aborted = true
+        state.controller.abort()
+      }
+    }
     const remove = services.removeFile
     if (typeof remove === 'function' && item.status === 'done') {
       const controller = new AbortController()
@@ -168,8 +194,9 @@ export function useUploadField(node: FieldNode): {
     syncValue()
   }
 
-  // 卸载：abort 全部进行中请求；aborted 守卫阻止迟到的服务结果写入值。
+  // 卸载：abort 全部进行中请求并停机；aborted/stopped 双守卫阻止任何迟到结果与新请求。
   const stopAll = (): void => {
+    stopped = true
     for (const item of items.value) {
       if (item.status !== 'uploading') continue
       const state = tasks.get(item)

@@ -47,7 +47,7 @@ defineExpose({ items, addFiles, removeItem, retryItem, abortItem })
     <div v-else class="fb-upload">
       <a-upload
         v-model:file-list="pickerFiles"
-        :disabled="disabled"
+        :disabled="disabled || designing"
         :multiple="p.multiple === true"
         :limit="num(p.limit)"
         :accept="acceptStr"
