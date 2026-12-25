@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { computed, defineComponent, h, provide, reactive, ref } from 'vue'
 import { mount } from '@vue/test-utils'
-import type { FieldNode, UploadContext, UploadedFile, ValueChangeReason } from '@tim/form-builder-core'
+import type { FieldNode, FormServices, UploadContext, UploadedFile, ValueChangeReason } from '@tim/form-builder-core'
 import { rendererKey, type RendererContext } from './context.js'
 import { useUploadField, type UploadTaskItem } from './useUploadField.js'
 
@@ -23,6 +23,8 @@ const deferred = (): Deferred => {
 
 interface Harness {
   tasks: ReturnType<typeof useUploadField>
+  context: RendererContext
+  services: FormServices
   calls: { file: File; ctx: UploadContext }[]
   setValueCalls: { id: string; value: unknown; reason?: ValueChangeReason }[]
   deferreds: Deferred[]
@@ -31,24 +33,26 @@ interface Harness {
 let harness: Harness | undefined
 
 const Outer = defineComponent({
-  props: { node: { type: Object, required: true }, initialValues: { type: Object, default: () => ({}) } },
+  props: { node: { type: Object, required: true }, initialValues: { type: Object, default: () => ({}) }, servicesExt: { type: Object, default: () => ({}) } },
   setup(props) {
     const calls: Harness['calls'] = []
     const setValueCalls: Harness['setValueCalls'] = []
     const deferreds: Harness['deferreds'] = []
     const values = reactive({ ...props.initialValues })
+    const services: FormServices = {
+      upload: (f, ctx) => {
+        calls.push({ file: f, ctx })
+        const d = deferred()
+        deferreds.push(d)
+        return d.p
+      },
+      ...props.servicesExt,
+    }
     const context: RendererContext = {
       values,
       setValue: (id, value, reason) => { setValueCalls.push({ id, value, reason }) },
       disabled: computed(() => false),
-      services: {
-        upload: (f, ctx) => {
-          calls.push({ file: f, ctx })
-          const d = deferred()
-          deferreds.push(d)
-          return d.p
-        },
-      },
+      services,
       metas: {},
       views: {},
       issues: computed(() => ({})),
@@ -57,7 +61,7 @@ const Outer = defineComponent({
       markUploadStatus: () => {},
     }
     provide(rendererKey, context)
-    harness = { tasks: undefined as never, calls, setValueCalls, deferreds }
+    harness = { tasks: undefined as never, context, services, calls, setValueCalls, deferreds }
     return () => h(Inner, { node: props.node })
   },
 })
@@ -70,8 +74,8 @@ const Inner = defineComponent({
   },
 })
 
-const mountField = (n: FieldNode, initialValues: Record<string, unknown> = {}): Harness => {
-  mount(Outer, { props: { node: n, initialValues } })
+const mountField = (n: FieldNode, initialValues: Record<string, unknown> = {}, servicesExt: FormServices = {}): Harness => {
+  mount(Outer, { props: { node: n, initialValues, servicesExt } })
   return harness!
 }
 
@@ -161,5 +165,113 @@ describe('任务生命周期', () => {
     const initial: UploadedFile = { name: 'kept.png', url: 'https://x/kept.png' }
     const { tasks } = mountField(node(), { file: [initial] })
     expect(tasks.items.value[0]).toMatchObject({ status: 'done', file: initial })
+  })
+})
+
+describe('重试与取消', () => {
+  it('重试：reject 后重试再次调用服务，成功后值更新', async () => {
+    const { tasks, calls, deferreds, setValueCalls } = mountField(node())
+    tasks.addFiles([file('a', 10)])
+    deferreds[0]?.reject(new Error('失败'))
+    await flush()
+    const item = tasks.items.value[0]!
+    expect(item.status).toBe('error')
+    tasks.retryItem(item)
+    expect(calls).toHaveLength(2)
+    deferreds[1]?.resolve({ name: 'a', url: 'https://x/a' })
+    await flush()
+    expect(item.status).toBe('done')
+    expect(setValueCalls).toHaveLength(1)
+    expect(setValueCalls[0]?.value).toEqual([{ name: 'a', url: 'https://x/a' }])
+  })
+
+  it('取消：条目移除、值不变；之后服务 resolve 也不写入', async () => {
+    const { tasks, deferreds, setValueCalls } = mountField(node())
+    tasks.addFiles([file('a', 10)])
+    const item = tasks.items.value[0]!
+    tasks.abortItem(item)
+    expect(tasks.items.value).toHaveLength(0)
+    expect(setValueCalls).toHaveLength(0)
+    deferreds[0]?.resolve({ name: 'a', url: 'https://x/a' })
+    await flush()
+    expect(setValueCalls).toHaveLength(0)
+  })
+})
+
+describe('删除流程', () => {
+  const uploaded: UploadedFile = { name: 'a.png', url: 'https://x/a.png' }
+
+  const mountDone = async (servicesExt: FormServices) => {
+    const h = mountField(node(), {}, servicesExt)
+    h.tasks.addFiles([file('a.png', 10)])
+    h.deferreds[0]?.resolve(uploaded)
+    await flush()
+    expect(h.setValueCalls).toHaveLength(1)
+    return h
+  }
+
+  it('删除成功：removeFile 通过后移除并同步值', async () => {
+    const removes: unknown[] = []
+    const { tasks, setValueCalls } = await mountDone({ removeFile: async (f) => { removes.push(f) } })
+    const item = tasks.items.value[0]!
+    await tasks.removeItem(item)
+    expect(removes).toEqual([uploaded])
+    expect(tasks.items.value).toHaveLength(0)
+    expect(setValueCalls).toHaveLength(2)
+    expect(setValueCalls[1]?.value).toEqual([])
+    expect(setValueCalls[1]?.reason).toBe('upload')
+  })
+
+  it('删除失败：条目保留并标记，值不变', async () => {
+    const { tasks, setValueCalls } = await mountDone({ removeFile: async () => { throw new Error('远端删除失败') } })
+    const item = tasks.items.value[0]!
+    await tasks.removeItem(item)
+    expect(tasks.items.value).toHaveLength(1)
+    expect(item.removeFailed).toBe(true)
+    expect(item.error).toContain('删除失败')
+    expect(setValueCalls).toHaveLength(1)
+  })
+
+  it('removeFile 缺省：直接移除并同步', async () => {
+    const { tasks, setValueCalls } = await mountDone({})
+    await tasks.removeItem(tasks.items.value[0]!)
+    expect(tasks.items.value).toHaveLength(0)
+    expect(setValueCalls).toHaveLength(2)
+  })
+})
+
+describe('回显与外部值对齐', () => {
+  it('legacy 值经 mapLegacyUploadValue 转换写回（reason init）', () => {
+    const initial = [{ uid: 'u1', name: 'a.png', url: 'https://x/a.png' }]
+    const { tasks, setValueCalls } = mountField(node(), { file: initial }, {
+      mapLegacyUploadValue: () => [{ name: 'a.png', url: 'https://x/a.png' }],
+    })
+    expect(setValueCalls).toHaveLength(1)
+    expect(setValueCalls[0]).toEqual({ id: 'file', value: [{ name: 'a.png', url: 'https://x/a.png' }], reason: 'init' })
+    expect(tasks.items.value[0]).toMatchObject({ status: 'done', file: { name: 'a.png' } })
+  })
+
+  it('外部值对齐：值替换后 done 条目重建、in-flight 保留', async () => {
+    const { tasks, context, deferreds, setValueCalls } = mountField(node())
+    tasks.addFiles([file('a', 10)])
+    deferreds[0]?.resolve({ name: 'a', url: 'https://x/a' })
+    await flush()
+    tasks.addFiles([file('b', 10)])
+    ;(context.values as Record<string, unknown>).file = []
+    await flush()
+    expect(tasks.items.value).toHaveLength(1)
+    expect(tasks.items.value[0]?.status).toBe('uploading')
+    expect(tasks.items.value[0]?.raw?.name).toBe('b')
+    expect(setValueCalls).toHaveLength(1)
+  })
+
+  it('卸载守卫：stopAll 后服务 resolve 不写入值', async () => {
+    const { tasks, calls, deferreds, setValueCalls } = mountField(node())
+    tasks.addFiles([file('a', 10)])
+    tasks.stopAll()
+    expect(calls[0]?.ctx.signal.aborted).toBe(true)
+    deferreds[0]?.resolve({ name: 'a', url: 'https://x/a' })
+    await flush()
+    expect(setValueCalls).toHaveLength(0)
   })
 })

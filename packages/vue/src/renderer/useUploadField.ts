@@ -1,4 +1,4 @@
-import { ref, type Ref } from 'vue'
+import { ref, watch, type Ref } from 'vue'
 import type { FieldNode, UploadedFile, UploadItem } from '@tim/form-builder-core'
 import { useFieldValue } from './context.js'
 
@@ -107,24 +107,89 @@ export function useUploadField(node: FieldNode): {
     markUploadStatus(node.id, counts())
   }
 
-  // 回显：值中的既有 UploadedFile[] 直接变为 done 条目（无任务载体）。
-  // 旧版非 UploadedFile 形状（含任务字段/缺 url 字符串）不在此处理——随 removeFile/legacy 转换任务落地。
+  // 回显：UploadedFile[] 直读为 done 条目；legacy 形状经 mapLegacyUploadValue 转换写回（reason init，仅挂载一次）。
+  const isUploadedFile = (v: unknown): v is UploadedFile =>
+    typeof v === 'object' && v !== null && !Array.isArray(v) && typeof (v as UploadedFile).name === 'string' && typeof (v as UploadedFile).url === 'string' && !('uid' in v)
+  const isUploadedFileList = (v: unknown): v is UploadedFile[] => Array.isArray(v) && v.every(isUploadedFile)
+  const noop = (): void => {}
+  const doneItem = (file: UploadedFile): UploadTaskItem => ({ file, status: 'done', retry: noop, abort: noop })
+
   const initial = values[node.id]
-  if (Array.isArray(initial)) {
+  if (Array.isArray(initial) && !isUploadedFileList(initial) && typeof services.mapLegacyUploadValue === 'function') {
+    const converted = services.mapLegacyUploadValue(initial)
+    setValue(node.id, converted, 'init')
+    lastSynced.value = JSON.stringify(converted)
+    items.value.push(...converted.map(doneItem))
+  } else if (Array.isArray(initial)) {
     for (const v of initial) {
-      const uploaded = v as unknown as UploadedFile
-      if (uploaded && typeof uploaded === 'object' && typeof uploaded.name === 'string' && typeof uploaded.url === 'string') {
-        items.value.push({ file: uploaded, status: 'done', retry: () => {}, abort: () => {} })
+      if (isUploadedFile(v)) items.value.push(doneItem(v))
+    }
+    lastSynced.value = JSON.stringify(doneList())
+  }
+
+  // 重试：error 条目重新入队（契约条目级 retry() 的实现体）。
+  const retryItem = (item: UploadTaskItem): void => {
+    if (item.status !== 'error') return
+    item.status = 'uploading'
+    item.error = undefined
+    item.removeFailed = undefined
+    started.delete(item)
+    pump()
+    markUploadStatus(node.id, counts())
+  }
+
+  // 用户取消：条目移除；aborted 守卫确保迟到的 resolve 不写入值。
+  const abortItem = (item: UploadTaskItem): void => {
+    const state = tasks.get(item)
+    if (state) {
+      state.aborted = true
+      state.controller.abort()
+    }
+    const idx = items.value.indexOf(item)
+    if (idx >= 0) items.value.splice(idx, 1)
+    markUploadStatus(node.id, counts())
+  }
+
+  // 删除：先调 removeFile 成功才移除；失败保留并条目级提示（不阻塞提交）。
+  const removeItem = async (item: UploadTaskItem): Promise<void> => {
+    const remove = services.removeFile
+    if (typeof remove === 'function' && item.status === 'done') {
+      const controller = new AbortController()
+      try {
+        await remove(item.uploaded ?? item.file, { fieldId: node.id, signal: controller.signal })
+      } catch {
+        item.removeFailed = true
+        item.error = '删除失败，文件已保留'
+        return
+      }
+    }
+    const idx = items.value.indexOf(item)
+    if (idx >= 0) items.value.splice(idx, 1)
+    syncValue()
+  }
+
+  // 卸载：abort 全部进行中请求；aborted 守卫阻止迟到的服务结果写入值。
+  const stopAll = (): void => {
+    for (const item of items.value) {
+      if (item.status !== 'uploading') continue
+      const state = tasks.get(item)
+      if (state && !state.aborted) {
+        state.aborted = true
+        state.controller.abort()
       }
     }
   }
-  lastSynced.value = JSON.stringify(doneList())
 
-  // removeItem / abortItem / retryItem / stopAll：随任务完整链落地（T4）。
-  const removeItem = async (_item: UploadTaskItem): Promise<void> => {}
-  const abortItem = (_item: UploadTaskItem): void => {}
-  const retryItem = (_item: UploadTaskItem): void => {}
-  const stopAll = (): void => {}
+  // 外部值对齐（受控 reset 等）：值与最后写入不一致时重建 done 条目，进行中/失败条目保留。
+  watch(
+    () => values[node.id],
+    (v) => {
+      if (JSON.stringify(v ?? []) === lastSynced.value) return
+      const next = Array.isArray(v) ? (v as unknown[]).filter(isUploadedFile) : []
+      items.value = [...items.value.filter((i) => i.status !== 'done'), ...next.map(doneItem)]
+      lastSynced.value = JSON.stringify(doneList())
+    },
+  )
 
   return { items, addFiles, removeItem, abortItem, retryItem, stopAll }
 }
