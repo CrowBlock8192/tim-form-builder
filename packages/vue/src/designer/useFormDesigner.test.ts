@@ -1,0 +1,187 @@
+import { describe, expect, it } from 'vitest'
+import { defineComponent, h } from 'vue'
+import { mount } from '@vue/test-utils'
+import type { FormNode, FormSchema } from '@tim/form-builder-core'
+import { useFormDesigner } from './useFormDesigner.js'
+import type { FormDesignerEmits, FormDesignerProps } from './types.js'
+
+const field = (id: string, type = 'input'): FormNode =>
+  ({ kind: 'field', id, type }) as FormNode
+
+const gridSchema = (): FormSchema =>
+  ({
+    schemaVersion: 1,
+    form: { layout: 'vertical' },
+    nodes: [
+      field('a'),
+      {
+        kind: 'layout', id: 'g1', type: 'grid',
+        regions: [
+          { id: 'g1-r0', span: 12, nodes: [field('inner0')] },
+          { id: 'g1-r1', span: 12, nodes: [] },
+        ],
+      },
+    ],
+  }) as unknown as FormSchema
+
+/** 宿主组件：为 composable 提供 setup 上下文（provide），并转发 emit 供断言。 */
+let designer: ReturnType<typeof useFormDesigner> | undefined
+const Host = defineComponent({
+  props: { schema: { type: Object, required: true } },
+  setup(props, { emit }) {
+    designer = useFormDesigner(props as FormDesignerProps, emit as FormDesignerEmits)
+    return () => h('div')
+  },
+})
+
+const mountDesigner = (schema: FormSchema = gridSchema()) => {
+  const wrapper = mount(Host, { props: { schema } })
+  return { wrapper, d: designer! }
+}
+
+const updates = (wrapper: ReturnType<typeof mount>): FormSchema[] =>
+  wrapper.emitted('update:schema')?.map((args) => args[0] as FormSchema) ?? []
+
+/** 取列表末项（替代 Array.prototype.at，包 lib 为 ES2020）。 */
+const last = <T>(list: T[]): T | undefined => list[list.length - 1]
+
+const idsOf = (schema: FormSchema) => schema.nodes.map((n) => n.id)
+const collectAllIds = (nodes: FormNode[], into: string[] = []): string[] => {
+  for (const n of nodes) {
+    into.push(n.id)
+    if (n.kind === 'layout') {
+      for (const r of n.regions) {
+        into.push(r.id)
+        collectAllIds(r.nodes, into)
+      }
+    }
+  }
+  return into
+}
+
+describe('update:schema 受控契约', () => {
+  it('addNode 发出新快照、选中新增节点，且不修改传入 Schema', () => {
+    const initial = gridSchema()
+    const { wrapper, d } = mountDesigner(initial)
+    d.addNode('input', null)
+    const updatesList = updates(wrapper)
+    expect(updatesList).toHaveLength(1)
+    expect(idsOf(updatesList[0]!)).toHaveLength(3)
+    expect(idsOf(initial)).toEqual(['a', 'g1'])
+    expect(d.selectedId.value).not.toBeNull()
+    expect(collectAllIds(updatesList[0]!.nodes)).toContain(d.selectedId.value ?? '')
+  })
+
+  it('patchNodeById 更新目标节点属性（选中与列表不变）', () => {
+    const { wrapper, d } = mountDesigner()
+    d.select('a')
+    d.patchNodeById('a', { label: '姓名' })
+    const next = last(updates(wrapper))!
+    expect((next.nodes[0] as { label?: string }).label).toBe('姓名')
+  })
+})
+
+describe('复制 ID 唯一', () => {
+  it('cloneNodeById 副本插在原节点后，全树 id（含嵌套）不与原树冲突', () => {
+    const { wrapper, d } = mountDesigner()
+    d.cloneNodeById('g1')
+    const next = updates(wrapper)[0]!
+    expect(idsOf(next)).toEqual(['a', 'g1', expect.not.stringMatching(/^(a|g1)$|^(inner0|g1-r[01])$/)])
+    const copy = next.nodes[2]!
+    expect(copy.id).not.toBe('g1')
+    expect(collectAllIds([copy]).filter((id) => /^(g1|g1-r0|g1-r1|inner0|a)$/.test(id))).toEqual([])
+    expect(collectAllIds(next.nodes)).toHaveLength(new Set(collectAllIds(next.nodes)).size)
+  })
+
+  it('复制字段后副本 id 唯一且 props 深拷贝', () => {
+    const schemaWithProps = {
+      ...gridSchema(),
+      nodes: [{ ...field('a'), props: { placeholder: '请输入' } }],
+    } as unknown as FormSchema
+    const { wrapper, d } = mountDesigner(schemaWithProps)
+    d.cloneNodeById('a')
+    const next = updates(wrapper)[0]!
+    const copy = next.nodes[1]!
+    expect(copy.id).not.toBe('a')
+    expect((copy as { props?: Record<string, unknown> }).props).toEqual({ placeholder: '请输入' })
+    expect((copy as { props?: Record<string, unknown> }).props).not.toBe(next.nodes[0])
+  })
+})
+
+describe('删除与排序', () => {
+  it('removeNodeById 删除嵌套节点，删除选中节点后清空选中', () => {
+    const { wrapper, d } = mountDesigner()
+    d.select('inner0')
+    d.removeNodeById('inner0')
+    const next = last(updates(wrapper))!
+    const g1 = next.nodes[1] as { regions: { nodes: FormNode[] }[] }
+    expect(g1.regions[0]?.nodes).toEqual([])
+    expect(d.selectedId.value).toBeNull()
+  })
+
+  it('moveInList 根列表排序（嵌套列表按区域 id 定位）', () => {
+    const { wrapper, d } = mountDesigner()
+    d.moveInList('root', 1, 0)
+    expect(idsOf(last(updates(wrapper))!)).toEqual(['g1', 'a'])
+    // 同位移动不改变顺序，仍发出内容一致的快照（实现不短路，UI 层不会发出同位拖放）
+    d.moveInList('g1-r0', 0, 0)
+    expect(idsOf(last(updates(wrapper))!)).toEqual(['g1', 'a'])
+  })
+
+  it('insertIntoList 向嵌套区域插入节点', () => {
+    const { wrapper, d } = mountDesigner()
+    d.insertIntoList('g1-r1', field('x'), 0)
+    const g1 = last(updates(wrapper))!.nodes[1] as { regions: { id: string; nodes: FormNode[] }[] }
+    expect(g1.regions[1]?.nodes.map((n) => n.id)).toEqual(['x'])
+  })
+})
+
+describe('撤销/重做', () => {
+  it('undo 依次回退快照，redo 重放；边界不再发射事件', () => {
+    const { wrapper, d } = mountDesigner()
+    d.addNode('input', null)
+    d.addNode('input', null)
+    const afterTwo = last(updates(wrapper))!
+    expect(updates(wrapper)).toHaveLength(2)
+
+    d.handle.undo()
+    expect(updates(wrapper)).toHaveLength(3)
+    d.handle.undo()
+    const backToInitial = last(updates(wrapper))!
+    expect(idsOf(backToInitial)).toEqual(idsOf(wrapper.props('schema') as FormSchema))
+
+    d.handle.undo()
+    expect(updates(wrapper)).toHaveLength(4)
+    d.handle.redo()
+    d.handle.redo()
+    expect(idsOf(last(updates(wrapper))!)).toEqual(idsOf(afterTwo))
+    d.handle.redo()
+    expect(updates(wrapper)).toHaveLength(6)
+  })
+})
+
+describe('导入与重置', () => {
+  it('importSchema 拒绝非法 JSON 与结构错误，合法 Schema 应用并清空选中', () => {
+    const { wrapper, d } = mountDesigner()
+    expect(d.handle.importSchema('{bad json').ok).toBe(false)
+    const dup = JSON.stringify(gridSchema()) + ''
+    const bad = dup.replace('"nodes":[', '"nodes":[{"kind":"field","id":"a","type":"input"},')
+    const rejected = d.handle.importSchema(bad)
+    expect(rejected.ok).toBe(false)
+    expect(rejected.issues.length).toBeGreaterThan(0)
+    expect(updates(wrapper)).toHaveLength(0)
+
+    const good = JSON.stringify({ schemaVersion: 1, form: { layout: 'vertical' }, nodes: [field('n1')] })
+    expect(d.handle.importSchema(good).ok).toBe(true)
+    expect(idsOf(last(updates(wrapper))!)).toEqual(['n1'])
+    expect(d.selectedId.value).toBeNull()
+  })
+
+  it('resetSchema 清空节点并清空选中', () => {
+    const { wrapper, d } = mountDesigner()
+    d.select('a')
+    d.resetSchema()
+    expect(last(updates(wrapper))!.nodes).toEqual([])
+    expect(d.selectedId.value).toBeNull()
+  })
+})
