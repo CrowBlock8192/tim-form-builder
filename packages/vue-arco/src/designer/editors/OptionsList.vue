@@ -50,21 +50,21 @@ const remove = (i: number) => write(listRows.value.filter((_, oi) => oi !== i))
 </script>
 
 <template>
-  <a-radio-group size="small" type="button" class="w-full" :model-value="mode" @change="(v: unknown) => setMode(v as DataSourceMode)">
+  <a-radio-group size="small" type="button" class="w-full fb-option-modes" :model-value="mode" @change="(v: unknown) => setMode(v as DataSourceMode)">
     <a-radio value="static">静态数据</a-radio>
     <a-radio value="json">JSON数据</a-radio>
     <a-radio value="remote">接口数据</a-radio>
   </a-radio-group>
   <!-- 静态数据 -->
   <template v-if="mode === 'static'">
-    <div v-for="(opt, i) in listRows" :key="i" class="fb-editor-row">
-      <a-input :model-value="opt.label" placeholder="选项名" size="small" @update:model-value="(v: string) => setLabel(i, v)" />
-      <a-input :model-value="String(opt.value)" placeholder="值" size="small" @update:model-value="(v: string) => setValue(i, v)" />
-      <a-button size="mini" status="danger" type="outline" @click="remove(i)">
+    <div v-for="(opt, i) in listRows" :key="i" class="fb-option-row">
+      <a-input :model-value="opt.label" placeholder="选项名" @update:model-value="(v: string) => setLabel(i, v)" />
+      <a-input :model-value="String(opt.value)" placeholder="值" @update:model-value="(v: string) => setValue(i, v)" />
+      <a-button status="danger" type="outline" class="fb-option-row__del" @click="remove(i)">
         <template #icon><IconMinus /></template>
       </a-button>
     </div>
-    <a-button size="mini" long type="outline" class="fb-editor-row__add" @click="add">增加可选值</a-button>
+    <a-button long type="outline" class="fb-option-row__add" @click="add">增加可选值</a-button>
   </template>
   <!-- JSON数据：编辑同一份静态选项 -->
   <JsonArea v-else-if="mode === 'json'" :value="rows" :rows="6" placeholder='[{"label":"选项","value":"option 1"}]' :commit="commitJson" />
