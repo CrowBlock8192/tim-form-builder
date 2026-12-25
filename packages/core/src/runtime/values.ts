@@ -1,4 +1,4 @@
-import type { FieldNode, FormNode, FormValues, JsonValue, ValidationIssue, ValidationRule } from '../schema/types.js'
+import type { FieldNode, FormNode, FormValues, JsonValue, ValidationIssue, ValidationRule, ValidationTrigger } from '../schema/types.js'
 import { ValidationCode } from '../schema/issues.js'
 import type { FormServices } from '../services.js'
 
@@ -27,6 +27,8 @@ const TYPE_LABELS: Record<string, string> = {
 export interface ValidateValuesOptions {
   /** `services.validators`；`validatorId` 未注册报 `validator.missing`。 */
   validators?: FormServices['validators']
+  /** 按触发时机过滤规则：仅执行 `trigger` 含该时机或未声明 trigger（缺省）的规则。提交校验不传即执行全部。 */
+  trigger?: ValidationTrigger
 }
 
 interface RuleFailure {
@@ -116,7 +118,8 @@ function attachFieldId(err: Error, fieldId: string): Error {
   return err
 }
 
-/** 校验单个字段；返回问题列表（空数组 = 通过）。自定义校验器抛错时向外抛出并附带 `fieldId`。 */
+/** 校验单个字段；返回问题列表（空数组 = 通过）。自定义校验器抛错时向外抛出并附带 `fieldId`。
+ *  传入 `options.trigger` 时仅执行命中该时机的规则（规则未声明 trigger 视为缺省时机，任意时机均命中）。 */
 export async function validateFieldValue(
   node: FieldNode,
   values: FormValues,
@@ -124,7 +127,8 @@ export async function validateFieldValue(
 ): Promise<ValidationIssue[]> {
   if (node.hidden) return []
   const value = values[node.id]
-  const failures = await Promise.all(resolveEffectiveRules(node).map((rule) => checkRule(rule, node, value, values, options)))
+  const rules = resolveEffectiveRules(node).filter((rule) => !options.trigger || !rule.trigger?.length || rule.trigger.includes(options.trigger))
+  const failures = await Promise.all(rules.map((rule) => checkRule(rule, node, value, values, options)))
   return failures
     .filter((f): f is RuleFailure => f !== undefined)
     .map((f) => ({ fieldId: node.id, code: f.code, message: f.message || ruleMessage(f.code, node) }))

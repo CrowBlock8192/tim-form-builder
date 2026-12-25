@@ -10,6 +10,7 @@ import {
   type FormValues,
   type ValidationIssue,
   type ValidationResult,
+  type ValidationTrigger,
   type ValueChangeReason,
 } from '@tim/form-builder-core'
 import type { FormRendererEmits, FormRendererHandle, FormRendererProps } from './types.js'
@@ -97,10 +98,10 @@ export function useFormRenderer(
     return found
   }
 
-  const revalidateField = async (id: string): Promise<void> => {
+  const revalidateField = async (id: string, trigger?: ValidationTrigger): Promise<void> => {
     const node = findField(id)
     if (!node || node.kind !== 'field') return
-    const list = await validateFieldValue(node, snapshot(), { validators: props.services?.validators })
+    const list = await validateFieldValue(node, snapshot(), { validators: props.services?.validators, trigger })
     const next = { ...issuesMap.value }
     if (list.length > 0) next[id] = list
     else delete next[id]
@@ -115,6 +116,11 @@ export function useFormRenderer(
     emit('change', { values: snapshot(), fieldId: id, reason })
     // 现场消除/刷新已有问题的字段，避免“改对了错误还在”
     if (issuesMap.value[id]?.length) void revalidateField(id)
+  }
+
+  /** 失焦校验：仅执行命中 blur 时机的规则（缺省时机规则一并命中），错误就地展示。 */
+  const validateOnBlur = (id: string): void => {
+    void revalidateField(id, 'blur')
   }
 
   const validate = async (fieldIds?: string[]): Promise<ValidationResult> => {
@@ -156,6 +162,7 @@ export function useFormRenderer(
     metas,
     views,
     issues,
+    validateOnBlur,
     uploadingFields,
     markUploading: (fieldId, uploading) => {
       const next = new Set(uploadingFields.value)
