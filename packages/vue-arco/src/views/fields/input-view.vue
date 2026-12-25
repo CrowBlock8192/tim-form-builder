@@ -9,8 +9,8 @@ import { usePlaceholder } from '../placeholder.js'
 /** 输入框视图。`prefix`/`suffix` 经迁移进入 `extensions.arco.prepend/append` 插槽。 */
 const props = defineProps<{ node: FieldNode }>()
 
-const { modelValue, disabled: formDisabled } = useFieldValue(props.node.id)
-const disabled = computed(() => formDisabled.value || props.node.disabled === true)
+const { modelValue, disabled: formDisabled, reactionDisabled } = useFieldValue(props.node.id)
+const disabled = computed(() => formDisabled.value || props.node.disabled === true || reactionDisabled.value.has(props.node.id))
 const p = computed(() => props.node.props ?? {})
 const arcoExt = computed(() => (props.node.extensions?.['arco'] ?? {}) as Record<string, unknown>)
 const placeholder = usePlaceholder(() => props.node)

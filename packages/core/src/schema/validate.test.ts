@@ -135,7 +135,7 @@ describe('扩展命名空间与能力诊断', () => {
     const nodes = [field('a', {
       reactions: [{ watch: ['b'], actions: [] }],
       source: { kind: 'provider', providerId: 'p1' },
-    })]
+    }), field('b')]
     const issues = validateSchema(schema(nodes))
     expect(issues.filter((i) => i.code === SchemaIssueCode.CapabilityReactionsDisabled)).toHaveLength(2)
     expect(validateSchema(schema(nodes), { reactionsEnabled: true })).toEqual([])
@@ -177,5 +177,93 @@ describe('上传数字属性', () => {
 
   it('合法数字通过', () => {
     expect(validateSchema(schema([{ kind: 'field', id: 'f', type: 'upload', props: { limit: 3, maxSizeMb: 10, maxConcurrent: 2 } }]))).toEqual([])
+  })
+})
+
+describe('联动配置检查', () => {
+  it('watch 空数组 / 元素非字符串报 ConfigInvalid', () => {
+    const issues = validateSchema(schema([
+      field('a', { reactions: [{ watch: [], actions: [] }] }),
+      field('b', { reactions: [{ watch: ['ok', 1], actions: [] }] }),
+    ]))
+    expect(issues.filter((i) => i.code === SchemaIssueCode.ConfigInvalid)).toHaveLength(2)
+  })
+
+  it('target / watch 引用不存在的字段报 error，path 指向违规元素', () => {
+    const issues = validateSchema(schema([
+      field('a', { reactions: [{ watch: ['ghost'], actions: [{ target: 'ghost2', kind: 'setValue', value: 1 }] }] }),
+    ]))
+    const invalid = issues.filter((i) => i.code === SchemaIssueCode.ConfigInvalid)
+    expect(invalid.map((i) => i.path)).toEqual(['/nodes/0/reactions/0/watch/0', '/nodes/0/reactions/0/actions/0/target'])
+  })
+
+  it('when.field 不在 watch 中报 error', () => {
+    const issues = validateSchema(schema([
+      field('a', { reactions: [{ watch: ['b'], when: { field: 'c', op: 'eq', value: 1 }, actions: [] }] }),
+    ]))
+    expect(issues.filter((i) => i.code === SchemaIssueCode.ConfigInvalid)[0]).toMatchObject({ path: '/nodes/0/reactions/0/when' })
+  })
+
+  it('reloadOptions 缺 providerId 报 error', () => {
+    const issues = validateSchema(schema([
+      field('a', { reactions: [{ watch: ['b'], actions: [{ target: 'a', kind: 'reloadOptions' }] }] }),
+    ]))
+    expect(codes(issues)).toContain(SchemaIssueCode.ConfigInvalid)
+  })
+
+  it('动作缺少有效 target 报 error，path 指向该 target', () => {
+    const issues = validateSchema(schema([
+      field('a', { reactions: [{ watch: ['b'], actions: [{ kind: 'setValue', value: 1 }] }] }),
+      field('b'),
+    ]))
+    expect(issues.filter((i) => i.code === SchemaIssueCode.ConfigInvalid).map((i) => i.path)).toEqual(['/nodes/0/reactions/0/actions/0/target'])
+  })
+
+  it('依赖环报 error，path 指向环上第一个 reaction', () => {
+    const issues = validateSchema(schema([
+      field('a', { reactions: [{ watch: ['b'], actions: [{ target: 'a', kind: 'setValue', value: 1 }] }] }),
+      field('b', { reactions: [{ watch: ['a'], actions: [{ target: 'b', kind: 'setValue', value: 2 }] }] }),
+    ]))
+    const cycle = issues.filter((i) => i.code === SchemaIssueCode.ConfigInvalid && i.message.includes('循环'))
+    expect(cycle).toHaveLength(1)
+    expect(cycle[0]?.path).toBe('/nodes/0/reactions/0')
+  })
+
+  it('setVisible/setDisabled 不参与环检测', () => {
+    const issues = validateSchema(schema([
+      field('a', { reactions: [{ watch: ['b'], actions: [{ target: 'a', kind: 'setVisible', value: false }] }] }),
+      field('b', { reactions: [{ watch: ['a'], actions: [{ target: 'b', kind: 'setVisible', value: false }] }] }),
+    ]))
+    expect(issues.filter((i) => i.message.includes('循环'))).toHaveLength(0)
+  })
+
+  it('同一 target 不同常量 setValue 报冲突（相同常量不报）', () => {
+    const issues = validateSchema(schema([
+      field('a', { reactions: [
+        { watch: ['b'], actions: [{ target: 'c', kind: 'setValue', value: 1 }] },
+        { watch: ['b'], when: { field: 'b', op: 'eq', value: 2 }, actions: [{ target: 'c', kind: 'setValue', value: 2 }] },
+      ] }),
+      field('b'),
+      field('c'),
+    ]))
+    const conflict = issues.filter((i) => i.code === SchemaIssueCode.ConfigInvalid && i.message.includes('冲突'))
+    expect(conflict).toHaveLength(1)
+    expect(conflict[0]?.path).toBe('/nodes/0/reactions/1/actions/0')
+    expect(validateSchema(schema([
+      field('a', { reactions: [
+        { watch: ['b'], actions: [{ target: 'c', kind: 'setValue', value: 1 }] },
+        { watch: ['b'], actions: [{ target: 'c', kind: 'setValue', value: 1 }] },
+      ] }),
+      field('b'),
+      field('c'),
+    ])).some((i) => i.message.includes('冲突'))).toBe(false)
+  })
+
+  it('检查不受 reactionsEnabled 影响（缺省与 true 均报，能力警告独立并存）', () => {
+    const nodes = [field('a', { reactions: [{ watch: ['ghost'], actions: [] }] })]
+    expect(validateSchema(schema(nodes), { reactionsEnabled: true }).filter((i) => i.code === SchemaIssueCode.ConfigInvalid)).toHaveLength(1)
+    const bare = validateSchema(schema(nodes))
+    expect(bare.filter((i) => i.code === SchemaIssueCode.ConfigInvalid)).toHaveLength(1)
+    expect(bare.some((i) => i.code === SchemaIssueCode.CapabilityReactionsDisabled)).toBe(true)
   })
 })

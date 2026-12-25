@@ -9,10 +9,10 @@ import { usePlaceholder } from '../placeholder.js'
 /** 下拉选择视图：静态选项 / provider 数据源；`multiple` 显式声明（迁移自旧 `limit > 1`）。 */
 const props = defineProps<{ node: FieldNode }>()
 
-const { modelValue, disabled: formDisabled } = useFieldValue(props.node.id)
-const disabled = computed(() => formDisabled.value || props.node.disabled === true)
+const { modelValue, disabled: formDisabled, reactionDisabled } = useFieldValue(props.node.id)
+const disabled = computed(() => formDisabled.value || props.node.disabled === true || reactionDisabled.value.has(props.node.id))
 const p = computed(() => props.node.props ?? {})
-const { options, loading } = useFieldOptions(props.node.source)
+const { options, loading } = useFieldOptions(props.node)
 const placeholder = usePlaceholder(() => props.node)
 </script>
 

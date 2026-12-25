@@ -11,10 +11,10 @@ import FieldFormItem from '../../common/FieldFormItem.vue'
  */
 const props = defineProps<{ node: FieldNode }>()
 
-const { services, designing, disabled: formDisabled } = useFieldValue(props.node.id)
+const { services, designing, disabled: formDisabled, reactionDisabled } = useFieldValue(props.node.id)
 const { items, addFiles, removeItem, abortItem, retryItem, stopAll } = useUploadField(props.node)
 
-const disabled = computed(() => formDisabled.value || props.node.disabled === true)
+const disabled = computed(() => formDisabled.value || props.node.disabled === true || reactionDisabled.value.has(props.node.id))
 const p = computed(() => props.node.props ?? {})
 const num = (v: unknown) => (typeof v === 'number' ? v : undefined)
 const listType = computed(() => (p.value.listType === 'text' ? 'text' : 'picture'))

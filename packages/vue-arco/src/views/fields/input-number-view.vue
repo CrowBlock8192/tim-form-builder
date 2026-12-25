@@ -9,8 +9,8 @@ import { usePlaceholder } from '../placeholder.js'
 /** 数字输入框视图；有 suffix 时隐藏步进按钮（沿用旧行为）。 */
 const props = defineProps<{ node: FieldNode }>()
 
-const { modelValue, disabled: formDisabled } = useFieldValue(props.node.id)
-const disabled = computed(() => formDisabled.value || props.node.disabled === true)
+const { modelValue, disabled: formDisabled, reactionDisabled } = useFieldValue(props.node.id)
+const disabled = computed(() => formDisabled.value || props.node.disabled === true || reactionDisabled.value.has(props.node.id))
 const p = computed(() => props.node.props ?? {})
 const placeholder = usePlaceholder(() => props.node)
 </script>

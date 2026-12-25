@@ -188,6 +188,10 @@ export function useFormDesigner(
     showHidden: true,
     designing: true,
     issues: computed(() => ({})),
+    // 画布无联动执行器：集合恒空、provider 字段维持空选项（useFieldOptions 本地回退）
+    reactionHidden: shallowRef(new Set<string>()),
+    reactionDisabled: shallowRef(new Set<string>()),
+    fieldOptions: {},
     uploadingFields: shallowRef(new Set<string>()),
     failedFields: shallowRef(new Set<string>()),
     markUploadStatus: () => {},
