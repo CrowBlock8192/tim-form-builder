@@ -32,6 +32,7 @@ export function useFormRenderer(
   let controlled = props.modelValue !== undefined
   const store = reactive<FormValues>({})
   const uploadingFields = ref(new Set<string>())
+  const failedFields = ref(new Set<string>())
   const issuesMap = ref<Record<string, ValidationIssue[]>>({})
   const issues = computed(() => issuesMap.value)
 
@@ -126,10 +127,15 @@ export function useFormRenderer(
   const validate = async (fieldIds?: string[]): Promise<ValidationResult> => {
     const values = snapshot()
     let list = await validateValues(props.schema.nodes, values, { validators: props.services?.validators })
-    // 上传字段：服务未注入 → 配置错误（不发起任何请求）；进行中/失败由上传任务挂钩补充
+    // 上传字段：服务未注入 → 配置错误（不发起任何请求）；进行中/失败由上传任务登记补充
     for (const field of collectFields(props.schema.nodes)) {
-      if (metas[field.type]?.valueType === 'file' && typeof props.services?.upload !== 'function') {
+      if (metas[field.type]?.valueType !== 'file') continue
+      if (typeof props.services?.upload !== 'function') {
         list.push({ fieldId: field.id, code: ValidationCode.UploadServiceMissing, message: '未注入上传服务（services.upload）' })
+      } else if (uploadingFields.value.has(field.id)) {
+        list.push({ fieldId: field.id, code: ValidationCode.UploadInProgress, message: '文件上传中，请稍后再提交' })
+      } else if (failedFields.value.has(field.id)) {
+        list.push({ fieldId: field.id, code: ValidationCode.UploadFailed, message: '存在上传失败的文件，请重试或删除后再提交' })
       }
     }
     if (fieldIds?.length) {
@@ -164,12 +170,18 @@ export function useFormRenderer(
     issues,
     validateOnBlur,
     uploadingFields,
-    markUploading: (fieldId, uploading) => {
-      const next = new Set(uploadingFields.value)
-      if (uploading) next.add(fieldId)
-      else next.delete(fieldId)
-      uploadingFields.value = next
-      emit('uploading-change', next.size > 0)
+    failedFields,
+    markUploadStatus: (fieldId, counts) => {
+      const nextUploading = new Set(uploadingFields.value)
+      const nextFailed = new Set(failedFields.value)
+      if (counts.uploading > 0) nextUploading.add(fieldId)
+      else nextUploading.delete(fieldId)
+      if (counts.error > 0) nextFailed.add(fieldId)
+      else nextFailed.delete(fieldId)
+      const transitioned = nextUploading.size !== uploadingFields.value.size
+      uploadingFields.value = nextUploading
+      failedFields.value = nextFailed
+      if (transitioned) emit('uploading-change', nextUploading.size > 0)
     },
   }
   provide(rendererKey, context)

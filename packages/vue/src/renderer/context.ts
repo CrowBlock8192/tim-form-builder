@@ -26,9 +26,11 @@ export interface RendererContext {
   issues: ComputedRef<Record<string, ValidationIssue[]>>
   /** 失焦校验：字段视图在焦点离开时调用，渲染器仅执行命中 blur 时机的规则。设计态画布不提供。 */
   validateOnBlur?(id: string): void
-  /** 上传运行时挂钩：进行中的字段集合（上传任务实现，渲染器只读）。 */
+  /** 上传运行时挂钩：进行中/有失败条目的字段集合（上传任务实现，渲染器只读）。 */
   uploadingFields: Ref<Set<string>>
-  markUploading(fieldId: string, uploading: boolean): void
+  failedFields: Ref<Set<string>>
+  /** 上传任务登记：以该字段当前的进行中/失败条目数为准（绝对值，避免增删漂移）。 */
+  markUploadStatus(fieldId: string, counts: { uploading: number; error: number }): void
 }
 
 export const rendererKey: InjectionKey<RendererContext> = Symbol('form-builder-renderer')
