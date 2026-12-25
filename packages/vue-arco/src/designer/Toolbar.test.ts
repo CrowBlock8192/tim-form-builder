@@ -4,7 +4,7 @@ import { mount } from '@vue/test-utils'
 import type { FormSchema } from '@tim/form-builder-vue'
 import Toolbar from './Toolbar.vue'
 
-const schema = { form: { layout: 'vertical', size: 'medium', labelAlign: 'left' }, nodes: [] } as FormSchema
+const schema = { schemaVersion: 1 as const, form: { layout: 'vertical', size: 'medium', labelAlign: 'left' }, nodes: [] } as FormSchema
 
 const mountToolbar = (undo = vi.fn()) =>
   mount(Toolbar, {
@@ -26,8 +26,8 @@ describe('Toolbar', () => {
     const wrapper = mountToolbar()
     const buttons = wrapper.findAll('.fb-design-toolbar__icon-btn')
     expect(buttons.length).toBe(2)
-    expect(buttons[0].classes()).toContain('is-active')
-    await buttons[1].trigger('click')
+    expect(buttons[0]!.classes()).toContain('is-active')
+    await buttons[1]!.trigger('click')
     expect(wrapper.emitted('update:device')).toEqual([['mobile']])
   })
 
