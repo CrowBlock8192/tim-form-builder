@@ -16,10 +16,10 @@ const lastPatch = (patch: ReturnType<typeof vi.fn>) => patch.mock.calls[patch.mo
 describe('选项列表三态编辑', () => {
   it('静态模式渲染与增删改', async () => {
     const { wrapper, patch } = mountList(staticNode([{ label: '甲', value: '1' }, { label: '乙', value: '2' }]))
-    expect(wrapper.findAll('.fb-editor-row')).toHaveLength(2)
-    expect((wrapper.find('.fb-editor-row input').element as HTMLInputElement).value).toBe('甲')
+    expect(wrapper.findAll('.fb-option-row')).toHaveLength(2)
+    expect((wrapper.find('.fb-option-row input').element as HTMLInputElement).value).toBe('甲')
 
-    await wrapper.find('button.fb-editor-row__add').trigger('click')
+    await wrapper.find('button.fb-option-row__add').trigger('click')
     expect(lastPatch(patch).source).toEqual({
       kind: 'static',
       options: [
@@ -29,10 +29,10 @@ describe('选项列表三态编辑', () => {
       ],
     })
 
-    await wrapper.find('.fb-editor-row .arco-btn').trigger('click')
+    await wrapper.find('.fb-option-row .arco-btn').trigger('click')
     expect((lastPatch(patch).source as { options: unknown[] }).options).toHaveLength(1)
 
-    await wrapper.find('.fb-editor-row input').setValue('丙')
+    await wrapper.find('.fb-option-row input').setValue('丙')
     expect((lastPatch(patch).source as { options: Array<{ label: string }> }).options[0]!.label).toBe('丙')
   })
 
@@ -51,7 +51,7 @@ describe('选项列表三态编辑', () => {
   it('接口模式占位不改 source', () => {
     const { wrapper, patch } = mountList(staticNode([{ label: '甲', value: '1' }], { dataSourceMode: 'remote' }))
     expect(wrapper.find('.fb-editor-hint').text()).toContain('远程请求开发中')
-    expect(wrapper.find('.fb-editor-row').exists()).toBe(false)
+    expect(wrapper.find('.fb-option-row').exists()).toBe(false)
     expect(patch).not.toHaveBeenCalled()
   })
 
@@ -78,9 +78,9 @@ describe('选项列表三态编辑', () => {
 
   it('provider 源不崩溃', async () => {
     const { wrapper, patch } = mountList(node({ source: { kind: 'provider', providerId: 'p1' } as FieldNode['source'] }))
-    expect(wrapper.findAll('.fb-editor-row')).toHaveLength(0)
+    expect(wrapper.findAll('.fb-option-row')).toHaveLength(0)
 
-    await wrapper.find('button.fb-editor-row__add').trigger('click')
+    await wrapper.find('button.fb-option-row__add').trigger('click')
     const source = lastPatch(patch).source as { kind: string; options: unknown[] }
     expect(source.kind).toBe('static')
     expect(source.options).toHaveLength(1)
@@ -92,15 +92,15 @@ describe('选项列表三态编辑', () => {
       extensions: { dataSourceMode: 'static' } as FieldNode['extensions'],
     })
     const { wrapper, patch } = mountList(bad)
-    expect(wrapper.findAll('.fb-editor-row')).toHaveLength(0)
+    expect(wrapper.findAll('.fb-option-row')).toHaveLength(0)
 
-    await wrapper.find('button.fb-editor-row__add').trigger('click')
+    await wrapper.find('button.fb-option-row__add').trigger('click')
     const source = lastPatch(patch).source as { options: unknown[] }
     expect(source.options).toHaveLength(1)
   })
 
   it('非法模式回落静态', () => {
     const { wrapper } = mountList(staticNode([{ label: '甲', value: '1' }], { dataSourceMode: 'bogus' }))
-    expect(wrapper.findAll('.fb-editor-row')).toHaveLength(1)
+    expect(wrapper.findAll('.fb-option-row')).toHaveLength(1)
   })
 })

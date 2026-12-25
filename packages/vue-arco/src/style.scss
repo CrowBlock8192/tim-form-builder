@@ -510,6 +510,22 @@
   }
 }
 
+/* 可选项编辑（OptionsList）：行距与控件尺寸对齐旧版属性面板（mb-2/gap-2/默认尺寸） */
+.fb-option-modes {
+  margin-bottom: 16px;
+}
+
+.fb-option-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.fb-option-row__del {
+  padding: 0 15px;
+}
+
 .fb-editor-row {
   display: flex;
   gap: 4px;
