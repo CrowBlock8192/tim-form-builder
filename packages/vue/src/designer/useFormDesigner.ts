@@ -189,7 +189,8 @@ export function useFormDesigner(
     designing: true,
     issues: computed(() => ({})),
     uploadingFields: shallowRef(new Set<string>()),
-    markUploading: () => {},
+    failedFields: shallowRef(new Set<string>()),
+    markUploadStatus: () => {},
   }
   provide(rendererKey, canvasContext)
 
