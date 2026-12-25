@@ -13,6 +13,9 @@ const props = defineProps<{
 
 const p = computed(() => (props.node.props ?? {}) as JsonObject)
 
+// 可选项为接口数据（extensions.dataSourceMode，见 OptionsList）时无选项列表可选，默认值退化为输入框
+const remoteMode = computed(() => (props.node.extensions as Record<string, unknown> | undefined)?.dataSourceMode === 'remote')
+
 const sourceOptions = computed<DataSourceOption[]>(() => {
   const source = props.node.source
   return source?.kind === 'static' ? (source.options ?? []) : []
@@ -50,9 +53,9 @@ const defaultPicker = computed({
     <a-switch v-else-if="node.type === 'switch'" size="small" :model-value="defaultValue === true" @change="(v: boolean | undefined) => setDefault(v)" />
     <a-input-tag v-else-if="node.type === 'input-tag'" size="small"
       placeholder="回车添加标签，留空则无初始值" :model-value="Array.isArray(defaultValue) ? (defaultValue as string[]) : []" :allow-clear="true" @update:model-value="(v: unknown) => setDefault(v)" />
-    <a-select
-      v-else-if="['select', 'radio', 'checkbox'].includes(node.type)"
-      size="small"
+    <a-input v-if="['select', 'radio', 'checkbox'].includes(node.type) && remoteMode" size="small"
+      placeholder="留空则无初始值" :model-value="typeof defaultValue === 'string' ? defaultValue : undefined" allow-clear @update:model-value="(v: string) => setDefault(v)" />
+    <a-select v-else-if="['select', 'radio', 'checkbox'].includes(node.type)" size="small"
       :model-value="defaultValue"
       placeholder="留空则无初始值"
       :multiple="node.type === 'checkbox' || p.multiple === true"
