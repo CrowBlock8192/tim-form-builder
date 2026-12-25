@@ -1,1 +1,52 @@
 # tim-form-builder
+
+表单设计器与渲染器 npm 工程（Vue 3 + Arco Design 首发 monorepo）。
+
+## 环境要求
+
+- Node.js >= 20（开发、构建与 CI）
+- pnpm（`packageManager` 字段已固定版本，可用 corepack 启用：`corepack enable`）
+
+## 包结构
+
+| 目录 | 包名 | 说明 |
+| --- | --- | --- |
+| `packages/core` | `@tim/form-builder-core` | 协议与核心行为：Schema、校验、迁移、注册表（无 UI 依赖） |
+| `packages/vue` | `@tim/form-builder-vue` | Vue 3 集成层：设计器/渲染器运行时与受控事件 |
+| `packages/vue-arco` | `@tim/form-builder-vue-arco` | Arco Design 视图与默认组合 |
+| `packages/form-builder` | `@tim/form-builder` | 根入口：安装即用的 `FormDesigner` / `FormRenderer` 与公共类型 |
+| `examples/vue-arco` | `@tim/example-vue-arco` | 消费示例 |
+
+## 常用命令
+
+| 命令 | 说明 |
+| --- | --- |
+| `pnpm install` | 安装依赖 |
+| `pnpm typecheck` | 全仓类型检查（tsc / vue-tsc 逐包串行） |
+| `pnpm test` | 运行全部单元与组件测试（Vitest 按包分项目） |
+| `pnpm build` | 构建四包产物到各自 `dist/` |
+| `pnpm verify:consumption` | 独立包消费验证（前置 `pnpm build`：打包 → 工作区外安装 → 入口/类型/样式/包内容检查） |
+
+## 版本与发布
+
+四包使用 changesets 以 fixed 组合同版本发布：
+
+```bash
+pnpm changeset   # 记录一次变更（交互式选择包与版本档位）
+pnpm version     # 消费 changesets：更新版本号与 CHANGELOG
+pnpm release     # 构建 + 发布（发布前需本机 npm 登录）
+```
+
+## 本地运行示例
+
+示例工程 `examples/vue-arco` 按真实接入方式消费各包构建产物（走包入口解析，不做工作区别名），运行前需先构建：
+
+```bash
+pnpm install
+pnpm build
+pnpm --filter @tim/example-vue-arco dev
+```
+
+启动后访问终端提示的地址（默认 http://localhost:5173）。
+
+示例展示 `FormDesigner` / `FormRenderer` 的设计与渲染，配套决议记录见 `docs/plan/`。
