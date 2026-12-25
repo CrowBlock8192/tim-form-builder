@@ -189,7 +189,7 @@ const dateModes = [
     <a-form-item class="fb-switch-row" :label-col-style="{ margin: 0 }" label="允许清空"><a-switch size="small" :model-value="p.clearable === true" @change="(v: boolean) => setProp('clearable', v)" /></a-form-item>
   </template>
 
-  <!-- 上传：提示→列表样式→多文件→数量→类型→拖拽（对齐旧版 upload-attribute 可迁移子集；地址/Token/大小限制随上传运行时任务） -->
+  <!-- 上传：提示→列表样式→多文件→数量→大小限制→类型→拖拽（对齐旧版 upload-attribute 可迁移子集；地址/Token 由宿主 services.upload 接管） -->
   <template v-else-if="node.type === 'upload'">
     <a-form-item label="提示文案"><a-input size="small" placeholder="留空则不显示" :model-value="str(p.tip)" allow-clear @update:model-value="(v: string) => setProp('tip', v)" /></a-form-item>
     <a-form-item label="列表样式">
@@ -200,6 +200,7 @@ const dateModes = [
     </a-form-item>
     <a-form-item class="fb-switch-row" :label-col-style="{ margin: 0 }" label="允许多文件"><a-switch size="small" :model-value="p.multiple === true" @change="(v: boolean) => setProp('multiple', v)" /></a-form-item>
     <a-form-item label="数量上限"><a-input-number size="small" placeholder="留空则不限制" :model-value="num(p.limit)" :min="1" @change="(v: unknown) => setProp('limit', v)" /></a-form-item>
+    <a-form-item label="大小限制 (MB)"><a-input-number size="small" placeholder="留空则不限制" :model-value="num(p.maxSizeMb)" :min="1" @change="(v: unknown) => setProp('maxSizeMb', v)" /></a-form-item>
     <a-form-item label="接受类型"><JsonArea :value="p.accept" :rows="2" placeholder='[".jpg", ".png"]' :commit="(v: unknown) => setProp('accept', v)" /></a-form-item>
     <a-form-item class="fb-switch-row" :label-col-style="{ margin: 0 }" label="可拖拽"><a-switch size="small" :model-value="p.draggable === true" @change="(v: boolean) => setProp('draggable', v)" /></a-form-item>
   </template>
