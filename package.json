@@ -11,8 +11,9 @@
   "packageManager": "pnpm@12.4.1",
   "scripts": {
     "typecheck": "pnpm -r --workspace-concurrency=1 typecheck",
-    "test": "pnpm -r --workspace-concurrency=1 test",
+    "test": "vitest run",
     "build": "pnpm -r --workspace-concurrency=1 build",
+    "verify:consumption": "node scripts/verify-consumption.mjs",
     "changeset": "changeset",
     "version": "changeset version",
     "release": "pnpm build && changeset publish"
@@ -23,11 +24,14 @@
     "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.1.2",
     "@vue/language-core": "~3.4.4",
+    "@vue/test-utils": "^2.6.0",
+    "happy-dom": "^21.0.4",
     "playwright-core": "^1.66.1",
     "sass": "^2.3.0",
     "typescript": "~5.9.3",
     "vite": "^8.4.5",
     "vite-plugin-dts": "^5.1.2",
+    "vitest": "^5.1.2",
     "vue-tsc": "^3.4.4"
   }
 }

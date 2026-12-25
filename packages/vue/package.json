@@ -33,7 +33,9 @@
     "vue": ">=3.3.0"
   },
   "devDependencies": {
+    "@vue/test-utils": "^2.6.0",
     "typescript": "~5.9.3",
+    "vitest": "^5.1.2",
     "vue": "~3.3.13"
   }
 }
