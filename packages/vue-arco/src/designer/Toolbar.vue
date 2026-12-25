@@ -1,5 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import {
+  IconCode,
+  IconDelete,
+  IconDesktop,
+  IconEye,
+  IconFullscreen,
+  IconMobile,
+  IconRedo,
+  IconUndo,
+} from '@arco-design/web-vue/es/icon'
 import { validateSchema, type FormSchema, type FormValues, type SchemaIssue } from '@tim/form-builder-vue'
 import { type FormRendererHandle } from '@tim/form-builder-vue'
 import FormRenderer from '../form-renderer/FormRenderer.vue'
@@ -83,22 +93,50 @@ defineExpose({ rootRef })
 <template>
   <div class="fb-design-toolbar">
     <a-space size="small">
-      <a-button-group size="mini">
-        <a-button :type="device === 'desktop' ? 'primary' : 'secondary'" @click="$emit('update:device', 'desktop')">桌面</a-button>
-        <a-button :type="device === 'mobile' ? 'primary' : 'secondary'" @click="$emit('update:device', 'mobile')">移动</a-button>
-      </a-button-group>
-      <a-button-group size="mini">
-        <a-button @click="props.handle.undo()">撤销</a-button>
-        <a-button @click="props.handle.redo()">重做</a-button>
-      </a-button-group>
-      <a-button size="mini" @click="toggleFullscreen">全屏</a-button>
+      <button
+        type="button"
+        class="fb-design-toolbar__icon-btn"
+        :class="{ 'is-active': device === 'desktop' }"
+        title="桌面"
+        @click="$emit('update:device', 'desktop')"
+      >
+        <icon-desktop />
+      </button>
+      <button
+        type="button"
+        class="fb-design-toolbar__icon-btn"
+        :class="{ 'is-active': device === 'mobile' }"
+        title="移动"
+        @click="$emit('update:device', 'mobile')"
+      >
+        <icon-mobile />
+      </button>
+      <span class="fb-design-toolbar__divider" />
+      <a-button size="mini" type="text" title="撤销" @click="props.handle.undo()">
+        <template #icon><icon-undo /></template>
+      </a-button>
+      <a-button size="mini" type="text" title="重做" @click="props.handle.redo()">
+        <template #icon><icon-redo /></template>
+      </a-button>
+      <a-button size="mini" type="text" title="全屏" @click="toggleFullscreen">
+        <template #icon><icon-fullscreen /></template>
+      </a-button>
       <a-tag v-if="issueCount > 0" color="orangered" size="small">Schema 错误 {{ issueCount }}</a-tag>
     </a-space>
     <a-space size="small">
-      <a-button size="mini" @click="openPreview">预览</a-button>
-      <a-button size="mini" @click="openSchema">Schema</a-button>
+      <a-button size="mini" type="text" @click="openPreview">
+        <template #icon><icon-eye /></template>
+        预览
+      </a-button>
+      <a-button size="mini" type="text" @click="openSchema">
+        <template #icon><icon-code /></template>
+        Schema
+      </a-button>
       <a-popconfirm content="确认清空画布？" @ok="clearCanvas">
-        <a-button size="mini" status="danger">清空</a-button>
+        <a-button size="mini" type="text" status="danger">
+          <template #icon><icon-delete /></template>
+          清空
+        </a-button>
       </a-popconfirm>
     </a-space>
 

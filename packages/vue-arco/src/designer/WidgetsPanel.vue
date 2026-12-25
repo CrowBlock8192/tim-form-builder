@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import draggable from 'vuedraggable'
+import { IconCaretDown } from '@arco-design/web-vue/es/icon'
 import { builtinTypes, createNode, generateNodeId, collectIds, type FormNode, type FormSchema, type WidgetTypeMeta } from '@tim/form-builder-vue'
+import { widgetIcon } from './widget-icons.js'
 
 /**
  * 控件面板：按内置类型元数据分组，拖拽（clone 新节点）或点击添加，支持折叠。
@@ -17,6 +19,16 @@ const emit = defineEmits<{
 }>()
 
 const collapsed = ref(false)
+
+/* 分组折叠:替换整个 Set 保证响应式;默认全展开 */
+const expandedGroups = ref(new Set(['layout', 'field', 'display']))
+
+const toggleGroup = (key: string): void => {
+  const next = new Set(expandedGroups.value)
+  if (next.has(key)) next.delete(key)
+  else next.add(key)
+  expandedGroups.value = next
+}
 
 const groups = computed(() => {
   const byCategory: Record<string, { type: string; meta: WidgetTypeMeta }[]> = { layout: [], field: [], display: [] }
@@ -45,8 +57,12 @@ const cloneFromPanel = (element: unknown): FormNode => {
   <aside class="fb-widgets-panel" :class="{ 'is-collapsed': collapsed, 'fb-widgets-panel--disabled': disabled }">
     <div class="fb-widgets-panel__title">组件库</div>
     <div v-for="group in groups" :key="group.key" class="fb-widgets-panel__group">
-      <div class="fb-widgets-panel__group-title">{{ group.title }}</div>
+      <button type="button" class="fb-widgets-panel__group-title" @click="toggleGroup(group.key)">
+        <icon-caret-down class="fb-widgets-panel__caret" :class="{ 'is-collapsed': !expandedGroups.has(group.key) }" />
+        {{ group.title }}
+      </button>
       <draggable
+        v-show="expandedGroups.has(group.key)"
         :list="group.items"
         item-key="type"
         :group="{ name: 'fb-canvas', pull: 'clone', put: false }"
@@ -57,6 +73,7 @@ const cloneFromPanel = (element: unknown): FormNode => {
       >
         <template #item="{ element }">
           <button type="button" class="fb-widget-chip" :title="element.meta.type" @click="emit('add', element.type)">
+            <component :is="widgetIcon(element.type)" class="fb-widget-chip__icon" />
             {{ element.meta.title ?? element.type }}
           </button>
         </template>

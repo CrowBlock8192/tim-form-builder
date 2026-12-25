@@ -28,6 +28,15 @@ const props = defineProps<{ schema: FormSchema }>();
 
 const canvas = useDesignerCanvas();
 
+/* 双页签:选中节点自动切「组件设置」,清空选中回「表单设置」;允许手动切换 */
+const activeTab = ref<'component' | 'form'>('form');
+watch(
+  () => canvas.selectedId.value,
+  (id) => {
+    activeTab.value = id ? 'component' : 'form';
+  },
+);
+
 const node = computed(() =>
   canvas.selectedId.value
     ? findNodeById(props.schema, canvas.selectedId.value)
@@ -164,199 +173,220 @@ function setFormArco(key: 'labelSpan' | 'wrapperSpan', value: unknown): void {
 
 <template>
   <aside class="fb-attr-panel">
-    <!-- 未选中：表单配置 -->
-    <template v-if="!node">
-      <div class="fb-attr-panel__title">表单配置</div>
-      <a-form layout="vertical" size="small">
-        <a-form-item label="布局">
-          <a-select
-            size="small"
-            :model-value="form.layout"
-            @change="
-              (v: unknown) =>
-                canvas.updateFormConfig({
-                  layout: v as 'vertical' | 'horizontal' | 'inline',
-                })
-            "
-          >
-            <a-option label="垂直" value="vertical" /><a-option label="水平" value="horizontal" /><a-option label="行内" value="inline" />
-          </a-select>
-        </a-form-item>
-        <a-form-item label="尺寸">
-          <a-select
-            :model-value="form.size ?? 'medium'"
-            @change="
-              (v: unknown) =>
-                canvas.updateFormConfig({
-                  size: v as 'small' | 'medium' | 'large',
-                })
-            "
-          >
-            <a-option label="medium" value="medium" /><a-option
-              label="small"
-              value="small"
-            /><a-option label="large" value="large" />
-          </a-select>
-        </a-form-item>
-        <a-form-item label="标签对齐">
-          <a-select
-            size="small"
-            :model-value="form.labelAlign ?? 'left'"
-            @change="
-              (v: unknown) =>
-                canvas.updateFormConfig({ labelAlign: v as 'left' | 'right' })
-            "
-          >
-            <a-option label="左" value="left" /><a-option label="右" value="right" />
-          </a-select>
-        </a-form-item>
-        <template v-if="form.layout === 'horizontal'">
-          <a-form-item label="标签宽度占比"
-            ><a-input-number
-              size="small"
-              :model-value="formArco.labelSpan as number | undefined"
-              :min="1"
-              :max="24"
-              hide-button
-              @change="(v: unknown) => setFormArco('labelSpan', v)"
-          /></a-form-item>
-          <a-form-item label="控件宽度占比"
-            ><a-input-number
-              size="small"
-              :model-value="formArco.wrapperSpan as number | undefined"
-              :min="1"
-              :max="24"
-              hide-button
-              @change="(v: unknown) => setFormArco('wrapperSpan', v)"
-          /></a-form-item>
-        </template>
-      </a-form>
-      <div class="fb-editor-hint">
-        点击画布中的节点编辑其属性；拖拽控件可排序或放入栅格列、页签内。
-      </div>
-    </template>
-
-    <!-- 选中节点 -->
-    <template v-else>
-      <div class="fb-attr-panel__title">节点属性 — {{ metaTitle }}</div>
-      <a-form layout="vertical" size="small">
-        <a-divider orientation="center">基础属性</a-divider>
-        <a-form-item label="组件类型">
-          <a-select
-            size="small"
-            :model-value="node.type"
-            @change="(v: unknown) => switchType(v as string)"
-          >
-            <a-option
-              v-for="opt in typeOptions"
-              :key="opt.type"
-              :label="opt.title ?? opt.type"
-              :value="opt.type"
-            />
-          </a-select>
-        </a-form-item>
-        <a-form-item
-          label="字段标识"
-          :validate-status="idError ? 'error' : undefined"
-          :error="idError"
-        >
-          <a-input
-            v-model="idText"
-            size="small"
-            placeholder="字母、数字、下划线与连字符"
-            allow-clear
-            @blur="commitId"
-            @press-enter="commitId"
-          />
-        </a-form-item>
-
-        <!-- 基础属性（对齐旧版）：字段标签与提示；勾选隐藏标签后提示无意义，整行隐藏 -->
-        <template v-if="fieldNode">
-          <a-form-item label="标签"
-            ><a-input
-              size="small"
-              :model-value="fieldNode.label"
-              :placeholder="metaTitle"
-              allow-clear
-              @update:model-value="(v: string) => setCommon('label', v)"
-          /></a-form-item>
-          <a-form-item v-if="!fieldNode.hideLabel" label="标签提示"
-            ><a-input
-              size="small"
-              :model-value="fieldNode.tooltip"
-              placeholder="悬停标签时显示的提示文字"
-              allow-clear
-              @update:model-value="(v: string) => setCommon('tooltip', v)"
-          /></a-form-item>
-        </template>
-
-        <!-- 常用属性（对齐旧版）：类型专属编辑器 + 公共开关（禁用/静态隐藏为迁移统一决议，不散回各类型面板） -->
-        <a-divider orientation="center">常用属性</a-divider>
-        <template v-if="fieldNode">
-          <FieldPropsEditor :node="fieldNode" :patch="patch" />
-          <a-form-item class="fb-switch-row" :label-col-style="{ margin: 0 }" label="隐藏标签"
-            ><a-switch
-              size="small"
-              :model-value="fieldNode.hideLabel === true"
-              @change="(v: boolean) => setCommon('hideLabel', v)"
-          /></a-form-item>
-          <a-form-item class="fb-switch-row" :label-col-style="{ margin: 0 }" label="禁用"
-            ><a-switch
-              size="small"
-              :model-value="fieldNode.disabled === true"
-              @change="(v: boolean) => setCommon('disabled', v)"
-          /></a-form-item>
-          <a-form-item class="fb-switch-row" :label-col-style="{ margin: 0 }" label="静态隐藏"
-            ><a-switch
-              size="small"
-              :model-value="fieldNode.hidden === true"
-              @change="(v: boolean) => setCommon('hidden', v)"
-          /></a-form-item>
-        </template>
-        <template v-else-if="layoutNode">
-          <LayoutPropsEditor :node="layoutNode" :patch="patch" />
-        </template>
-        <template v-else-if="displayNode">
-          <DisplayPropsEditor :node="displayNode" :patch="patch" />
-        </template>
-
-        <!-- 规则校验（对齐旧版）：仅字段类显示，布局/展示不出现 -->
-        <template v-if="fieldNode">
-          <a-divider orientation="center">规则校验</a-divider>
-          <a-form-item class="fb-switch-row" :label-col-style="{ margin: 0 }" label="必填"
-            ><a-switch
-              size="small"
-              :model-value="fieldNode.required === true"
-              @change="(v: boolean) => setCommon('required', v)"
-          /></a-form-item>
-          <a-form-item label="校验规则（JSON，追加在必填之后）">
-            <JsonArea
-              :value="fieldNode.rules"
-              :rows="4"
-              placeholder='[{"type":"email","message":"邮箱格式不正确"}]'
-              :commit="
-                (v) =>
-                  patch({
-                    rules: (v as ValidationRule[] | undefined) ?? undefined,
-                  } as Partial<FormNode>)
-              "
-            />
-          </a-form-item>
-          <a-form-item label="校验触发时机">
+    <a-tabs v-model:active-key="activeTab" justify>
+      <a-tab-pane key="form" title="表单设置">
+        <a-form layout="vertical" size="small">
+          <a-form-item label="布局">
             <a-select
               size="small"
-              multiple
-              :allow-search="false"
-              :model-value="triggers"
-              placeholder="留空则默认值变化时触发"
-              @change="(v: unknown) => setTriggers((v as ValidationTrigger[]) ?? [])"
+              :model-value="form.layout"
+              @change="
+                (v: unknown) =>
+                  canvas.updateFormConfig({
+                    layout: v as 'vertical' | 'horizontal' | 'inline',
+                  })
+              "
             >
-              <a-option value="change">值变化时</a-option>
-              <a-option value="blur">失去焦点时</a-option>
+              <a-option label="垂直" value="vertical" /><a-option
+                label="水平"
+                value="horizontal"
+              /><a-option label="行内" value="inline" />
             </a-select>
           </a-form-item>
+          <a-form-item label="尺寸">
+            <a-select
+              :model-value="form.size ?? 'medium'"
+              @change="
+                (v: unknown) =>
+                  canvas.updateFormConfig({
+                    size: v as 'small' | 'medium' | 'large',
+                  })
+              "
+            >
+              <a-option label="medium" value="medium" /><a-option
+                label="small"
+                value="small"
+              /><a-option label="large" value="large" />
+            </a-select>
+          </a-form-item>
+          <a-form-item label="标签对齐">
+            <a-select
+              size="small"
+              :model-value="form.labelAlign ?? 'left'"
+              @change="
+                (v: unknown) =>
+                  canvas.updateFormConfig({ labelAlign: v as 'left' | 'right' })
+              "
+            >
+              <a-option label="左" value="left" /><a-option
+                label="右"
+                value="right"
+              />
+            </a-select>
+          </a-form-item>
+          <template v-if="form.layout === 'horizontal'">
+            <a-form-item label="标签宽度占比"
+              ><a-input-number
+                size="small"
+                :model-value="formArco.labelSpan as number | undefined"
+                :min="1"
+                :max="24"
+                hide-button
+                @change="(v: unknown) => setFormArco('labelSpan', v)"
+            /></a-form-item>
+            <a-form-item label="控件宽度占比"
+              ><a-input-number
+                size="small"
+                :model-value="formArco.wrapperSpan as number | undefined"
+                :min="1"
+                :max="24"
+                hide-button
+                @change="(v: unknown) => setFormArco('wrapperSpan', v)"
+            /></a-form-item>
+          </template>
+        </a-form>
+        <div class="fb-editor-hint">
+          点击画布中的节点编辑其属性；拖拽控件可排序或放入栅格列、页签内。
+        </div>
+      </a-tab-pane>
+      <a-tab-pane key="component" title="组件设置">
+        <template v-if="node">
+          <a-form layout="vertical" size="small">
+            <a-divider orientation="center">基础属性</a-divider>
+            <a-form-item label="组件类型">
+              <a-select
+                size="small"
+                :model-value="node.type"
+                @change="(v: unknown) => switchType(v as string)"
+              >
+                <a-option
+                  v-for="opt in typeOptions"
+                  :key="opt.type"
+                  :label="opt.title ?? opt.type"
+                  :value="opt.type"
+                />
+              </a-select>
+            </a-form-item>
+            <a-form-item
+              label="字段标识"
+              :validate-status="idError ? 'error' : undefined"
+              :error="idError"
+            >
+              <a-input
+                v-model="idText"
+                size="small"
+                placeholder="字母、数字、下划线与连字符"
+                allow-clear
+                @blur="commitId"
+                @press-enter="commitId"
+              />
+            </a-form-item>
+
+            <!-- 基础属性（对齐旧版）：字段标签与提示；勾选隐藏标签后提示无意义，整行隐藏 -->
+            <template v-if="fieldNode">
+              <a-form-item label="标签"
+                ><a-input
+                  size="small"
+                  :model-value="fieldNode.label"
+                  :placeholder="metaTitle"
+                  allow-clear
+                  @update:model-value="(v: string) => setCommon('label', v)"
+              /></a-form-item>
+              <a-form-item v-if="!fieldNode.hideLabel" label="标签提示"
+                ><a-input
+                  size="small"
+                  :model-value="fieldNode.tooltip"
+                  placeholder="悬停标签时显示的提示文字"
+                  allow-clear
+                  @update:model-value="(v: string) => setCommon('tooltip', v)"
+              /></a-form-item>
+            </template>
+
+            <!-- 常用属性（对齐旧版）：类型专属编辑器 + 公共开关（禁用/静态隐藏为迁移统一决议，不散回各类型面板） -->
+            <a-divider orientation="center">常用属性</a-divider>
+            <template v-if="fieldNode">
+              <FieldPropsEditor :node="fieldNode" :patch="patch" />
+              <a-form-item
+                class="fb-switch-row"
+                :label-col-style="{ margin: 0 }"
+                label="隐藏标签"
+                ><a-switch
+                  size="small"
+                  :model-value="fieldNode.hideLabel === true"
+                  @change="(v: boolean) => setCommon('hideLabel', v)"
+              /></a-form-item>
+              <a-form-item
+                class="fb-switch-row"
+                :label-col-style="{ margin: 0 }"
+                label="禁用"
+                ><a-switch
+                  size="small"
+                  :model-value="fieldNode.disabled === true"
+                  @change="(v: boolean) => setCommon('disabled', v)"
+              /></a-form-item>
+              <a-form-item
+                class="fb-switch-row"
+                :label-col-style="{ margin: 0 }"
+                label="静态隐藏"
+                ><a-switch
+                  size="small"
+                  :model-value="fieldNode.hidden === true"
+                  @change="(v: boolean) => setCommon('hidden', v)"
+              /></a-form-item>
+            </template>
+            <template v-else-if="layoutNode">
+              <LayoutPropsEditor :node="layoutNode" :patch="patch" />
+            </template>
+            <template v-else-if="displayNode">
+              <DisplayPropsEditor :node="displayNode" :patch="patch" />
+            </template>
+
+            <!-- 规则校验（对齐旧版）：仅字段类显示，布局/展示不出现 -->
+            <template v-if="fieldNode">
+              <a-divider orientation="center">规则校验</a-divider>
+              <a-form-item
+                class="fb-switch-row"
+                :label-col-style="{ margin: 0 }"
+                label="必填"
+                ><a-switch
+                  size="small"
+                  :model-value="fieldNode.required === true"
+                  @change="(v: boolean) => setCommon('required', v)"
+              /></a-form-item>
+              <a-form-item label="校验规则（JSON，追加在必填之后）">
+                <JsonArea
+                  :value="fieldNode.rules"
+                  :rows="4"
+                  placeholder='[{"type":"email","message":"邮箱格式不正确"}]'
+                  :commit="
+                    (v) =>
+                      patch({
+                        rules: (v as ValidationRule[] | undefined) ?? undefined,
+                      } as Partial<FormNode>)
+                  "
+                />
+              </a-form-item>
+              <a-form-item label="校验触发时机">
+                <a-select
+                  size="small"
+                  multiple
+                  :allow-search="false"
+                  :model-value="triggers"
+                  placeholder="留空则默认值变化时触发"
+                  @change="
+                    (v: unknown) =>
+                      setTriggers((v as ValidationTrigger[]) ?? [])
+                  "
+                >
+                  <a-option value="change">值变化时</a-option>
+                  <a-option value="blur">失去焦点时</a-option>
+                </a-select>
+              </a-form-item>
+            </template>
+          </a-form>
         </template>
-      </a-form>
-    </template>
+        <div v-else class="fb-editor-hint">点击画布中的节点编辑其属性</div>
+      </a-tab-pane>
+    </a-tabs>
   </aside>
 </template>

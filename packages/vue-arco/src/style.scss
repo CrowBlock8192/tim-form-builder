@@ -155,12 +155,12 @@
   padding: 20px;
   background: var(--color-bg-3);
   box-shadow: 0 0 0 1px var(--color-border-2);
+  border-radius: 4px;
   transition: width 0.3s ease-in;
 
   &.fb-designer__paper--mobile {
     width: 414px;
     margin: 0 auto;
-    border-radius: 4px;
   }
 }
 
@@ -172,6 +172,36 @@
   align-items: center;
   padding: 6px 12px;
   border-bottom: 1px solid var(--color-border-2);
+}
+
+/* 设备切换图标按钮:激活蓝底反白(对齐参考图) */
+.fb-design-toolbar__icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: var(--color-text-2);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+
+  &:hover:not(.is-active) {
+    background: var(--color-fill-2);
+  }
+
+  &.is-active {
+    color: #fff;
+    background: rgb(var(--primary-6));
+  }
+}
+
+.fb-design-toolbar__divider {
+  width: 1px;
+  height: 16px;
+  background: var(--color-border-2);
+  margin: 0 8px;
 }
 
 .fb-design-toolbar__preview-actions {
@@ -198,7 +228,7 @@
 
 .fb-widgets-panel {
   position: relative;
-  width: 208px;
+  width: 240px;
   flex-shrink: 0;
   overflow: visible;
   overflow-y: auto;
@@ -217,15 +247,37 @@
   font-weight: 600;
 }
 
+/* 分组标题:可点击整行切换折叠(▾ 展开态,折叠旋转 -90deg) */
 .fb-widgets-panel__group-title {
+  display: flex;
+  align-items: center;
+  width: 100%;
   padding: 6px 8px;
-  color: var(--color-text-3);
   font-size: 12px;
+  text-align: left;
+  color: var(--color-text-1);
+  cursor: pointer;
+  background: none;
+  border: none;
+
+  &:hover {
+    color: rgb(var(--primary-6));
+  }
+}
+
+.fb-widgets-panel__caret {
+  margin-right: 4px;
+  font-size: 12px;
+  transition: transform 0.15s;
+
+  &.is-collapsed {
+    transform: rotate(-90deg);
+  }
 }
 
 .fb-widgets-panel__items {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: 6px;
   padding: 0 8px 8px;
 }
@@ -233,7 +285,7 @@
 .fb-widget-chip {
   display: flex;
   align-items: center;
-  width: 88px;
+  gap: 4px;
   min-height: 28px;
   padding: 4px 8px;
   font-size: 12px;
@@ -243,15 +295,20 @@
   white-space: nowrap;
   cursor: move;
   color: var(--color-text-1);
-  background: var(--color-fill-3);
-  border: 1px solid var(--color-neutral-3);
-  border-radius: 2px;
+  background: var(--color-fill-2);
+  border: 1px solid var(--color-border-2);
+  border-radius: 4px;
 
   &:hover {
     color: rgb(var(--primary-6));
     border-color: rgb(var(--primary-6));
-    border-style: dashed;
+    border-style: solid;
   }
+}
+
+.fb-widget-chip__icon {
+  flex-shrink: 0;
+  font-size: 14px;
 }
 
 /* 折叠箭头：3D 半圆凸起，迁移自旧 .panel-left-arrow */
@@ -483,7 +540,7 @@
   align-items: center;
   justify-content: center;
   min-height: 280px;
-  color: var(--color-text-3);
+  color: var(--color-text-4);
 }
 
 .fb-ghost {
@@ -498,6 +555,24 @@
   overflow-y: auto;
   padding: 8px 12px 16px;
   border-left: 1px solid var(--color-border-2);
+}
+
+/* justify 页签的 height:100% 链 + .arco-tabs overflow:hidden 会把 pane 内容裁在可视区且
+ * 溢出逃不出包装层(面板自身永不滚动),这里把内容区改为滚动容器:页签头固定,pane 内滚动。
+ * 内容项的 active height:auto 与 justify 的 height:100% 特异性打平(按样式表顺序后者胜),
+ * 必须以更高特异性强制回 auto,否则内容在 item 层就被裁断,滚动无从谈起 */
+.fb-attr-panel .arco-tabs-content {
+  overflow-y: auto;
+}
+
+/* list 是横向 flex(页签切换动画),交叉轴默认 stretch 会把活跃 pane 拉回容器高度,
+ * 配合 pane 自身 overflow:hidden 在 519px 处裁断 1540px 的表单内容 */
+.fb-attr-panel .arco-tabs-content-list {
+  align-items: flex-start;
+}
+
+.fb-attr-panel .arco-tabs-content-item.arco-tabs-content-item-active {
+  height: auto;
 }
 
 .fb-attr-panel__title {
@@ -544,6 +619,7 @@
 
 .fb-editor-row {
   display: flex;
+  flex-direction: column;
   gap: 4px;
   align-items: center;
   margin-bottom: 4px;
