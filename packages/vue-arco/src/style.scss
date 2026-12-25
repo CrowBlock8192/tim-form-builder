@@ -7,6 +7,15 @@
 .w-full {
   width: 100%;
 }
+
+.flex {
+  display:flex;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
  
 /* ---------- 渲染器基础 ---------- */
 
@@ -513,6 +522,13 @@
 /* 可选项编辑（OptionsList）：行距与控件尺寸对齐旧版属性面板（mb-2/gap-2/默认尺寸） */
 .fb-option-modes {
   margin-bottom: 16px;
+
+  /* w-full 只撑开 group 容器（inline-flex），按钮段是 inline-block 不伸展，
+   * 旧版靠每个 a-radio 的 grow/text-center 三段均分铺满，这里等价迁移 */
+  > .arco-radio-button {
+    flex: 1;
+    text-align: center;
+  }
 }
 
 .fb-option-row {
@@ -523,7 +539,7 @@
 }
 
 .fb-option-row__del {
-  padding: 0 15px;
+  padding: 0 15px !important;
 }
 
 .fb-editor-row {
