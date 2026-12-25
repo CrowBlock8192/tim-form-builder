@@ -28,6 +28,7 @@ export const ValidationCode = {
   Custom: 'rule.custom',
   UploadInProgress: 'upload.inProgress',
   UploadFailed: 'upload.failed',
+  UploadRemoveFailed: 'upload.removeFailed',
   ValidatorMissing: 'validator.missing',
   UploadServiceMissing: 'service.upload.missing',
 } as const
