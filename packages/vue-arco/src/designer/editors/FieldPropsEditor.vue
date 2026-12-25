@@ -101,7 +101,7 @@ const dateModes = [
 
   <!-- 下拉：选项→默认值→宽度→占位→多选→只读→清空→搜索→创建（对齐旧版 select-attribute） -->
   <template v-else-if="node.type === 'select'">
-    <a-form-item label="选项列表"><OptionsList :node="node" :patch="patch" /></a-form-item>
+    <a-form-item label="可选项"><OptionsList :node="node" :patch="patch" /></a-form-item>
     <DefaultValueEditor :node="node" :patch="patch" />
     <a-form-item label="宽度"><a-input size="small" :model-value="str(p.width)" placeholder="如 100% / 200px" allow-clear @update:model-value="(v: string) => setProp('width', v)" /></a-form-item>
     <a-form-item label="占位提示"><a-input size="small" :model-value="str(p.placeholder)" :placeholder="meta?.placeholder" allow-clear @update:model-value="(v: string) => setProp('placeholder', v)" /></a-form-item>
@@ -114,7 +114,7 @@ const dateModes = [
 
   <!-- 单选：选项→默认值→排列方向（对齐旧版 radio-attribute；宽度视图未消费不展示） -->
   <template v-else-if="node.type === 'radio'">
-    <a-form-item label="选项列表"><OptionsList :node="node" :patch="patch" /></a-form-item>
+    <a-form-item label="可选项"><OptionsList :node="node" :patch="patch" /></a-form-item>
     <DefaultValueEditor :node="node" :patch="patch" />
     <a-form-item label="排列方向">
       <a-radio-group size="small" type="button" :model-value="(str(p.direction) ?? 'horizontal') as 'horizontal' | 'vertical'" @change="(v: unknown) => setProp('direction', v)">
@@ -126,7 +126,7 @@ const dateModes = [
 
   <!-- 多选：选项→默认值→宽度→排列方向（对齐旧版 checkbox-attribute；旧版无多选开关，删除死属性行） -->
   <template v-else-if="node.type === 'checkbox'">
-    <a-form-item label="选项列表"><OptionsList :node="node" :patch="patch" /></a-form-item>
+    <a-form-item label="可选项"><OptionsList :node="node" :patch="patch" /></a-form-item>
     <DefaultValueEditor :node="node" :patch="patch" />
     <a-form-item label="宽度"><a-input size="small" :model-value="str(p.width)" placeholder="如 100% / 200px" allow-clear @update:model-value="(v: string) => setProp('width', v)" /></a-form-item>
     <a-form-item label="排列方向">
