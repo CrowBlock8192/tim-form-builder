@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { defineComponent, h, inject } from 'vue'
+import { defineComponent, h, inject, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import type { FieldNode, FormSchema } from '@tim/form-builder-core'
 import { rendererKey, type RendererContext } from './context.js'
@@ -82,5 +82,56 @@ describe('上传状态登记与提交拦截', () => {
     const result = await handle.validate()
     expect(result.issues).toHaveLength(1)
     expect(result.issues[0]?.code).toBe('upload.inProgress')
+  })
+})
+
+describe('联动运行时接线', () => {
+  const reactiveNode = (id: string, extra: Record<string, unknown> = {}): FieldNode =>
+    ({ kind: 'field', id, type: 'input', label: id, ...extra }) as FieldNode
+
+  it('联动赋值经 setValue 写入 store，reason linkage，事件按字段发出', async () => {
+    const wrapper = mount(Host, {
+      props: {
+        schema: schema([
+          reactiveNode('a', { defaultValue: 'go' }),
+          reactiveNode('b', { reactions: [{ watch: ['a'], actions: [{ target: 'b', kind: 'setValue', value: 'B2' }] }] }),
+        ]),
+        modelValue: {},
+      },
+    })
+    await nextTick()
+    expect(renderer!.handle.getValues()['b']).toBe('B2')
+    const changes = wrapper.emitted('change') ?? []
+    const linkage = changes.find((e) => (e[0] as { fieldId?: string }).fieldId === 'b')
+    expect((linkage?.[0] as { reason?: string }).reason).toBe('linkage')
+  })
+
+  it('validate 过滤运行时隐藏字段的校验问题；值保留', async () => {
+    const wrapper = mount(Host, {
+      props: {
+        schema: schema([
+          reactiveNode('a', { defaultValue: 'hide' }),
+          reactiveNode('b', { required: true, reactions: [{ watch: ['a'], when: { field: 'a', op: 'eq', value: 'hide' }, actions: [{ target: 'b', kind: 'setVisible', value: false }] }] }),
+        ]),
+        modelValue: { b: 'kept' },
+      },
+    })
+    await nextTick()
+    const result = await renderer!.handle.validate()
+    expect(result.valid).toBe(true) // b 必填但被联动隐藏 → 跳过
+    expect(renderer!.handle.getValues()['b']).toBe('kept') // 保留语义：隐藏不清值
+    wrapper.setProps({ modelValue: { a: 'show', b: '' } }) // 受控 assign 覆盖 b 为空串 → 撤销显隐后必填生效
+    await nextTick()
+    const after = await renderer!.handle.validate()
+    expect(after.valid).toBe(false) // 条件撤销 → 必填恢复生效（'' 为空值）
+    expect(after.issues[0]).toMatchObject({ fieldId: 'b', code: 'rule.required' })
+  })
+
+  it('setValue(undefined) 删除键而非留 undefined', async () => {
+    const wrapper = mount(Host, { props: { schema: schema([reactiveNode('a', { defaultValue: 'x' })]), modelValue: { a: 'y' } } })
+    ctx!.setValue('a', undefined)
+    await nextTick()
+    expect(Object.keys(renderer!.handle.getValues())).not.toContain('a')
+    void wrapper
   })
 })

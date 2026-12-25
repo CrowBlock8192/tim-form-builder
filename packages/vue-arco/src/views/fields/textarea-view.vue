@@ -9,8 +9,8 @@ import { usePlaceholder } from '../placeholder.js'
 /** 文本域视图：默认 2–5 行，可经 props 覆盖。 */
 const props = defineProps<{ node: FieldNode }>()
 
-const { modelValue, disabled: formDisabled } = useFieldValue(props.node.id)
-const disabled = computed(() => formDisabled.value || props.node.disabled === true)
+const { modelValue, disabled: formDisabled, reactionDisabled } = useFieldValue(props.node.id)
+const disabled = computed(() => formDisabled.value || props.node.disabled === true || reactionDisabled.value.has(props.node.id))
 const p = computed(() => props.node.props ?? {})
 const placeholder = usePlaceholder(() => props.node)
 const autoSize = computed(() => ({

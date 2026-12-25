@@ -16,7 +16,7 @@ import migratedFixture from '../../../docs/analyze/fixtures/migrated/legacy-flat
 
 // 旧 Schema 迁移样例（含 upload 节点，用于演示服务未注入的契约行为）
 const schema = ref<FormSchema>(migratedFixture as unknown as FormSchema)
-const schemaIssues = computed(() => validateSchema(schema.value))
+const schemaIssues = computed(() => validateSchema(schema.value, { reactionsEnabled: true }))
 
 /* ---------- 渲染器页签：受控值 + 校验 ---------- */
 const values = ref<FormValues>({})

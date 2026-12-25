@@ -8,10 +8,10 @@ import { widthStyle } from '../width.js'
 /** 多选框组视图，值为 `string[]`。 */
 const props = defineProps<{ node: FieldNode }>()
 
-const { modelValue, disabled: formDisabled } = useFieldValue(props.node.id)
-const disabled = computed(() => formDisabled.value || props.node.disabled === true)
+const { modelValue, disabled: formDisabled, reactionDisabled } = useFieldValue(props.node.id)
+const disabled = computed(() => formDisabled.value || props.node.disabled === true || reactionDisabled.value.has(props.node.id))
 const p = computed(() => props.node.props ?? {})
-const { options } = useFieldOptions(props.node.source)
+const { options } = useFieldOptions(props.node)
 </script>
 
 <template>

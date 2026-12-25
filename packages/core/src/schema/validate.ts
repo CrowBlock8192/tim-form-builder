@@ -105,11 +105,13 @@ export function validateSchema(input: unknown, options: ValidateOptions = {}): S
 
   const seenIds = new Map<string, string>()
   const seenRegionIds = new Map<string, string>()
+  const reactionRefs: ReactionRef[] = []
   input.nodes.forEach((n, i) => validateNode(n, `/nodes/${i}`, 0, issues, ctx()))
+  validateReactionRefs(reactionRefs, seenIds, issues)
   return issues
 
   function ctx() {
-    return { registry, maxDepth, unknownSeverity, declared, seenIds, seenRegionIds, reactionsEnabled: options.reactionsEnabled ?? false }
+    return { registry, maxDepth, unknownSeverity, declared, seenIds, seenRegionIds, reactionRefs, reactionsEnabled: options.reactionsEnabled ?? false }
   }
 
   function validateForm(form: unknown, out: SchemaIssue[]) {
@@ -124,6 +126,12 @@ export function validateSchema(input: unknown, options: ValidateOptions = {}): S
   }
 }
 
+/** 遍历中收集的合法 reaction；遍历结束后统一做存在性 / 环 / 冲突检查。 */
+interface ReactionRef {
+  path: string
+  spec: Record<string, unknown>
+}
+
 interface Ctx {
   registry: Record<string, WidgetTypeMeta>
   maxDepth: number
@@ -131,6 +139,7 @@ interface Ctx {
   declared: Set<string>
   seenIds: Map<string, string>
   seenRegionIds: Map<string, string>
+  reactionRefs: ReactionRef[]
   reactionsEnabled: boolean
 }
 
@@ -246,7 +255,113 @@ function validateReactions(reactions: unknown, path: string, out: SchemaIssue[],
   if (!ctx.reactionsEnabled && reactions.length > 0) out.push(warning(path, SchemaIssueCode.CapabilityReactionsDisabled, '联动执行器未注册，该配置不会被生效'))
   reactions.forEach((r, i) => {
     const p = `${path}/${i}`
-    if (!isPlainObject(r) || !Array.isArray(r.watch) || !Array.isArray(r.actions)) out.push(error(p, SchemaIssueCode.ConfigInvalid, '联动必须包含 watch[] 与 actions[]'))
+    if (!isPlainObject(r) || !Array.isArray(r.watch) || !Array.isArray(r.actions)) { out.push(error(p, SchemaIssueCode.ConfigInvalid, '联动必须包含 watch[] 与 actions[]')); return }
+    if (r.watch.length === 0) out.push(error(`${p}/watch`, SchemaIssueCode.ConfigInvalid, '联动 watch 不能为空'))
+    r.watch.forEach((w, j) => {
+      if (typeof w !== 'string') out.push(error(`${p}/watch/${j}`, SchemaIssueCode.ConfigInvalid, '联动 watch 元素必须是字符串'))
+    })
+    r.actions.forEach((a, j) => {
+      if (!isPlainObject(a) || typeof a.target !== 'string' || !a.target) {
+        out.push(error(`${p}/actions/${j}/target`, SchemaIssueCode.ConfigInvalid, '动作缺少有效的 target'))
+        return
+      }
+      if (a.kind === 'reloadOptions' && (typeof a.providerId !== 'string' || !a.providerId)) {
+        out.push(error(`${p}/actions/${j}/providerId`, SchemaIssueCode.ConfigInvalid, 'reloadOptions 动作必须提供非空 providerId'))
+      }
+    })
+    // watch 结构不合法（空或含非字符串）时不再做存在性 / 环 / 冲突检查，避免级联噪音。
+    if (r.watch.length > 0 && r.watch.every((w) => typeof w === 'string')) ctx.reactionRefs.push({ path: p, spec: r })
+  })
+}
+
+/** 依赖图写边：watch 字段 → setValue / reloadOptions 的 target；`order` 为所属 reaction 的声明序号。 */
+interface WriteEdge {
+  from: string
+  to: string
+  order: number
+  path: string
+}
+
+/**
+ * 联动引用检查（总是执行，不依赖 reactionsEnabled，全部 error 级 ConfigInvalid）：
+ * when 叶子 field 必须在本条 watch 中；watch 元素与 actions[].target 必须是已存在字段；
+ * 依赖图 DFS 找环；同一 target 的多个 setValue 常量必须深度相等。
+ */
+function validateReactionRefs(refs: ReactionRef[], seenIds: Map<string, string>, out: SchemaIssue[]): void {
+  const invalid = (path: string, message: string) => out.push(error(path, SchemaIssueCode.ConfigInvalid, message))
+  const actionsOf = (spec: Record<string, unknown>): unknown[] => (Array.isArray(spec.actions) ? spec.actions : [])
+  const collectFields = (cond: unknown, into: string[]): void => {
+    if (!isPlainObject(cond)) return
+    if (typeof cond.field === 'string') into.push(cond.field)
+    for (const key of ['all', 'any'] as const) if (Array.isArray(cond[key])) cond[key].forEach((c) => collectFields(c, into))
+  }
+
+  refs.forEach(({ path, spec }) => {
+    const watch = spec.watch as string[]
+    const actions = actionsOf(spec)
+    if (spec.when !== undefined) {
+      const fields: string[] = []
+      collectFields(spec.when, fields)
+      const missing = fields.find((f) => !watch.includes(f))
+      if (missing !== undefined) invalid(`${path}/when`, `联动条件引用的字段 "${missing}" 必须出现在 watch 中`)
+    }
+    watch.forEach((w, j) => {
+      if (!seenIds.has(w)) invalid(`${path}/watch/${j}`, `联动引用了不存在的字段 "${w}"`)
+    })
+    actions.forEach((a, j) => {
+      if (isPlainObject(a) && typeof a.target === 'string' && !seenIds.has(a.target)) invalid(`${path}/actions/${j}/target`, `联动引用了不存在的字段 "${a.target}"`)
+    })
+  })
+
+  // 环检测：setVisible / setDisabled 不写值，不入图。
+  const edges: WriteEdge[] = []
+  refs.forEach(({ path, spec }, order) => {
+    actionsOf(spec).forEach((a) => {
+      if (!isPlainObject(a) || (a.kind !== 'setValue' && a.kind !== 'reloadOptions') || typeof a.target !== 'string') return
+      for (const w of spec.watch as string[]) edges.push({ from: w, to: a.target, order, path })
+    })
+  })
+  const adjacency = new Map<string, WriteEdge[]>()
+  for (const e of edges) {
+    const list = adjacency.get(e.from)
+    if (list) list.push(e)
+    else adjacency.set(e.from, [e])
+  }
+  const state = new Map<string, 1 | 2>()
+  const stack: WriteEdge[] = []
+  const dfs = (node: string): void => {
+    state.set(node, 1)
+    for (const e of adjacency.get(node) ?? []) {
+      const s = state.get(e.to)
+      if (s === 2) continue
+      if (s === 1) {
+        const ring = [...stack.slice(Math.max(0, stack.findIndex((x) => x.from === e.to))), e]
+        const head = ring.reduce((m, x) => (x.order < m.order ? x : m))
+        const k = ring.indexOf(head)
+        const ordered = [...ring.slice(k), ...ring.slice(0, k)]
+        invalid(head.path, `联动依赖存在循环：${[head.from, ...ordered.map((x) => x.to)].join(' → ')}`)
+        continue
+      }
+      stack.push(e)
+      dfs(e.to)
+      stack.pop()
+    }
+    state.set(node, 2)
+  }
+  for (const e of edges) if (!state.has(e.from)) dfs(e.from)
+
+  // 冲突检测：同一 target 多个 setValue 常量深度不等时，对后出现者报错；相同常量不报。
+  const setValueSeen = new Map<string, string[]>()
+  refs.forEach(({ path, spec }) => {
+    actionsOf(spec).forEach((a, j) => {
+      if (!isPlainObject(a) || a.kind !== 'setValue' || typeof a.target !== 'string') return
+      const serialized = JSON.stringify(a.value)
+      const prior = setValueSeen.get(a.target) ?? []
+      const differs = prior.find((s) => s !== serialized)
+      if (differs !== undefined) invalid(`${path}/actions/${j}`, `联动赋值存在冲突：字段 "${a.target}" 被赋以不同常量（${differs} 与 ${serialized}）`)
+      prior.push(serialized)
+      setValueSeen.set(a.target, prior)
+    })
   })
 }
 

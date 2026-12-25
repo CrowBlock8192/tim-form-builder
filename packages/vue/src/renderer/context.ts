@@ -1,6 +1,6 @@
 import { computed, inject, ref, type ComputedRef, type InjectionKey, type Ref } from 'vue'
 import type { NodeTypeViews } from '../adapters/types.js'
-import type { DataSourceOption, DataSourceSpec, FormServices, FormValues, MetaRegistry, ValidationIssue, ValueChangeReason } from '@tim/form-builder-core'
+import type { DataSourceOption, FieldNode, FormServices, FormValues, MetaRegistry, ValidationIssue, ValueChangeReason } from '@tim/form-builder-core'
 
 /**
  * 渲染器运行时上下文：由 `useFormRenderer` 提供给各节点视图。
@@ -24,6 +24,12 @@ export interface RendererContext {
   designing?: boolean
   /** 每字段的问题列表（来自最近一次校验；字段无问题时缺省）。 */
   issues: ComputedRef<Record<string, ValidationIssue[]>>
+  /** 联动运行时：被 setVisible(false) 命中的字段集合（执行器维护，NodeView/validate 只读）。 */
+  reactionHidden: Ref<Set<string>>
+  /** 联动运行时：被 setDisabled(true) 命中的字段集合（视图只读，与 formDisabled / node.disabled 合并）。 */
+  reactionDisabled: Ref<Set<string>>
+  /** provider 源字段集中选项表（执行器维护；无执行器的上下文传空对象，useFieldOptions 自带回退）。 */
+  fieldOptions: Record<string, FieldOptionsRuntime>
   /** 失焦校验：字段视图在焦点离开时调用，渲染器仅执行命中 blur 时机的规则。设计态画布不提供。 */
   validateOnBlur?(id: string): void
   /** 上传运行时挂钩：进行中/有失败条目的字段集合（上传任务实现，渲染器只读）。 */
@@ -58,45 +64,31 @@ export interface FieldOptionsState {
 }
 
 /**
- * 字段数据源解析：`static` 直接取选项；`provider` 经 `services.providers` 异步加载。
- * provider 重新加载由联动任务接入，首发仅在挂载时加载一次。
+ * 联动执行器持有的字段选项运行时（`useReactions.fieldOptions` 的条目；按字段 id 索引）。
+ * 选项视图只读消费；provider 调用、序号守卫与失效清理由执行器编排（Task 3 填充）。
  */
-export function useFieldOptions(source: DataSourceSpec | undefined): FieldOptionsState {
-  const ctx = useRendererContext()
-  const options = ref<DataSourceOption[]>([])
-  const loading = ref(false)
-  if (source?.kind === 'static') {
-    options.value = source.options ?? []
-  } else if (source?.kind === 'provider') {
-    onMountedLoad(source, ctx, options, loading)
-  }
-  return { options, loading }
+export interface FieldOptionsRuntime {
+  /** 当前选项列表；加载中 / 失败保持上次成功结果或空数组。 */
+  options: Ref<DataSourceOption[]>
+  /** 是否有 provider 请求在飞。 */
+  loading: Ref<boolean>
+  /** 最近一次 provider 调用的错误文案（中文硬编码）；无错误为 `undefined`。 */
+  error: Ref<string | undefined>
 }
 
-function onMountedLoad(
-  source: DataSourceSpec,
-  ctx: RendererContext,
-  options: Ref<DataSourceOption[]>,
-  loading: Ref<boolean>,
-): void {
-  if (source.kind !== 'provider') return
-  const providerId = source.providerId
-  if (typeof providerId !== 'string') return
-  void Promise.resolve().then(async () => {
-    const provider = ctx.services.providers?.[providerId]
-    if (!provider) {
-      // providerId 未声明属于 Schema 校验问题；运行时静默保持空选项
-      return
-    }
-    loading.value = true
-    const controller = new AbortController()
-    try {
-      const res = await provider(source.params ?? {}, JSON.parse(JSON.stringify(ctx.values)) as FormValues, controller.signal)
-      options.value = Array.isArray(res) ? (res as unknown as DataSourceOption[]) : []
-    } catch {
-      // 网络失败保持空选项；重试策略随联动任务定义
-    } finally {
-      loading.value = false
-    }
-  })
+/**
+ * 字段数据源解析：`static` 直接取选项；`provider` 读执行器的集中选项表
+ * （联动 reload / 失效清理由执行器编排）；无执行器的上下文（设计器画布）回退一次性空 refs。
+ */
+export function useFieldOptions(node: FieldNode): FieldOptionsState {
+  const ctx = useRendererContext()
+  const source = node.source
+  if (source?.kind === 'static') {
+    return { options: ref(source.options ?? []), loading: ref(false) }
+  }
+  if (source?.kind === 'provider') {
+    const entry = ctx.fieldOptions[node.id]
+    if (entry) return { options: entry.options, loading: entry.loading }
+  }
+  return { options: ref<DataSourceOption[]>([]), loading: ref(false) }
 }

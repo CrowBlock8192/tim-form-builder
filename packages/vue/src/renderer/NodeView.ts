@@ -19,7 +19,8 @@ export const NodeView = defineComponent({
       const renderer = view.value
       const node = props.node
       if (!renderer) return null
-      if (!ctx.showHidden && 'hidden' in node && node.hidden) return null
+      // 静态隐藏与联动隐藏（reactionHidden）都不渲染；值保留、校验跳过
+      if (!ctx.showHidden && (('hidden' in node && node.hidden === true) || ctx.reactionHidden.value.has(node.id))) return null
       return h('div', { class: 'fb-node' }, [h(renderer, { node })])
     }
   },

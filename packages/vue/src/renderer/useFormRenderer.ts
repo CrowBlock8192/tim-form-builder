@@ -15,6 +15,7 @@ import {
 } from '@tim/form-builder-core'
 import type { FormRendererEmits, FormRendererHandle, FormRendererProps } from './types.js'
 import { rendererKey, type RendererContext } from './context.js'
+import { useReactions } from './useReactions.js'
 
 /**
  * 渲染器运行时：值存储（受控/非受控）、默认值初始化、校验编排与上下文注入。
@@ -112,12 +113,19 @@ export function useFormRenderer(
 
   const setValue = (id: string, value: unknown, reason: ValueChangeReason = 'input'): void => {
     // 视图传入的是各 UI 库的受控值，协议形态为 JsonValue；非法值由字段视图自行约束
-    store[id] = value as FormValues[string]
+    // undefined 按删除处理（联动失效清理删键；视图清空同步受益）
+    if (value === undefined) delete store[id]
+    else store[id] = value as FormValues[string]
     emitUpdate()
     emit('change', { values: snapshot(), fieldId: id, reason })
     // 现场消除/刷新已有问题的字段，避免“改对了错误还在”
     if (issuesMap.value[id]?.length) void revalidateField(id)
   }
+
+  // 联动执行器：值与 Schema 的联动运行时（初始化轮在 fillDefaults 之后，条件可见默认值）
+  const reactions = useReactions({ schema: () => props.schema, values: store, setValue, services: props.services ?? {} })
+  // Schema 替换（引用比较即可，设计器替换整对象）：abort 在飞请求并重跑一轮
+  watch(() => props.schema, () => reactions.reset())
 
   /** 失焦校验：仅执行命中 blur 时机的规则（缺省时机规则一并命中），错误就地展示。 */
   const validateOnBlur = (id: string): void => {
@@ -138,6 +146,8 @@ export function useFormRenderer(
         list.push({ fieldId: field.id, code: ValidationCode.UploadFailed, message: '存在上传失败的文件，请重试或删除后再提交' })
       }
     }
+    // 运行时隐藏字段跳过校验（值保留语义）；静态隐藏已由 validateValues 过滤
+    list = list.filter((issue) => !reactions.reactionHidden.value.has(issue.fieldId))
     if (fieldIds?.length) {
       const only = new Set(fieldIds)
       list = list.filter((issue) => only.has(issue.fieldId))
@@ -169,6 +179,9 @@ export function useFormRenderer(
     views,
     issues,
     validateOnBlur,
+    reactionHidden: reactions.reactionHidden,
+    reactionDisabled: reactions.reactionDisabled,
+    fieldOptions: reactions.fieldOptions,
     uploadingFields,
     failedFields,
     markUploadStatus: (fieldId, counts) => {
