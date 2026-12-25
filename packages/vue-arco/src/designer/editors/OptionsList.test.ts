@@ -86,6 +86,19 @@ describe('选项列表三态编辑', () => {
     expect(source.options).toHaveLength(1)
   })
 
+  it('静态编辑器对非数组 options 不崩溃', async () => {
+    const bad = node({
+      source: { kind: 'static', options: { a: 1 } } as unknown as FieldNode['source'],
+      extensions: { dataSourceMode: 'static' } as FieldNode['extensions'],
+    })
+    const { wrapper, patch } = mountList(bad)
+    expect(wrapper.findAll('.fb-editor-row')).toHaveLength(0)
+
+    await wrapper.find('button.fb-editor-row__add').trigger('click')
+    const source = lastPatch(patch).source as { options: unknown[] }
+    expect(source.options).toHaveLength(1)
+  })
+
   it('非法模式回落静态', () => {
     const { wrapper } = mountList(staticNode([{ label: '甲', value: '1' }], { dataSourceMode: 'bogus' }))
     expect(wrapper.findAll('.fb-editor-row')).toHaveLength(1)

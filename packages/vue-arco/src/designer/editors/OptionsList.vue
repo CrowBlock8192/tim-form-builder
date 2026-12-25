@@ -27,6 +27,9 @@ const rows = computed<DataSourceOption[]>(() => {
   return source?.kind === 'static' ? (source.options ?? []) : []
 })
 
+/** 静态编辑只消费数组形态；非数组（JSON 透传产生）由 schema 校验报错，编辑器按空处理。 */
+const listRows = computed<DataSourceOption[]>(() => (Array.isArray(rows.value) ? rows.value : []))
+
 function setMode(next: DataSourceMode): void {
   props.patch({ extensions: { ...(props.node.extensions ?? {}), dataSourceMode: next } } as Partial<FormNode>)
 }
@@ -40,10 +43,10 @@ const commitJson = (v: unknown): void => {
   props.patch({ source: { kind: 'static', options: v } } as Partial<FormNode>)
 }
 
-const setLabel = (i: number, label: string) => write(rows.value.map((o, oi) => (oi === i ? { ...o, label } : o)))
-const setValue = (i: number, value: string) => write(rows.value.map((o, oi) => (oi === i ? { ...o, value } : o)))
-const add = () => write([...rows.value, { label: `选项${rows.value.length + 1}`, value: `option ${rows.value.length + 1}` }])
-const remove = (i: number) => write(rows.value.filter((_, oi) => oi !== i))
+const setLabel = (i: number, label: string) => write(listRows.value.map((o, oi) => (oi === i ? { ...o, label } : o)))
+const setValue = (i: number, value: string) => write(listRows.value.map((o, oi) => (oi === i ? { ...o, value } : o)))
+const add = () => write([...listRows.value, { label: `选项${listRows.value.length + 1}`, value: `option ${listRows.value.length + 1}` }])
+const remove = (i: number) => write(listRows.value.filter((_, oi) => oi !== i))
 </script>
 
 <template>
@@ -54,7 +57,7 @@ const remove = (i: number) => write(rows.value.filter((_, oi) => oi !== i))
   </a-radio-group>
   <!-- 静态数据 -->
   <template v-if="mode === 'static'">
-    <div v-for="(opt, i) in rows" :key="i" class="fb-editor-row">
+    <div v-for="(opt, i) in listRows" :key="i" class="fb-editor-row">
       <a-input :model-value="opt.label" placeholder="选项名" size="small" @update:model-value="(v: string) => setLabel(i, v)" />
       <a-input :model-value="String(opt.value)" placeholder="值" size="small" @update:model-value="(v: string) => setValue(i, v)" />
       <a-button size="mini" status="danger" type="outline" @click="remove(i)">
