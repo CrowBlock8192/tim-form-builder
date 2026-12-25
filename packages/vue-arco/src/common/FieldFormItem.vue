@@ -9,7 +9,7 @@ import { useFieldValue } from '@tim/form-builder-vue'
  */
 const props = defineProps<{ node: FieldNode }>()
 
-const { issues, designing, metas, validateOnBlur } = useFieldValue(props.node.id)
+const { issues, metas, validateOnBlur } = useFieldValue(props.node.id)
 const required = computed(() => resolveEffectiveRules(props.node).some((rule) => rule.required === true))
 const firstIssue = computed(() => issues.value[0])
 /** Arco a-form-item 无 error prop（消息来自其内部校验体系），核心校验的问题文案自绘展示。 */
@@ -22,11 +22,10 @@ const onFocusout = (e: FocusEvent) => {
   if (current instanceof HTMLElement && to instanceof Node && current.contains(to)) return
   validateOnBlur(props.node.id)
 }
-/** 设计画布 label 缺省时回落类型显示名（旧版渲染时兜底）；生产保持「无标签不显示」。 */
+/** label 缺省回落类型显示名（B10 修订：设计/生产一致兜底）；hideLabel 显式隐藏优先。 */
 const label = computed(() => {
   if (props.node.hideLabel) return undefined
-  if (props.node.label) return props.node.label
-  return designing === true ? metas[props.node.type]?.title : undefined
+  return props.node.label || metas[props.node.type]?.title
 })
 </script>
 
