@@ -168,3 +168,14 @@ describe('form 配置', () => {
     expect(validateSchema(schema([field('a')]))).toEqual([])
   })
 })
+
+describe('上传数字属性', () => {
+  it('limit/maxSizeMb/maxConcurrent 非数字报 ConfigInvalid', () => {
+    const issues = validateSchema(schema([{ kind: 'field', id: 'f', type: 'upload', props: { maxSizeMb: '10', limit: true } }]))
+    expect(issues.filter((i) => i.code === SchemaIssueCode.ConfigInvalid)).toHaveLength(2)
+  })
+
+  it('合法数字通过', () => {
+    expect(validateSchema(schema([{ kind: 'field', id: 'f', type: 'upload', props: { limit: 3, maxSizeMb: 10, maxConcurrent: 2 } }]))).toEqual([])
+  })
+})

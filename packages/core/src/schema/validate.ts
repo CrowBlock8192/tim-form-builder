@@ -65,6 +65,11 @@ const PROP_BOOLEANS: Record<string, readonly string[]> = {
   'upload': ['multiple', 'draggable'],
 }
 
+/** 数字 props：值必须为有限数字。 */
+const PROP_NUMBERS: Record<string, readonly string[]> = {
+  'upload': ['limit', 'maxSizeMb', 'maxConcurrent'],
+}
+
 const FORBIDDEN_KEYS = /^(__proto__|constructor|prototype)$/i
 const SECRET_KEYS = /token|authorization|secret|password/i
 const SCRIPT_PATTERN = /\bfunction\b|=>|\beval\b/
@@ -204,6 +209,9 @@ function validateProps(node: Record<string, unknown>, path: string, out: SchemaI
   }
   for (const key of PROP_BOOLEANS[type] ?? []) {
     if (props[key] !== undefined && typeof props[key] !== 'boolean') out.push(error(`${path}/props/${key}`, SchemaIssueCode.ConfigInvalid, `${type}.${key} 必须是布尔值`))
+  }
+  for (const key of PROP_NUMBERS[type] ?? []) {
+    if (props[key] !== undefined && (typeof props[key] !== 'number' || !Number.isFinite(props[key]))) out.push(error(`${path}/props/${key}`, SchemaIssueCode.ConfigInvalid, `${type}.${key} 必须是数字`))
   }
 }
 
