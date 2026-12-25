@@ -24,6 +24,8 @@ export interface RendererContext {
   designing?: boolean
   /** 每字段的问题列表（来自最近一次校验；字段无问题时缺省）。 */
   issues: ComputedRef<Record<string, ValidationIssue[]>>
+  /** 失焦校验：字段视图在焦点离开时调用，渲染器仅执行命中 blur 时机的规则。设计态画布不提供。 */
+  validateOnBlur?(id: string): void
   /** 上传运行时挂钩：进行中的字段集合（上传任务实现，渲染器只读）。 */
   uploadingFields: Ref<Set<string>>
   markUploading(fieldId: string, uploading: boolean): void

@@ -22,6 +22,14 @@
   margin-bottom: 0;
 }
 
+/* 核心校验的问题文案（Arco a-form-item 无 error prop，消息由本包自绘展示） */
+.fb-form-item__message {
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgb(var(--danger-6));
+  margin-top: 2px;
+}
+
 
 /* ---------- 设计器容器 ---------- */
 

@@ -9,9 +9,19 @@ import { useFieldValue } from '@tim/form-builder-vue'
  */
 const props = defineProps<{ node: FieldNode }>()
 
-const { issues, designing, metas } = useFieldValue(props.node.id)
+const { issues, designing, metas, validateOnBlur } = useFieldValue(props.node.id)
 const required = computed(() => resolveEffectiveRules(props.node).some((rule) => rule.required === true))
 const firstIssue = computed(() => issues.value[0])
+/** Arco a-form-item 无 error prop（消息来自其内部校验体系），核心校验的问题文案自绘展示。 */
+const errorMessage = computed(() => firstIssue.value?.message ?? '')
+/** 失焦触发校验；控件内部焦点移动（如点击清除按钮）不触发。 */
+const onFocusout = (e: FocusEvent) => {
+  if (!validateOnBlur) return
+  const current = e.currentTarget
+  const to = e.relatedTarget
+  if (current instanceof HTMLElement && to instanceof Node && current.contains(to)) return
+  validateOnBlur(props.node.id)
+}
 /** 设计画布 label 缺省时回落类型显示名（旧版渲染时兜底）；生产保持「无标签不显示」。 */
 const label = computed(() => {
   if (props.node.hideLabel) return undefined
@@ -30,8 +40,9 @@ const label = computed(() => {
     :tooltip="node.tooltip"
     :required="required"
     :validate-status="firstIssue ? 'error' : undefined"
-    :error="firstIssue?.message"
+    @focusout="onFocusout"
   >
     <slot />
+    <div v-if="errorMessage" class="fb-form-item__message">{{ errorMessage }}</div>
   </a-form-item>
 </template>
