@@ -90,70 +90,74 @@ function removeRegion(i: number): void {
       </a-select>
     </a-form-item>
     <a-form-item label="列管理">
-      <div
-        v-for="(region, i) in node.regions"
-        :key="region.id"
-        class="fb-editor-row"
-      >
-        <span class="fb-editor-row__label">列 {{ i + 1 }}</span>
-        <a-input-number
-          size="small"
-          :model-value="region.span ?? 24"
-          :min="1"
-          :max="24"
-          @change="(v: unknown) => setSpan(i, v)"
-        />
-        <a-button
-          size="mini"
-          status="danger"
-          :disabled="node.regions.length <= 1"
-          @click="removeRegion(i)"
-          >删</a-button
+      <div class="flex flex-col">
+        <div
+          v-for="(region, i) in node.regions"
+          :key="region.id"
+          class="fb-editor-row"
+        >
+          <span class="fb-editor-row__label">列 {{ i + 1 }}</span>
+          <a-input-number
+            size="small"
+            :model-value="region.span ?? 24"
+            :min="1"
+            :max="24"
+            @change="(v: unknown) => setSpan(i, v)"
+          />
+          <a-button
+            size="mini"
+            status="danger"
+            :disabled="node.regions.length <= 1"
+            @click="removeRegion(i)"
+            >删</a-button
+          >
+        </div>
+        <a-button size="mini" long class="fb-editor-row__add" @click="addColumn"
+          >添加列（占满剩余宽度）</a-button
         >
       </div>
-      <a-button size="mini" long class="fb-editor-row__add" @click="addColumn"
-        >添加列（占满剩余宽度）</a-button
-      >
     </a-form-item>
   </template>
 
   <template v-else-if="node.type === 'tab'">
     <a-form-item label="页签管理">
-      <div
-        v-for="(region, i) in node.regions"
-        :key="region.id"
-        class="fb-editor-row"
-      >
-        <a-input
-          size="small"
-          :model-value="region.label"
-          @change="(v: string) => setLabel(i, v)"
-        />
+      <div class="flex flex-col">
+        <div
+          v-for="(region, i) in node.regions"
+          :key="region.id"
+          class="fb-editor-row"
+        >
+          <a-input
+            size="small"
+            :model-value="region.label"
+            @change="(v: string) => setLabel(i, v)"
+          />
+          <a-button
+            size="mini"
+            status="danger"
+            :disabled="node.regions.length <= 1"
+            @click="removeRegion(i)"
+            >删</a-button
+          >
+        </div>
         <a-button
           size="mini"
-          status="danger"
-          :disabled="node.regions.length <= 1"
-          @click="removeRegion(i)"
-          >删</a-button
+          long
+          class="fb-editor-row__add"
+          @click="
+            setRegions([
+              ...node.regions,
+              {
+                id: `${node.id}-r${node.regions.length}`,
+                label: `Tab ${node.regions.length + 1}`,
+                nodes: [],
+              },
+            ] as LayoutNode['regions'])
+          "
         >
+          添加页签
+        </a-button>
       </div>
-      <a-button
-        size="mini"
-        long
-        class="fb-editor-row__add"
-        @click="
-          setRegions([
-            ...node.regions,
-            {
-              id: `${node.id}-r${node.regions.length}`,
-              label: `Tab ${node.regions.length + 1}`,
-              nodes: [],
-            },
-          ] as LayoutNode['regions'])
-        "
-      >
-        添加页签
-      </a-button>
     </a-form-item>
   </template>
 </template>
