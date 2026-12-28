@@ -17,7 +17,7 @@ const CASES = [
 describe('migrateSchema 黄金样例', () => {
   for (const { name, legacy, golden, warnings } of CASES) {
     it(`${name}：schema 精确匹配、warnings 序列一致、迁移幂等`, () => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- 顶层 _expected 为断言数据，比较前剥离
+      // 顶层 _expected 为断言数据，比较前剥离（解构丢弃即不参与比较）
       const { _expected, ...expected } = golden
 
       const result = migrateSchema(legacy)

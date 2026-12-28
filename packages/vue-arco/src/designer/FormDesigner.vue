@@ -13,7 +13,7 @@ import { designerCanvasKey } from './context.js'
 import WidgetsPanel from './WidgetsPanel.vue'
 import DesignerCanvas from './DesignerCanvas.vue'
 import AttributePanel from './AttributePanel.vue'
-import Toolbar from './Toolbar.vue'
+import Toolbar from './DesignToolbar.vue'
 
 /**
  * `FormDesigner`（Arco 默认组合）：控件面板 + 设计画布 + 属性面板 + 工具栏。
