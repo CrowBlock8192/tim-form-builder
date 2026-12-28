@@ -39,7 +39,15 @@ pnpm release     # 构建 + 发布（发布前需本机 npm 登录）
 
 ## 本地运行示例
 
-示例工程 `examples/vue-arco` 按真实接入方式消费各包构建产物（走包入口解析，不做工作区别名），运行前需先构建：
+示例工程 `examples/vue-arco` 有两种运行方式。
+
+**日常迭代（源码热更）**：工作区包别名到源码入口，改 `packages/**` 即刻 HMR，无需先构建：
+
+```bash
+pnpm --filter @tim/example-vue-arco dev:src
+```
+
+**消费验证（真实产物）**：按真实接入方式走包入口解析 `dist/`，与安装后的真实消费一致，运行前需先构建：
 
 ```bash
 pnpm install
