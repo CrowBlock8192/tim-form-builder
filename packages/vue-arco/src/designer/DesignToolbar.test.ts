@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import type { FormSchema } from '@tim/form-builder-vue'
-import Toolbar from './Toolbar.vue'
+import Toolbar from './DesignToolbar.vue'
 
 const schema = { schemaVersion: 1 as const, form: { layout: 'vertical', size: 'medium', labelAlign: 'left' }, nodes: [] } as FormSchema
 
