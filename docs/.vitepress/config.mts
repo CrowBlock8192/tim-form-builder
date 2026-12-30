@@ -25,6 +25,7 @@ export default defineConfig({
   description: '表单设计器与渲染器 npm 工程（Vue 3 + Arco Design 首发 monorepo）',
   base,
   ignoreDeadLinks: false,
+  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }]],
   // 内部工作文档（迁移计划/AI 提示词/工作记录/分析资料与 fixtures）不作为站点页面发布
   srcExclude: ['plan/**', 'prompt/**', 'superpowers/**', 'analyze/**'],
   lastUpdated: true,
