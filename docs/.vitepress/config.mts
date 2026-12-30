@@ -1,4 +1,9 @@
+import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vitepress'
+
+// 工作区包源码入口（demo 免构建直连：改 packages/** 即刻热更，与 examples 的 dev:src 同款思路）
+const pkg = (name: string, entry = 'src/index.ts') =>
+  fileURLToPath(new URL(`../../packages/${name}/${entry}`, import.meta.url))
 
 // 部署到子路径时设置环境变量，如：DOCS_BASE=form-docs pnpm docs:build
 // 规范化：'form-docs' / '/form-docs' / '/form-docs/' 统一为 '/form-docs/'；不设置则默认根路径 /
@@ -27,6 +32,10 @@ export default defineConfig({
   themeConfig: {
     nav: [{ text: '首页', link: '/' }],
 
+    sidebar: {
+      '/guide/': [{ text: '开始', items: [{ text: '快速上手', link: '/guide/quickstart' }] }],
+    },
+
     outline: [2, 3],
     footer: {
       message: '基于 <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT 许可</a>发布',
@@ -52,6 +61,38 @@ export default defineConfig({
           },
         },
       },
+    },
+  },
+
+  vite: {
+    // sass 2.x 已移除 legacy render() API，vitepress 内置 vite 5.4 默认走 legacy，须显式切现代 API
+    css: { preprocessorOptions: { scss: { api: 'modern' } } },
+    resolve: {
+      alias: [
+        // 样式子路径单列：/style.css 仅存在于产物；源码侧样式是 scss/css，由 docs 的 vite 现场编译。
+        // 裸名用正则锚定全等，避免前缀误吞样式子路径。
+        { find: '@tim-form/form-builder/style.css', replacement: pkg('form-builder', 'src/style.css') },
+        { find: '@tim-form/form-builder-vue-arco/style.css', replacement: pkg('vue-arco', 'src/style.scss') },
+        { find: /^@tim-form\/form-builder$/, replacement: pkg('form-builder') },
+        { find: /^@tim-form\/form-builder-vue-arco$/, replacement: pkg('vue-arco') },
+        { find: /^@tim-form\/form-builder-vue$/, replacement: pkg('vue') },
+        { find: /^@tim-form\/form-builder-core$/, replacement: pkg('core') },
+      ],
+      // 防 vue / arco 双实例（docs 外壳与 demo 组件各有一份解析上下文）
+      dedupe: ['vue', '@arco-design/web-vue'],
+    },
+    // 允许 dev server 读取仓库根下的包源码；端口避开示例工程的 5173
+    server: { fs: { allow: [fileURLToPath(new URL('../..', import.meta.url))] }, port: 5274 },
+    // SSG pass 保险丝：强制进 bundle，避免 Node 侧解析 workspace 链接包的 peer 出问题
+    ssr: {
+      noExternal: [
+        '@tim-form/form-builder',
+        '@tim-form/form-builder-vue',
+        '@tim-form/form-builder-vue-arco',
+        '@tim-form/form-builder-core',
+        'vue',
+        '@arco-design/web-vue',
+      ],
     },
   },
 })
