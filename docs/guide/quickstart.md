@@ -8,7 +8,7 @@
 pnpm add @tim-form/form-builder
 ```
 
-peer 依赖 `vue`（>=3.3 <4）与 `@arco-design/web-vue`（>=2.59 <3）需由宿主工程提供，详见「安装」页。
+peer 依赖 `vue`（>=3.3 <4）与 `@arco-design/web-vue`（>=2.59 <3）需由宿主工程提供，详见[安装](./installation)。
 
 ## 注册
 

@@ -30,10 +30,22 @@ export default defineConfig({
   lastUpdated: true,
 
   themeConfig: {
-    nav: [{ text: '首页', link: '/' }],
+    nav: [
+      { text: '首页', link: '/' },
+      { text: '使用指南', link: '/guide/introduction' },
+    ],
 
     sidebar: {
-      '/guide/': [{ text: '开始', items: [{ text: '快速上手', link: '/guide/quickstart' }] }],
+      '/guide/': [
+        {
+          text: '开始',
+          items: [
+            { text: '简介', link: '/guide/introduction' },
+            { text: '安装', link: '/guide/installation' },
+            { text: '快速上手', link: '/guide/quickstart' },
+          ],
+        },
+      ],
     },
 
     outline: [2, 3],

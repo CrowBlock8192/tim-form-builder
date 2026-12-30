@@ -4,6 +4,10 @@ layout: home
 hero:
   name: TIM FormBuilder
   tagline: 表单设计器与渲染器——设计、渲染、校验、联动一体的 Vue 3 表单方案
+  actions:
+    - theme: brand
+      text: 使用指南
+      link: /guide/introduction
 
 features:
   - icon: 🧩
