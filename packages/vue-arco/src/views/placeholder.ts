@@ -1,6 +1,6 @@
 import { computed, type ComputedRef } from 'vue'
-import type { FieldNode } from '@tim/form-builder-core'
-import { useRendererContext } from '@tim/form-builder-vue'
+import type { FieldNode } from '@tim-form/form-builder-core'
+import { useRendererContext } from '@tim-form/form-builder-vue'
 
 /**
  * 字段占位提示解析：`props.placeholder` 已配置时优先；

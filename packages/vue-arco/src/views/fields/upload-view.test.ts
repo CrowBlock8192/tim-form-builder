@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { computed, defineComponent, h, provide, reactive, ref } from 'vue'
 import { mount } from '@vue/test-utils'
-import { rendererKey, useFormRenderer, type FieldNode, type FormRendererEmits, type FormRendererProps, type FormSchema, type RendererContext, type UploadedFile } from '@tim/form-builder-vue'
+import { rendererKey, useFormRenderer, type FieldNode, type FormRendererEmits, type FormRendererProps, type FormSchema, type RendererContext, type UploadedFile } from '@tim-form/form-builder-vue'
 import { arcoAdapter } from '../../adapter.js'
 import UploadView from './upload-view.vue'
 
@@ -23,7 +23,7 @@ const deferred = (): Deferred => {
   return { p, resolve, reject }
 }
 
-let handle: import('@tim/form-builder-vue').FormRendererHandle | undefined
+let handle: import('@tim-form/form-builder-vue').FormRendererHandle | undefined
 const Host = defineComponent({
   props: { node: { type: Object, required: true }, services: { type: Object, default: () => ({}) } },
   emits: ['update:modelValue', 'change', 'uploading-change', 'issues-change'],
@@ -38,7 +38,7 @@ const Host = defineComponent({
 const mountView = (services: Record<string, unknown> = {}) => {
   const deferreds: Deferred[] = []
   const full = {
-    upload: (f: File, ctx: import('@tim/form-builder-vue').UploadContext): Promise<UploadedFile> => {
+    upload: (f: File, ctx: import('@tim-form/form-builder-vue').UploadContext): Promise<UploadedFile> => {
       const d = deferred()
       deferreds.push(d)
       return d.p

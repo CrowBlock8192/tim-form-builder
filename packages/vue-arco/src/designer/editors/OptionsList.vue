@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { IconMinus } from '@arco-design/web-vue/es/icon'
-import type { DataSourceOption, FieldNode, FormNode } from '@tim/form-builder-vue'
+import type { DataSourceOption, FieldNode, FormNode } from '@tim-form/form-builder-vue'
 import JsonArea from './JsonArea.vue'
 
 /**

@@ -778,7 +778,7 @@
       <!-- 1 -->
       <h2 id="s1">1. 目标与范围</h2>
 
-      <p>在 <code>E:\Npm Public\tim-form-builder</code> 建立可维护的 npm 组件工程。首发 Vue 3 + Arco Design，包含设计器、渲染器和上传。复杂联动预留协议与注册位置，由独立任务实现。业务项目通过 <code>@tim/form-builder</code> 使用组件。后续支持 Vue 3 + Element Plus 和 React + Ant Design。</p>
+      <p>在 <code>E:\Npm Public\tim-form-builder</code> 建立可维护的 npm 组件工程。首发 Vue 3 + Arco Design，包含设计器、渲染器和上传。复杂联动预留协议与注册位置，由独立任务实现。业务项目通过 <code>@tim-form/form-builder</code> 使用组件。后续支持 Vue 3 + Element Plus 和 React + Ant Design。</p>
 
       <p>本步骤确定包边界、代码归属、运行时依赖和迁移顺序。步骤 04 负责构建、导出映射和类型产物的具体配置，步骤 05 负责适配验证。</p>
 
@@ -798,7 +798,7 @@
 
       <h3 id="s3-1">3.1 包边界</h3>
 
-      <p>建议使用工作区管理源码，按功能边界拆成以下包。包名为拟议值，主入口已确定为 <code>@tim/form-builder</code>。 <span class="badge">已确认</span></p>
+      <p>建议使用工作区管理源码，按功能边界拆成以下包。包名为拟议值，主入口已确定为 <code>@tim-form/form-builder</code>。 <span class="badge">已确认</span></p>
 
       <div class="table-wrap">
         <table class="package-table">
@@ -811,22 +811,22 @@
           </thead>
           <tbody>
             <tr>
-              <td><code>@tim/form-builder-core</code></td>
+              <td><code>@tim-form/form-builder-core</code></td>
               <td>Schema 类型、结构检查、迁移、规则语义、联动执行模型、注册元数据</td>
               <td>不依赖框架和 UI</td>
             </tr>
             <tr>
-              <td><code>@tim/form-builder-vue</code></td>
+              <td><code>@tim-form/form-builder-vue</code></td>
               <td>Vue 设计器、渲染器、状态桥接、视图注册接口</td>
               <td>core、Vue</td>
             </tr>
             <tr>
-              <td><code>@tim/form-builder-vue-arco</code></td>
+              <td><code>@tim-form/form-builder-vue-arco</code></td>
               <td>Arco 字段和布局适配、属性编辑控件、上传视图、样式</td>
               <td>core、Vue 集成接口、Vue、Arco</td>
             </tr>
             <tr>
-              <td><code class="primary">@tim/form-builder</code></td>
+              <td><code class="primary">@tim-form/form-builder</code></td>
               <td>首发便捷入口，组合 Vue 视图和 Arco 适配器，导出常用组件与类型</td>
               <td>Vue 集成包、Arco 适配包</td>
             </tr>
@@ -876,13 +876,13 @@
             <!-- 节点：主入口 -->
             <g class="node accent">
               <rect x="360" y="20" width="240" height="52" rx="10"></rect>
-              <text x="480" y="46">@tim/form-builder（主入口）</text>
+              <text x="480" y="46">@tim-form/form-builder（主入口）</text>
             </g>
 
             <!-- 节点：Vue 集成 / Arco 适配 -->
             <g class="node">
               <rect x="150" y="130" width="200" height="52" rx="10"></rect>
-              <text x="250" y="156">@tim/form-builder-vue</text>
+              <text x="250" y="156">@tim-form/form-builder-vue</text>
             </g>
             <g class="node">
               <rect x="610" y="130" width="200" height="52" rx="10"></rect>
@@ -1061,8 +1061,8 @@
 
       <div class="code-block">
         <div class="code-head"><span>主入口导入示例</span><span class="lang">ts</span></div>
-        <pre><code>import { FormDesigner, FormRenderer } from '@tim/form-builder'
-import type { FormSchema, FormValues } from '@tim/form-builder'</code></pre>
+        <pre><code>import { FormDesigner, FormRenderer } from '@tim-form/form-builder'
+import type { FormSchema, FormValues } from '@tim-form/form-builder'</code></pre>
       </div>
 
       <p>组件通过 <code>update:schema</code> 和 <code>update:modelValue</code> 传递变更。上传和数据源通过 <code>FormServices</code> 注入。框架视图注册允许替换单个字段组件，重复注册需明确指定覆盖。核心 Schema 只保存可序列化配置。</p>

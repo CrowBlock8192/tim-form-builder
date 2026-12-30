@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { LayoutNode } from '@tim/form-builder-vue'
+import type { LayoutNode } from '@tim-form/form-builder-vue'
 import RegionDrop from './RegionDrop.vue'
 
 /** 栅格布局的设计器视图：每列一个可拖入区域（渲染全部子节点）。 */

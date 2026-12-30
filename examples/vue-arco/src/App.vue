@@ -11,7 +11,7 @@ import {
   type FormSchema,
   type FormValues,
   type ValidationResult,
-} from '@tim/form-builder'
+} from '@tim-form/form-builder'
 import migratedFixture from '../../../docs/analyze/fixtures/migrated/legacy-flat-14-fields.migrated.json'
 
 // 旧 Schema 迁移样例（含 upload 节点，用于演示服务未注入的契约行为）
@@ -34,7 +34,7 @@ const activeTab = ref('designer')
 
 <template>
   <main class="example">
-    <h1>@tim/form-builder 消费示例（Vue 3 + Arco）</h1>
+    <h1>@tim-form/form-builder 消费示例（Vue 3 + Arco）</h1>
     <p>
       适配器：{{ arcoAdapter.name }}（命名空间 {{ ARCO_NAMESPACE }}），已注册视图：
       {{ Object.keys(arcoAdapter.views ?? {}).length }}

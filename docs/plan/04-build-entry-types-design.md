@@ -4,7 +4,7 @@
 
 ## 1. 目标与范围
 
-为四个包制定可复现的 ESM 构建、TypeScript 声明、CSS、依赖与导出方案。消费者通过 `@tim/form-builder` 使用 Vue 3 + Arco 设计器和渲染器，也可单独使用核心及适配包。
+为四个包制定可复现的 ESM 构建、TypeScript 声明、CSS、依赖与导出方案。消费者通过 `@tim-form/form-builder` 使用 Vue 3 + Arco 设计器和渲染器，也可单独使用核心及适配包。
 
 本步骤覆盖工程配置与消费产物设计。步骤 06 负责自动化质量门禁，步骤 07 负责发布流程。当前仅编写设计。
 
@@ -40,7 +40,7 @@ packages/form-builder/dist/  主入口与样式入口
 
 ```json
 {
-  "name": "@tim/form-builder",
+  "name": "@tim-form/form-builder",
   "type": "module",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -52,12 +52,12 @@ packages/form-builder/dist/  主入口与样式入口
 }
 ```
 
-主包导出 `FormDesigner`、`FormRenderer` 及常用类型和协议函数。使用方显式引入 `@tim/form-builder/style.css`，并按 Arco 的接入要求加载其样式。核心包从 `@tim/form-builder-core` 导入纯协议函数。Vue 和 Arco 包分别提供高级组合入口。各包的公开导出由入口文件统一维护。
+主包导出 `FormDesigner`、`FormRenderer` 及常用类型和协议函数。使用方显式引入 `@tim-form/form-builder/style.css`，并按 Arco 的接入要求加载其样式。核心包从 `@tim-form/form-builder-core` 导入纯协议函数。Vue 和 Arco 包分别提供高级组合入口。各包的公开导出由入口文件统一维护。
 
 ```ts
-import { FormDesigner, FormRenderer } from '@tim/form-builder'
-import type { FormSchema, FormValues } from '@tim/form-builder'
-import '@tim/form-builder/style.css'
+import { FormDesigner, FormRenderer } from '@tim-form/form-builder'
+import type { FormSchema, FormValues } from '@tim-form/form-builder'
+import '@tim-form/form-builder/style.css'
 ```
 
 CSS 汇总时确保主包实际产出 `dist/style.css`，并检查依赖适配器样式的引用顺序。Vue 与 Arco 组件显式导入，避免依赖宿主自动导入插件。默认组件注入 Arco 适配器，公共入口禁止引用未导出的源码路径。
@@ -132,7 +132,7 @@ Vue 声明生成可能暴露未导出的内部类型，需通过公共类型入�
 
 ## 10. 审阅确认
 
-1. 已接受主包显式引入统一 CSS，使用 `@tim/form-builder/style.css`。
+1. 已接受主包显式引入统一 CSS，使用 `@tim-form/form-builder/style.css`。
 2. 已接受首发提供根入口和 `style.css`，高级入口通过独立包提供。
 3. 已接受从业务使用版本开始验证 Vue 和 Arco 的 peer 范围，最终支持范围依据验证结果公布。
 
@@ -143,8 +143,8 @@ Vue 声明生成可能暴露未导出的内部类型，需通过公共类型入�
 | A1 | 工具链：Vite 8（rolldown 内核）+ `@vitejs/plugin-vue` + `vite-plugin-dts`（unplugin-dts 引擎，`bundleTypes` 依赖 `@microsoft/api-extractor`）+ `vue-tsc` | 版本锁定在根 `package.json`；pnpm 脚本运行时根 `node_modules/.bin` 在 PATH，各包无需重复声明构建工具依赖 |
 | A2 | 四包统一 `build: vite build`：单文件 ESM（`formats: ['es']`，产物 `dist/index.js`）、`minify: false`、`sourcemap: true`、`target: es2020` | 替换步骤 03 的 `tsc` 直出临时方案（决议 A8 的兑现） |
 | A3 | 声明打包：`vite-plugin-dts` `bundleTypes: true` 输出合并后的 `dist/index.d.ts`；`tsconfig.build.json` 改为 `emitDeclarationOnly` | 与 `@tim-tunnel/core` 产物形态一致；合并声明不暴露内部文件路径 |
-| A4 | 外部化：`vue`、`@arco-design/web-vue`、`@tim/form-builder-*` 一律以正则外部化，不打包进产物 | 验证结果：core 产物零导入；vue-arco 仅引 `@tim/form-builder-vue`；无重复 Vue |
-| A5 | 样式入口：Vite 库模式 CSS 入口 + `cssCodeSplit: true` 产出 `dist/style.css`（vue-arco 与主包）；主包经 `@import "@tim/form-builder-vue-arco/style.css"` 汇总，Vite 沿 exports 路径内联 | 消费方仍只需 `@tim/form-builder/style.css`；样式实现随源码迁移阶段拆分进各包 |
+| A4 | 外部化：`vue`、`@arco-design/web-vue`、`@tim-form/form-builder-*` 一律以正则外部化，不打包进产物 | 验证结果：core 产物零导入；vue-arco 仅引 `@tim-form/form-builder-vue`；无重复 Vue |
+| A5 | 样式入口：Vite 库模式 CSS 入口 + `cssCodeSplit: true` 产出 `dist/style.css`（vue-arco 与主包）；主包经 `@import "@tim-form/form-builder-vue-arco/style.css"` 汇总，Vite 沿 exports 路径内联 | 消费方仍只需 `@tim-form/form-builder/style.css`；样式实现随源码迁移阶段拆分进各包 |
 | A6 | CSS 入口与声明打包的坑：unplugin-dts 会为 CSS 入口写一个空 `style.d.ts` 并据此跳过该入口的声明打包；用 `beforeWriteFile` 拦截会使跳过失效，api-extractor 报"mainEntryPointFilePath 不存在"。改为 `afterBuild` 清理 `dist/style.d.ts` | 曾致构建失败；两种钩子行为已核实 unplugin-dts 1.1.2 源码 |
 | A7 | `typecheck`：vue / vue-arco / example 用 `vue-tsc --noEmit`，core / form-builder 用 `tsc --noEmit` | vue-tsc 覆盖 SFC；主包为纯 TS 转发无需 vue-tsc |
 | A8 | 消费示例 `examples/vue-arco`：独立 `tsconfig.json`（不继承根 base，避免 paths 指向源码），强制经 `exports` 解析各包 `dist`；示例自身 `vite build` + `vue-tsc` 作为可消费性验证 | 示例验证：公共入口导入组件导出、类型、`style.css`；构建产物含 Arco 样式（约 397 KB）证明链路完整 |

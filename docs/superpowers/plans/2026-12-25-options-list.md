@@ -17,7 +17,7 @@
 - 交互文案照抄旧版：`静态数据` `JSON数据` `接口数据` `增加可选值` `远程请求开发中` `可选项` `选项名` `值`。
 - TS strict；包 lib 为 ES2020——不得使用 `Array.prototype.at()`。
 - 测试环境：Arco 全量组件经 `src/test-setup.ts` 的 `config.global.plugins = [ArcoVue]` 注册；新测试文件放 `src/designer/editors/`（vitest include `src/**/*.test.ts`）。
-- 测试命令从仓库根执行：`pnpm exec vitest run --project vue-arco src/designer/editors`；类型检查：`pnpm --filter @tim/form-builder-vue-arco typecheck`。
+- 测试命令从仓库根执行：`pnpm exec vitest run --project vue-arco src/designer/editors`；类型检查：`pnpm --filter @tim-form/form-builder-vue-arco typecheck`。
 - 提交规范：`<type>(<scope>): <中文 subject ≤72 字，无句号>`，scope 用 `designer`。
 
 ## Review Focus
@@ -49,7 +49,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import OptionsList from './OptionsList.vue'
-import type { FieldNode } from '@tim/form-builder-vue'
+import type { FieldNode } from '@tim-form/form-builder-vue'
 
 const node = (extra: Partial<FieldNode> = {}): FieldNode =>
   ({ kind: 'field', id: 'a', type: 'radio', label: '单选', ...extra }) as FieldNode
@@ -128,7 +128,7 @@ const commitJson = (v: unknown): void => props.patch({ source: { kind: 'static',
 
 Run: `pnpm exec vitest run --project vue-arco src/designer/editors` → PASS（7 用例）
 Run: `rg -c "可选项" packages/vue-arco/src/designer/editors/FieldPropsEditor.vue` → 3；`rg -c "选项列表" …FieldPropsEditor.vue` → 0
-Run: `pnpm --filter @tim/form-builder-vue-arco typecheck` → 无错误
+Run: `pnpm --filter @tim-form/form-builder-vue-arco typecheck` → 无错误
 
 - [ ] **Step 6: 提交**
 
@@ -188,7 +188,7 @@ const remoteMode = computed(() => (props.node.extensions as Record<string, unkno
 - [ ] **Step 4: 跑测试与类型检查通过**
 
 Run: `pnpm exec vitest run --project vue-arco src/designer/editors` → PASS（Task 1 + Task 2 全部用例）
-Run: `pnpm --filter @tim/form-builder-vue-arco typecheck` → 无错误
+Run: `pnpm --filter @tim-form/form-builder-vue-arco typecheck` → 无错误
 
 - [ ] **Step 5: 提交**
 

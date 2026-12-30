@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, inject, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
-import type { FieldNode, FormSchema } from '@tim/form-builder-core'
+import type { FieldNode, FormSchema } from '@tim-form/form-builder-core'
 import { rendererKey, type RendererContext } from './context.js'
 import { useFormRenderer } from './useFormRenderer.js'
 import type { FormRendererEmits, FormRendererProps } from './types.js'

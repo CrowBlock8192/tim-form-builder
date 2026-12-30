@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import FormRenderer from './FormRenderer.vue'
-import type { FieldNode, FormSchema } from '@tim/form-builder-vue'
+import type { FieldNode, FormSchema } from '@tim-form/form-builder-vue'
 
 const schema = (field: Partial<FieldNode>): FormSchema =>
   ({

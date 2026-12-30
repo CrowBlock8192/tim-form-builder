@@ -1,11 +1,11 @@
-# @tim/form-builder-core
+# @tim-form/form-builder-core
 
 表单协议核心：Schema 类型、结构校验、旧格式迁移、规则语义与注册元数据（框架无关，纯 TypeScript，无 UI 依赖）。
 
 ## 安装
 
 ```bash
-pnpm add @tim/form-builder-core
+pnpm add @tim-form/form-builder-core
 ```
 
 无 peer 依赖；Node.js >= 20。

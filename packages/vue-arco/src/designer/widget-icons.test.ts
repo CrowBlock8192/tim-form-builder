@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { builtinTypes } from '@tim/form-builder-vue'
+import { builtinTypes } from '@tim-form/form-builder-vue'
 import { IconCalendar, IconEdit, IconNav } from '@arco-design/web-vue/es/icon'
 import { widgetIcon } from './widget-icons.js'
 

@@ -17,9 +17,9 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "paths": {
-      "@tim/form-builder-core": ["./packages/core/src/index.ts"],
-      "@tim/form-builder-vue": ["./packages/vue/src/index.ts"],
-      "@tim/form-builder-vue-arco": ["./packages/vue-arco/src/index.ts"]
+      "@tim-form/form-builder-core": ["./packages/core/src/index.ts"],
+      "@tim-form/form-builder-vue": ["./packages/vue/src/index.ts"],
+      "@tim-form/form-builder-vue-arco": ["./packages/vue-arco/src/index.ts"]
     }
   }
 }

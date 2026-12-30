@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import draggable from 'vuedraggable'
-import type { FormNode, FormSchema } from '@tim/form-builder-vue'
+import type { FormNode, FormSchema } from '@tim-form/form-builder-vue'
 import { useDesignerCanvas } from './context.js'
 import DesignerNode from './DesignerNode.vue'
 

@@ -53,7 +53,7 @@ schema 已冻结联动协议（`packages/core/src/schema/types.ts:102-116`：`Re
 
 ## 约束
 
-- 包分层：执行器放 `packages/vue/src/renderer/`（与 `useUploadField` 同模式），禁止 import `@tim/form-builder-vue-arco` 或任何 Arco 组件；协议类型不动（`ReactionSpec` 已冻结）。
+- 包分层：执行器放 `packages/vue/src/renderer/`（与 `useUploadField` 同模式），禁止 import `@tim-form/form-builder-vue-arco` 或任何 Arco 组件；协议类型不动（`ReactionSpec` 已冻结）。
 - TS strict；包 lib ES2020——不得使用 `Array.prototype.at()`。
 - 测试：vitest + happy-dom + @vue/test-utils；执行器测试参照 `useUploadField.test.ts` 的 Outer provide / Inner inject 宿主模式，deferred 工厂控制 provider 时序。
 - 提交规范：`<type>(<scope>): <中文 subject ≤72 字，无句号>`；scope 按包用 `core` / `vue` / `vue-arco`。

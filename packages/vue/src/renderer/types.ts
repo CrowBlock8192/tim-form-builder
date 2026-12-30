@@ -1,4 +1,4 @@
-import type { FormSchema, FormServices, FormValues, ValidationIssue, ValidationResult, ValueChange } from '@tim/form-builder-core'
+import type { FormSchema, FormServices, FormValues, ValidationIssue, ValidationResult, ValueChange } from '@tim-form/form-builder-core'
 
 /** 渲染器 Props。契约：docs/analyze/form-builder-api-contract.md §2。 */
 export interface FormRendererProps {

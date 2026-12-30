@@ -1,5 +1,5 @@
 import { ref, watch, type Ref } from 'vue'
-import type { FieldNode, UploadedFile, UploadItem } from '@tim/form-builder-core'
+import type { FieldNode, UploadedFile, UploadItem } from '@tim-form/form-builder-core'
 import { useFieldValue } from './context.js'
 
 /** 内部条目：契约 UploadItem + 任务载体；不出渲染器包。`raw` 仅有任务条目携带（回显条目为既有值）。 */

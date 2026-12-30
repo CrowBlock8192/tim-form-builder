@@ -115,8 +115,8 @@
 |---|---|---|
 | V1 | 在 Vite 4.3.9 + Vue 3.3.13 + Arco 2.59.0 的最小工程中安装打包产物 | 设计器与渲染器可挂载，无 `Failed to resolve component` 警告 |
 | V2 | 宿主保留自动导入插件时，包内显式导入的 Arco 组件与宿主为同一实例 | `Table.setup` 补丁等宿主逻辑不受影响；无重复 Vue/Arco 被打包 |
-| V3 | 类型解析 | `import type { FormSchema } from '@tim/form-builder'` 在 TS 工程（含 TS 5.x/6.x）可解析 |
-| V4 | 样式 | 引入 `@tim/form-builder/style.css` 后，在宿主主题（红色主色）下渲染正常；不依赖 Tailwind |
+| V3 | 类型解析 | `import type { FormSchema } from '@tim-form/form-builder'` 在 TS 工程（含 TS 5.x/6.x）可解析 |
+| V4 | 样式 | 引入 `@tim-form/form-builder/style.css` 后，在宿主主题（红色主色）下渲染正常；不依赖 Tailwind |
 | V5 | 移动 WebView | 渲染器在 iOS WKWebView / Android WebView 完成填写、校验、上传 |
 | V6 | peer 范围扩展 | Vue 3.4/3.5、Arco 2.6x 组合抽样验证，记录通过/失败 |
 

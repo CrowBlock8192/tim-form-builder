@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { NodeView, useFormRenderer, type FormRendererEmits, type FormRendererHandle, type FormRendererProps } from '@tim/form-builder-vue'
+import { NodeView, useFormRenderer, type FormRendererEmits, type FormRendererHandle, type FormRendererProps } from '@tim-form/form-builder-vue'
 import { arcoAdapter } from '../adapter.js'
 
 /**

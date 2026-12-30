@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { LayoutNode } from '@tim/form-builder-core'
-import { NodeView } from '@tim/form-builder-vue'
+import type { LayoutNode } from '@tim-form/form-builder-core'
+import { NodeView } from '@tim-form/form-builder-vue'
 
 /** 栅格布局视图：渲染区域内全部子节点（修正旧版只渲染首个的缺陷）。 */
 const props = defineProps<{ node: LayoutNode }>()

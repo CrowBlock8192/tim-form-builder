@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - 协议类型不动：`ReactionSpec` / `Condition` / `ReactionAction`（`packages/core/src/schema/types.ts:102-116`）已冻结，不得改形状。
-- 包分层：执行器在 `packages/vue/src/renderer/`，禁止 import `@tim/form-builder-vue-arco` 或任何 Arco 组件。
+- 包分层：执行器在 `packages/vue/src/renderer/`，禁止 import `@tim-form/form-builder-vue-arco` 或任何 Arco 组件。
 - 配置检查总是执行（不依赖 `reactionsEnabled`），severity `error`；复用 `SchemaIssueCode.ConfigInvalid`，不新增问题码。
 - `setValue` 动作仅常量（表达式独立设计）；仅实际变化才写，reason `'linkage'`。
 - `empty` 条件语义与 `required` 一致：`undefined`/`null`/`''`/`[]` 为空，`false`/`0` 视为有值。
@@ -232,9 +232,9 @@ const runAll = (firstChanged: Set<string> | undefined): void => {
 ```ts
 import { describe, expect, it, vi } from 'vitest'
 import { nextTick, reactive } from 'vue'
-import { collectFields } from '@tim/form-builder-core'
+import { collectFields } from '@tim-form/form-builder-core'
 import { evalCondition, useReactions } from './useReactions.js'
-import type { FieldNode, FormSchema } from '@tim/form-builder-core'
+import type { FieldNode, FormSchema } from '@tim-form/form-builder-core'
 
 const field = (id: string, extra: Record<string, unknown> = {}): FieldNode =>
   ({ kind: 'field', id, type: 'input', ...extra }) as FieldNode
@@ -685,7 +685,7 @@ git commit -m "feature(vue): 渲染器接入联动运行时与隐藏校验过滤
 - Test: `packages/vue-arco/src/form-renderer/reactions.test.ts`（新建）
 
 **Interfaces:**
-- Consumes: Task 4 的 `RendererContext` 三字段与 `useFieldOptions(node)` 新签名（`@tim/form-builder-vue` 导出）。
+- Consumes: Task 4 的 `RendererContext` 三字段与 `useFieldOptions(node)` 新签名（`@tim-form/form-builder-vue` 导出）。
 - Produces: 无（消费端收口）。
 
 实现要点：
@@ -701,7 +701,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import FormRenderer from './FormRenderer.vue'
-import type { FieldNode, FormSchema } from '@tim/form-builder-vue'
+import type { FieldNode, FormSchema } from '@tim-form/form-builder-vue'
 
 const field = (id: string, extra: Record<string, unknown> = {}): FieldNode =>
   ({ kind: 'field', id, type: 'input', label: id, ...extra }) as FieldNode

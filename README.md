@@ -11,11 +11,11 @@
 
 | 目录 | 包名 | 说明 |
 | --- | --- | --- |
-| `packages/core` | `@tim/form-builder-core` | 协议与核心行为：Schema、校验、迁移、注册表（无 UI 依赖） |
-| `packages/vue` | `@tim/form-builder-vue` | Vue 3 集成层：设计器/渲染器运行时与受控事件 |
-| `packages/vue-arco` | `@tim/form-builder-vue-arco` | Arco Design 视图与默认组合 |
-| `packages/form-builder` | `@tim/form-builder` | 根入口：安装即用的 `FormDesigner` / `FormRenderer` 与公共类型 |
-| `examples/vue-arco` | `@tim/example-vue-arco` | 消费示例 |
+| `packages/core` | `@tim-form/form-builder-core` | 协议与核心行为：Schema、校验、迁移、注册表（无 UI 依赖） |
+| `packages/vue` | `@tim-form/form-builder-vue` | Vue 3 集成层：设计器/渲染器运行时与受控事件 |
+| `packages/vue-arco` | `@tim-form/form-builder-vue-arco` | Arco Design 视图与默认组合 |
+| `packages/form-builder` | `@tim-form/form-builder` | 根入口：安装即用的 `FormDesigner` / `FormRenderer` 与公共类型 |
+| `examples/vue-arco` | `@tim-form/example-vue-arco` | 消费示例 |
 
 ## 常用命令
 
@@ -44,7 +44,7 @@ pnpm release     # 构建 + 发布（发布前需本机 npm 登录）
 **日常迭代（源码热更）**：工作区包别名到源码入口，改 `packages/**` 即刻 HMR，无需先构建：
 
 ```bash
-pnpm --filter @tim/example-vue-arco dev:src
+pnpm --filter @tim-form/example-vue-arco dev:src
 ```
 
 **消费验证（真实产物）**：按真实接入方式走包入口解析 `dist/`，与安装后的真实消费一致，运行前需先构建：
@@ -52,7 +52,7 @@ pnpm --filter @tim/example-vue-arco dev:src
 ```bash
 pnpm install
 pnpm build
-pnpm --filter @tim/example-vue-arco dev
+pnpm --filter @tim-form/example-vue-arco dev
 ```
 
 启动后访问终端提示的地址（默认 http://localhost:5173）。

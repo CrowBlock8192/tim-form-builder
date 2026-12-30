@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
-import { useFormRenderer, type FieldNode, type FormRendererEmits, type FormRendererProps, type FormSchema } from '@tim/form-builder-vue'
+import { useFormRenderer, type FieldNode, type FormRendererEmits, type FormRendererProps, type FormSchema } from '@tim-form/form-builder-vue'
 import { arcoAdapter } from '../adapter.js'
 import FieldFormItem from './FieldFormItem.vue'
 

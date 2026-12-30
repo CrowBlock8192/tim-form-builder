@@ -35,7 +35,7 @@
 - Create: `packages/vue-arco/src/designer/widget-icons.test.ts`
 
 **Interfaces:**
-- Consumes: `builtinTypes`(`@tim/form-builder-vue`)
+- Consumes: `builtinTypes`(`@tim-form/form-builder-vue`)
 - Produces: `widgetIcon(type: string): Component` — 18 个内置类型全部显式映射,未映射回落 `IconNav`;仅 Task 2 消费,不进包导出
 
 映射表(锁死,type → 图标):grid→IconApps、tab→IconLayout、input→IconEdit、textarea→IconAlignLeft、input-number→IconFormula、input-tag→IconTag、select→IconList、radio→IconRecord、checkbox→IconCheckSquare、switch→IconSwap、rate→IconStar、slider→IconSound、date-picker→IconCalendar、cascader→IconMindMapping、upload→IconUpload、button→IconLaunch、typography→IconH1、divider→IconMinus。
@@ -44,7 +44,7 @@
 
 ```ts
 import { describe, expect, it } from 'vitest'
-import { builtinTypes } from '@tim/form-builder-vue'
+import { builtinTypes } from '@tim-form/form-builder-vue'
 import { IconCalendar, IconEdit, IconNav } from '@arco-design/web-vue/es/icon'
 import { widgetIcon } from './widget-icons.js'
 
@@ -103,7 +103,7 @@ schema 最小样例:`{ form: { layout: 'vertical', size: 'medium', labelAlign: '
 ```ts
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
-import type { FormSchema } from '@tim/form-builder-vue'
+import type { FormSchema } from '@tim-form/form-builder-vue'
 import WidgetsPanel from './WidgetsPanel.vue'
 
 const schema = { form: { layout: 'vertical', size: 'medium', labelAlign: 'left' }, nodes: [] } as FormSchema
@@ -262,7 +262,7 @@ git commit -m "ui(designer): 属性面板组件设置表单设置双页签"
 
 - [ ] **Step 2: 全量验证**
 
-Run: `pnpm test`(根)→ 全绿;`pnpm --filter @tim/form-builder-vue-arco typecheck` → 无错误;`pnpm --filter @tim/form-builder-vue-arco build` → 成功
+Run: `pnpm test`(根)→ 全绿;`pnpm --filter @tim-form/form-builder-vue-arco typecheck` → 无错误;`pnpm --filter @tim-form/form-builder-vue-arco build` → 成功
 若上一条 build 因工作区依赖顺序失败,退回仓库根 `pnpm build` 全量构建。
 
 - [ ] **Step 3: 示例应用视觉核对**

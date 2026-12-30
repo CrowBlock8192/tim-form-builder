@@ -13,7 +13,7 @@ import {
   type ValidationRule,
   type ValidationTrigger,
   type WidgetTypeMeta,
-} from '@tim/form-builder-vue';
+} from '@tim-form/form-builder-vue';
 import { useDesignerCanvas } from './context.js';
 import FieldPropsEditor from './editors/FieldPropsEditor.vue';
 import LayoutPropsEditor from './editors/LayoutPropsEditor.vue';

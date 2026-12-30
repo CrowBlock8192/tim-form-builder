@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { DataSourceOption, FieldNode, FormNode, JsonObject, JsonValue } from '@tim/form-builder-vue'
+import type { DataSourceOption, FieldNode, FormNode, JsonObject, JsonValue } from '@tim-form/form-builder-vue'
 
 /**
  * 字段默认值编辑器（node.defaultValue，控件按字段值类型分发）。

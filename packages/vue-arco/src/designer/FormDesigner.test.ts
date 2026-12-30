@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
-import type { FormSchema, SchemaIssue } from '@tim/form-builder-vue'
+import type { FormSchema, SchemaIssue } from '@tim-form/form-builder-vue'
 import FormDesigner from './FormDesigner.vue'
 
 const UNKNOWN_NAMESPACE = 'schema.extension.unknownNamespace'

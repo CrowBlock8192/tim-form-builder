@@ -139,7 +139,7 @@ interface UploadItem { file: UploadedFile; status: 'uploading' | 'done' | 'error
 | `getSchema()` | `getSchema()` | 快照 |
 | `formModel[uid]` 为 `UploadFileItem[]` | `FormValues[id]` 为 `UploadedFile[]` | 回显时宿主用 `mapLegacyUploadValue` 或直接提供 `UploadedFile[]` |
 | `formModel[uid]` 为 `Date` | 毫秒时间戳 `number`（`valueFormat: 'timestamp'` 缺省） | 存量 ISO 字符串、后端时间戳均可作为输入 |
-| 业务 `[{key,value,label,option?}]` 提交格式 | 业务适配层用 `getValues()` + `getSchema()` 自行组装；`@tim/form-builder` 提供 `serializeLegacy(values, schema)` 工具（步骤 05） | 内置 `serializeFormValue` 不存在 |
+| 业务 `[{key,value,label,option?}]` 提交格式 | 业务适配层用 `getValues()` + `getSchema()` 自行组装；`@tim-form/form-builder` 提供 `serializeLegacy(values, schema)` 工具（步骤 05） | 内置 `serializeFormValue` 不存在 |
 
 ## 7. 错误与诊断约定
 

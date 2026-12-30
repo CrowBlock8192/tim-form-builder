@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { FormSchema } from '@tim/form-builder-core'
+import type { FormSchema } from '@tim-form/form-builder-core'
 import { collectIds, findNodeById, insertAfter, patchNode, removeNode, replaceList } from './ops.js'
 
 const field = (id: string) => ({ kind: 'field', id, type: 'input' })

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
-import type { FieldNode } from '@tim/form-builder-core'
-import { useFieldValue, useUploadField } from '@tim/form-builder-vue'
+import type { FieldNode } from '@tim-form/form-builder-core'
+import { useFieldValue, useUploadField } from '@tim-form/form-builder-vue'
 import FieldFormItem from '../../common/FieldFormItem.vue'
 
 /**

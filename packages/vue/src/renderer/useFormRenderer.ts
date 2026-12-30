@@ -12,7 +12,7 @@ import {
   type ValidationResult,
   type ValidationTrigger,
   type ValueChangeReason,
-} from '@tim/form-builder-core'
+} from '@tim-form/form-builder-core'
 import type { FormRendererEmits, FormRendererHandle, FormRendererProps } from './types.js'
 import { rendererKey, type RendererContext } from './context.js'
 import { useReactions } from './useReactions.js'

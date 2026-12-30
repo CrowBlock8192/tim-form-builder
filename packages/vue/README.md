@@ -1,11 +1,11 @@
-# @tim/form-builder-vue
+# @tim-form/form-builder-vue
 
-表单设计器与渲染器的 Vue 3 集成层：状态桥接、拖放、受控事件、联动执行与视图注册接口。不含任何 UI 库，视图由适配器包提供（如 `@tim/form-builder-vue-arco`）。
+表单设计器与渲染器的 Vue 3 集成层：状态桥接、拖放、受控事件、联动执行与视图注册接口。不含任何 UI 库，视图由适配器包提供（如 `@tim-form/form-builder-vue-arco`）。
 
 ## 安装
 
 ```bash
-pnpm add @tim/form-builder-vue
+pnpm add @tim-form/form-builder-vue
 ```
 
 peer 依赖：`vue >= 3.3 < 4`。
@@ -22,7 +22,7 @@ peer 依赖：`vue >= 3.3 < 4`。
 | `defineAdapter` | 视图适配接口：`renderer` / `designer` / `propsEditor` 与 `namespaces` 声明 |
 | `validateSchema` / `createNode` 等 | 转发的核心协议函数（适配器无需直连 core） |
 
-自研 UI 库适配或宿主定制视图时依赖本包；直接使用默认 Arco 组合装 `@tim/form-builder` 即可。
+自研 UI 库适配或宿主定制视图时依赖本包；直接使用默认 Arco 组合装 `@tim-form/form-builder` 即可。
 
 ## License
 

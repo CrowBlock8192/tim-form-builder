@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import type { MetaRegistry } from '@tim/form-builder-core'
+import type { MetaRegistry } from '@tim-form/form-builder-core'
 
 /**
  * 视图适配接口：UI 适配包（如 vue-arco）向 Vue 集成层注册每种节点类型的视图实现。

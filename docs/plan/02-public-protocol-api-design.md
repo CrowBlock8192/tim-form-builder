@@ -4,7 +4,7 @@
 
 ## 1. 目标
 
-为 `@tim/form-builder` 定义可版本化的表单协议、设计器和渲染器 API、校验、联动、上传及扩展契约。首发 Vue 3 + Arco Design，后续适配 Element Plus 和 React + Ant Design。Vue 和 React 使用同一份通用 Schema，各自提供原生视图。
+为 `@tim-form/form-builder` 定义可版本化的表单协议、设计器和渲染器 API、校验、联动、上传及扩展契约。首发 Vue 3 + Arco Design，后续适配 Element Plus 和 React + Ant Design。Vue 和 React 使用同一份通用 Schema，各自提供原生视图。
 
 ## 2. 范围与前置条件
 

@@ -69,7 +69,7 @@ FormBuilder 与宿主之间存在 **9 类运行时耦合** 与 **3 类编译期�
 
 | 项 | 现状 | 处理 |
 |---|---|---|
-| 引入方式 | `styles/index.scss` 在 5 个 SFC 中以 `<style scoped>@import` 引入（`FormDesign.vue`、`design-panel/index.vue`、`draggable-wrapper.vue`、`nested-wrapper.vue`、`widget-renderer/index.vue`） | 合并为单一 `styles/index.css`，由消费方显式 `import '@tim/form-builder/style.css'` |
+| 引入方式 | `styles/index.scss` 在 5 个 SFC 中以 `<style scoped>@import` 引入（`FormDesign.vue`、`design-panel/index.vue`、`draggable-wrapper.vue`、`nested-wrapper.vue`、`widget-renderer/index.vue`） | 合并为单一 `styles/index.css`，由消费方显式 `import '@tim-form/form-builder/style.css'` |
 | Tailwind | `FormDesign.vue` 根节点 `flex flex-col h-full overflow-hidden overflow-x-auto min-w-[980px]`；设计面板、工具栏、属性面板大量使用；`switch-widget.vue` 用 `!important` 抵消 preflight | 全部改写为 BEM 风格自有 class |
 | CSS 变量 | `--tw-ring-color`（`styles/index.scss:122`）、Arco 变量 10 个（见兼容性文档 §7.3） | 移除 `--tw-ring-color`；保留 Arco 变量并补充 fallback |
 | 渲染器 | `FormRender.vue` 及其子组件**无样式** | 渲染器同样需要少量自有样式（栅格、标签页） |
@@ -122,7 +122,7 @@ FormBuilder 与宿主之间存在 **9 类运行时耦合** 与 **3 类编译期�
 3. **i18n**：`FormServices.t` 可选注入；未注入时使用内置 zh-CN。
 4. **JSON 编辑**：设计器内置 `<textarea>` + `JSON.parse` 校验 + 错误定位；Monaco 不再需要。
 5. **显式注册表**：`core` 包导出 `widgetRegistry`，`vue-arco` 包负责注册；消费方可追加自定义控件。
-6. **样式**：`@tim/form-builder/style.css` 单文件；类名前缀 `tfb-`；只依赖 Arco CSS 变量并带 fallback。
+6. **样式**：`@tim-form/form-builder/style.css` 单文件；类名前缀 `tfb-`；只依赖 Arco CSS 变量并带 fallback。
 7. **Arco `Message`**：显式 `import { Message } from '@arco-design/web-vue'`；或改为组件内 `a-alert`，避免依赖 `app.use`。**建议改为 `a-alert` / 事件通知**，减少对全局 `Message` 配置的依赖。
 
 ## 11. 交步骤 02 / 03 的决策项

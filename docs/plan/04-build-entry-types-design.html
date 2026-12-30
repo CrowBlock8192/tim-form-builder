@@ -531,7 +531,7 @@
       <!-- 1 -->
       <h2 id="s1">1. 目标与范围</h2>
 
-      <p>为四个包制定可复现的 ESM 构建、TypeScript 声明、CSS、依赖与导出方案。消费者通过 <code>@tim/form-builder</code> 使用 Vue 3 + Arco 设计器和渲染器，也可单独使用核心及适配包。</p>
+      <p>为四个包制定可复现的 ESM 构建、TypeScript 声明、CSS、依赖与导出方案。消费者通过 <code>@tim-form/form-builder</code> 使用 Vue 3 + Arco 设计器和渲染器，也可单独使用核心及适配包。</p>
 
       <p>本步骤覆盖工程配置与消费产物设计。步骤 06 负责自动化质量门禁，步骤 07 负责发布流程。当前仅编写设计。</p>
 
@@ -573,7 +573,7 @@ packages/form-builder/dist/  主入口与样式入口</code></pre>
       <div class="code-block">
         <div class="code-head"><span>主包 package.json 关键字段（拟议）</span><span class="lang">json</span></div>
         <pre><code>{
-  "name": "@tim/form-builder",
+  "name": "@tim-form/form-builder",
   "type": "module",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -585,13 +585,13 @@ packages/form-builder/dist/  主入口与样式入口</code></pre>
 }</code></pre>
       </div>
 
-      <p>主包导出 <code>FormDesigner</code>、<code>FormRenderer</code> 及常用类型和协议函数。使用方显式引入 <code>@tim/form-builder/style.css</code>，并按 Arco 的接入要求加载其样式。核心包从 <code>@tim/form-builder-core</code> 导入纯协议函数。Vue 和 Arco 包分别提供高级组合入口。各包的公开导出由入口文件统一维护。</p>
+      <p>主包导出 <code>FormDesigner</code>、<code>FormRenderer</code> 及常用类型和协议函数。使用方显式引入 <code>@tim-form/form-builder/style.css</code>，并按 Arco 的接入要求加载其样式。核心包从 <code>@tim-form/form-builder-core</code> 导入纯协议函数。Vue 和 Arco 包分别提供高级组合入口。各包的公开导出由入口文件统一维护。</p>
 
       <div class="code-block">
         <div class="code-head"><span>主入口消费示例</span><span class="lang">ts</span></div>
-        <pre><code>import { FormDesigner, FormRenderer } from '@tim/form-builder'
-import type { FormSchema, FormValues } from '@tim/form-builder'
-import '@tim/form-builder/style.css'</code></pre>
+        <pre><code>import { FormDesigner, FormRenderer } from '@tim-form/form-builder'
+import type { FormSchema, FormValues } from '@tim-form/form-builder'
+import '@tim-form/form-builder/style.css'</code></pre>
       </div>
 
       <p>CSS 汇总时确保主包实际产出 <code>dist/style.css</code>，并检查依赖适配器样式的引用顺序。Vue 与 Arco 组件显式导入，避免依赖宿主自动导入插件。默认组件注入 Arco 适配器，公共入口禁止引用未导出的源码路径。</p>

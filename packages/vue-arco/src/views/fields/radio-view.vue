@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { FieldNode } from '@tim/form-builder-core'
-import { useFieldValue, useFieldOptions } from '@tim/form-builder-vue'
+import type { FieldNode } from '@tim-form/form-builder-core'
+import { useFieldValue, useFieldOptions } from '@tim-form/form-builder-vue'
 import FieldFormItem from '../../common/FieldFormItem.vue'
 
 /** 单选框组视图。 */

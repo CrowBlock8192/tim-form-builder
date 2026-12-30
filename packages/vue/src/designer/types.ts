@@ -1,4 +1,4 @@
-import type { FormSchema, SchemaIssue } from '@tim/form-builder-core'
+import type { FormSchema, SchemaIssue } from '@tim-form/form-builder-core'
 
 /** 设计器 Props。契约：docs/analyze/form-builder-api-contract.md §1。 */
 export interface FormDesignerProps {

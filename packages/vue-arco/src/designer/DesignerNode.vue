@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRendererContext, type FormNode } from '@tim/form-builder-vue'
+import { useRendererContext, type FormNode } from '@tim-form/form-builder-vue'
 import { useDesignerCanvas } from './context.js'
 import GridDesigner from './GridDesigner.vue'
 import TabDesigner from './TabDesigner.vue'

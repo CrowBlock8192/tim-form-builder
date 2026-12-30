@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { computed, defineComponent, h, provide, reactive, ref } from 'vue'
 import { mount } from '@vue/test-utils'
-import type { FieldNode, FormServices, UploadContext, UploadedFile, ValueChangeReason } from '@tim/form-builder-core'
+import type { FieldNode, FormServices, UploadContext, UploadedFile, ValueChangeReason } from '@tim-form/form-builder-core'
 import { rendererKey, type RendererContext } from './context.js'
 import { useUploadField, type UploadTaskItem } from './useUploadField.js'
 

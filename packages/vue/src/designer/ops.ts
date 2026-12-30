@@ -1,4 +1,4 @@
-import type { FormNode, FormSchema, LayoutNode } from '@tim/form-builder-core'
+import type { FormNode, FormSchema, LayoutNode } from '@tim-form/form-builder-core'
 
 /**
  * 设计器的不可变 Schema 操作：全部返回新对象，未修改的节点保持引用相等。

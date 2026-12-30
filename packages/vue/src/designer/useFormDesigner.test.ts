@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
-import { SchemaIssueCode, type FormNode, type FormSchema } from '@tim/form-builder-core'
+import { SchemaIssueCode, type FormNode, type FormSchema } from '@tim-form/form-builder-core'
 import type { AdapterDefinition } from '../adapters/types.js'
 import { useFormDesigner } from './useFormDesigner.js'
 import type { FormDesignerEmits, FormDesignerProps } from './types.js'

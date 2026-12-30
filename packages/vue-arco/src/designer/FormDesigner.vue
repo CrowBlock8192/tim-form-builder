@@ -7,7 +7,7 @@ import {
   type FormDesignerHandle,
   type FormDesignerProps,
   type FormSchema,
-} from '@tim/form-builder-vue'
+} from '@tim-form/form-builder-vue'
 import { arcoAdapter } from '../adapter.js'
 import { designerCanvasKey } from './context.js'
 import WidgetsPanel from './WidgetsPanel.vue'

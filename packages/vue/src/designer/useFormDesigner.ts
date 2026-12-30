@@ -9,7 +9,7 @@ import {
   type FormSchema,
   type FormValues,
   type SchemaIssue,
-} from '@tim/form-builder-core'
+} from '@tim-form/form-builder-core'
 import type { AdapterDefinition } from '../adapters/types.js'
 import { rendererKey, type RendererContext } from '../renderer/context.js'
 import type { FormDesignerEmits, FormDesignerHandle, FormDesignerProps, ImportSchemaResult } from './types.js'

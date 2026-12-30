@@ -79,7 +79,7 @@
 
 ## 验证
 
-- `pnpm --filter @tim/form-builder-vue-arco typecheck && build`
+- `pnpm --filter @tim-form/form-builder-vue-arco typecheck && build`
 - 既有 vitest 全绿(表现层改动不应影响)
 - `examples/vue-arco` 起 dev,对照参考图逐区域核对(前后截图对比)
 

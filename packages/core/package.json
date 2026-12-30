@@ -1,5 +1,5 @@
 {
-  "name": "@tim/form-builder-core",
+  "name": "@tim-form/form-builder-core",
   "version": "0.0.0",
   "description": "表单协议核心：Schema 类型、结构校验、旧格式迁移、规则语义与注册元数据（框架无关，纯 TypeScript）",
   "keywords": [

@@ -1,4 +1,4 @@
-import { defineAdapter } from '@tim/form-builder-vue'
+import { defineAdapter } from '@tim-form/form-builder-vue'
 
 import buttonView from './views/displays/button-view.vue'
 import typographyView from './views/displays/typography-view.vue'

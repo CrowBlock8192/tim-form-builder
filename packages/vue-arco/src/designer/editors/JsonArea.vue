@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import type { FormNode } from '@tim/form-builder-vue'
+import type { FormNode } from '@tim-form/form-builder-vue'
 
 /** JSON 编辑区：失焦时解析并提交；非法 JSON 不改画布并就地报错。 */
 const props = defineProps<{

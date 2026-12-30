@@ -1,5 +1,5 @@
 import { computed, defineComponent, h, type PropType } from 'vue'
-import type { FormNode } from '@tim/form-builder-core'
+import type { FormNode } from '@tim-form/form-builder-core'
 import { useRendererContext } from './context.js'
 
 /**

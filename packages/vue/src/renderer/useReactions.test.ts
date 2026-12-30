@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { nextTick, reactive } from 'vue'
-import { collectFields } from '@tim/form-builder-core'
+import { collectFields } from '@tim-form/form-builder-core'
 import { evalCondition, useReactions } from './useReactions.js'
-import type { FieldNode, FormSchema, JsonValue } from '@tim/form-builder-core'
+import type { FieldNode, FormSchema, JsonValue } from '@tim-form/form-builder-core'
 
 const field = (id: string, extra: Record<string, unknown> = {}): FieldNode =>
   ({ kind: 'field', id, type: 'input', ...extra }) as FieldNode
@@ -121,7 +121,7 @@ const deferredProvider = () => {
     return p
   })
   // 注入用强类型视图（mock 参数/返回类型与 FormServices.providers 结构兼容，仅为过 strict）
-  const providerSvc = provider as unknown as NonNullable<import('@tim/form-builder-core').FormServices['providers']>[string]
+  const providerSvc = provider as unknown as NonNullable<import('@tim-form/form-builder-core').FormServices['providers']>[string]
   return { provider, providerSvc, calls, deferreds }
 }
 const providerNode = (id: string, extra: Record<string, unknown> = {}): FieldNode =>

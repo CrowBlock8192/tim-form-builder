@@ -19,7 +19,7 @@
 第三次回复
 1. Schema 受控更新
 2. 接受平台无关核心语义
-3. @tim/form-builder
+3. @tim-form/form-builder
 4. 首发 ESM + TypeScript 类型声明；暂不加 CJS，除非审计发现目标业务仓库的构建链无法消费 ESM。暂不承诺 SSR，因为设计器依赖浏览器交互；渲染器后续可单独验证 SSR。
 5. 目标浏览器先按当前 Chrome/Edge/Firefox/Safari 近两年版本制定，Node 采用当前 LTS 作为开发/CI 环境；
 6. 有存量，兼容周期1个主版本

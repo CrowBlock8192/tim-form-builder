@@ -8,7 +8,7 @@ import {
   type FormServices,
   type FormValues,
   type ValueChangeReason,
-} from '@tim/form-builder-core'
+} from '@tim-form/form-builder-core'
 import type { FieldOptionsRuntime } from './context.js'
 
 /**

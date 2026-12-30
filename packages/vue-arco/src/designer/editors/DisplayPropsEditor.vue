@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { DisplayNode, FormNode } from '@tim/form-builder-vue'
+import type { DisplayNode, FormNode } from '@tim-form/form-builder-vue'
 
 /** 展示类型专属属性编辑器（button / typography / divider）。 */
 const props = defineProps<{

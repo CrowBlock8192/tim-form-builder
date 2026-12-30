@@ -1,5 +1,5 @@
 import { inject, type InjectionKey, type Ref } from 'vue'
-import type { FormNode, FormSchema } from '@tim/form-builder-vue'
+import type { FormNode, FormSchema } from '@tim-form/form-builder-vue'
 
 /** 设计器画布上下文：由 `FormDesigner` 提供，画布内组件通过它执行受控操作。 */
 export interface DesignerCanvasContext {

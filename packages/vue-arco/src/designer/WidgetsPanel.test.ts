@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
-import type { FormSchema } from '@tim/form-builder-vue'
+import type { FormSchema } from '@tim-form/form-builder-vue'
 import WidgetsPanel from './WidgetsPanel.vue'
 
 const schema = { schemaVersion: 1 as const, form: { layout: 'vertical', size: 'medium', labelAlign: 'left' }, nodes: [] } as FormSchema

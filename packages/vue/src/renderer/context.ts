@@ -1,6 +1,6 @@
 import { computed, inject, ref, type ComputedRef, type InjectionKey, type Ref } from 'vue'
 import type { NodeTypeViews } from '../adapters/types.js'
-import type { DataSourceOption, FieldNode, FormServices, FormValues, MetaRegistry, ValidationIssue, ValueChangeReason } from '@tim/form-builder-core'
+import type { DataSourceOption, FieldNode, FormServices, FormValues, MetaRegistry, ValidationIssue, ValueChangeReason } from '@tim-form/form-builder-core'
 
 /**
  * 渲染器运行时上下文：由 `useFormRenderer` 提供给各节点视图。

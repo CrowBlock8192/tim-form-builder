@@ -1,5 +1,5 @@
 {
-  "name": "@tim/form-builder",
+  "name": "@tim-form/form-builder",
   "version": "0.0.0",
   "description": "表单设计器与渲染器（Vue 3 + Arco Design 默认组合入口）：安装即用的 FormDesigner / FormRenderer 与公共类型",
   "keywords": [
@@ -51,9 +51,9 @@
     "access": "public"
   },
   "dependencies": {
-    "@tim/form-builder-core": "workspace:*",
-    "@tim/form-builder-vue": "workspace:*",
-    "@tim/form-builder-vue-arco": "workspace:*"
+    "@tim-form/form-builder-core": "workspace:*",
+    "@tim-form/form-builder-vue": "workspace:*",
+    "@tim-form/form-builder-vue-arco": "workspace:*"
   },
   "peerDependencies": {
     "@arco-design/web-vue": ">=2.59.0 <3.0.0",

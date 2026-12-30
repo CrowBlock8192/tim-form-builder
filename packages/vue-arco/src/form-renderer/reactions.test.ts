@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import FormRenderer from './FormRenderer.vue'
-import type { FieldNode, FormSchema } from '@tim/form-builder-vue'
+import type { FieldNode, FormSchema } from '@tim-form/form-builder-vue'
 
 const field = (id: string, extra: Record<string, unknown> = {}): FieldNode =>
   ({ kind: 'field', id, type: 'input', label: id, ...extra }) as FieldNode

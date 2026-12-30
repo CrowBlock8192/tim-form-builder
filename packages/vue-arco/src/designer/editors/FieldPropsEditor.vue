@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRendererContext, type FieldNode, type FormNode, type JsonObject, type JsonValue } from '@tim/form-builder-vue'
+import { useRendererContext, type FieldNode, type FormNode, type JsonObject, type JsonValue } from '@tim-form/form-builder-vue'
 import DefaultValueEditor from './DefaultValueEditor.vue'
 import OptionsList from './OptionsList.vue'
 import JsonArea from './JsonArea.vue'

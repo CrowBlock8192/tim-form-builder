@@ -9,7 +9,7 @@ export type { FormRendererProps, FormRendererEmits, FormRendererHandle } from '.
 export { useFormDesigner } from './designer/useFormDesigner'
 export { findNodeById, hasNode, insertAfter, patchNode, removeNode, replaceList, collectIds } from './designer/ops'
 // 设计器/适配器构建所需的核心协议函数（经本包转发，避免适配器直连多包）
-export { validateSchema, builtinTypes, createNode, generateNodeId } from '@tim/form-builder-core'
+export { validateSchema, builtinTypes, createNode, generateNodeId } from '@tim-form/form-builder-core'
 export type { FormDesignerProps, FormDesignerEmits, FormDesignerHandle, ImportSchemaResult } from './designer/types'
 export type {
   FormSchema,
@@ -33,4 +33,4 @@ export type {
   ValueChange,
   ValueChangeReason,
   UploadItem,
-} from '@tim/form-builder-core'
+} from '@tim-form/form-builder-core'

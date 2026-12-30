@@ -223,7 +223,7 @@ importers:
       '@arco-design/web-vue':
         specifier: ~2.59.0
         version: 2.59.0(vue@3.3.13(typescript@5.9.3))
-      '@tim/form-builder':
+      '@tim-form/form-builder':
         specifier: workspace:*
         version: link:../../packages/form-builder
       vue:
@@ -241,13 +241,13 @@ importers:
 
   packages/form-builder:
     dependencies:
-      '@tim/form-builder-core':
+      '@tim-form/form-builder-core':
         specifier: workspace:*
         version: link:../core
-      '@tim/form-builder-vue':
+      '@tim-form/form-builder-vue':
         specifier: workspace:*
         version: link:../vue
-      '@tim/form-builder-vue-arco':
+      '@tim-form/form-builder-vue-arco':
         specifier: workspace:*
         version: link:../vue-arco
     devDependencies:
@@ -263,7 +263,7 @@ importers:
 
   packages/vue:
     dependencies:
-      '@tim/form-builder-core':
+      '@tim-form/form-builder-core':
         specifier: workspace:*
         version: link:../core
       vuedraggable:
@@ -285,10 +285,10 @@ importers:
 
   packages/vue-arco:
     dependencies:
-      '@tim/form-builder-core':
+      '@tim-form/form-builder-core':
         specifier: workspace:*
         version: link:../core
-      '@tim/form-builder-vue':
+      '@tim-form/form-builder-vue':
         specifier: workspace:*
         version: link:../vue
       vuedraggable:

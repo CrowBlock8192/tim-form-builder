@@ -10,8 +10,8 @@ import {
   IconRedo,
   IconUndo,
 } from '@arco-design/web-vue/es/icon'
-import { validateSchema, type FormSchema, type FormValues, type SchemaIssue } from '@tim/form-builder-vue'
-import { type FormRendererHandle } from '@tim/form-builder-vue'
+import { validateSchema, type FormSchema, type FormValues, type SchemaIssue } from '@tim-form/form-builder-vue'
+import { type FormRendererHandle } from '@tim-form/form-builder-vue'
 import FormRenderer from '../form-renderer/FormRenderer.vue'
 
 /**

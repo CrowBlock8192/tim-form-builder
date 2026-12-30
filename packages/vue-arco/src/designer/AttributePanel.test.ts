@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 import { mount, type VueWrapper } from '@vue/test-utils'
-import { builtinTypes, rendererKey, type FormNode, type FormSchema, type RendererContext } from '@tim/form-builder-vue'
+import { builtinTypes, rendererKey, type FormNode, type FormSchema, type RendererContext } from '@tim-form/form-builder-vue'
 import AttributePanel from './AttributePanel.vue'
 import { designerCanvasKey, type DesignerCanvasContext } from './context.js'
 

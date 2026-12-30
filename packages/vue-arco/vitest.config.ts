@@ -6,8 +6,8 @@ export default defineConfig({
   plugins: [vue()],
   resolve: {
     alias: {
-      '@tim/form-builder-core': fileURLToPath(new URL('../core/src/index.ts', import.meta.url)),
-      '@tim/form-builder-vue': fileURLToPath(new URL('../vue/src/index.ts', import.meta.url)),
+      '@tim-form/form-builder-core': fileURLToPath(new URL('../core/src/index.ts', import.meta.url)),
+      '@tim-form/form-builder-vue': fileURLToPath(new URL('../vue/src/index.ts', import.meta.url)),
     },
   },
   test: {

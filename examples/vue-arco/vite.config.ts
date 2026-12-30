@@ -11,8 +11,8 @@ const pkg = (name: string, entry = 'src/index.ts') =>
 // 样式子路径单列：/style.css 仅存在于产物；源码侧样式是 scss，由本示例的 vite 现场编译。
 // 裸名用正则锚定全等，避免前缀误吞样式子路径。
 const sourceAlias = [
-  { find: '@tim/form-builder/style.css', replacement: pkg('form-builder', 'src/style.css') },
-  { find: '@tim/form-builder-vue-arco/style.css', replacement: pkg('vue-arco', 'src/style.scss') },
+  { find: '@tim-form/form-builder/style.css', replacement: pkg('form-builder', 'src/style.css') },
+  { find: '@tim-form/form-builder-vue-arco/style.css', replacement: pkg('vue-arco', 'src/style.scss') },
   { find: /^@tim\/form-builder$/, replacement: pkg('form-builder') },
   { find: /^@tim\/form-builder-vue-arco$/, replacement: pkg('vue-arco') },
   { find: /^@tim\/form-builder-vue$/, replacement: pkg('vue') },

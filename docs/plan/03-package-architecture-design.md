@@ -6,7 +6,7 @@
 
 ## 1. 目标与范围
 
-在 `E:\Npm Public\tim-form-builder` 建立可维护的 npm 组件工程。首发 Vue 3 + Arco Design，包含设计器、渲染器和上传。复杂联动预留协议与注册位置，由独立任务实现。业务项目通过 `@tim/form-builder` 使用组件。后续支持 Vue 3 + Element Plus 和 React + Ant Design。
+在 `E:\Npm Public\tim-form-builder` 建立可维护的 npm 组件工程。首发 Vue 3 + Arco Design，包含设计器、渲染器和上传。复杂联动预留协议与注册位置，由独立任务实现。业务项目通过 `@tim-form/form-builder` 使用组件。后续支持 Vue 3 + Element Plus 和 React + Ant Design。
 
 本步骤确定包边界、代码归属、运行时依赖和迁移顺序。步骤 04 负责构建、导出映射和类型产物的具体配置，步骤 05 负责适配验证。
 
@@ -22,14 +22,14 @@
 
 ### 3.1 包边界
 
-建议使用工作区管理源码，按功能边界拆成以下包。包名为拟议值，主入口已确定为 `@tim/form-builder`。
+建议使用工作区管理源码，按功能边界拆成以下包。包名为拟议值，主入口已确定为 `@tim-form/form-builder`。
 
 | 包 | 职责 | 依赖 |
 |---|---|---|
-| `@tim/form-builder-core` | Schema 类型、结构检查、迁移、规则语义、联动执行模型、注册元数据 | 不依赖框架和 UI |
-| `@tim/form-builder-vue` | Vue 设计器、渲染器、状态桥接、视图注册接口 | core、Vue |
-| `@tim/form-builder-vue-arco` | Arco 字段和布局适配、属性编辑控件、上传视图、样式 | core、Vue 集成接口、Vue、Arco |
-| `@tim/form-builder` | 首发便捷入口，组合 Vue 视图和 Arco 适配器，导出常用组件与类型 | Vue 集成包、Arco 适配包 |
+| `@tim-form/form-builder-core` | Schema 类型、结构检查、迁移、规则语义、联动执行模型、注册元数据 | 不依赖框架和 UI |
+| `@tim-form/form-builder-vue` | Vue 设计器、渲染器、状态桥接、视图注册接口 | core、Vue |
+| `@tim-form/form-builder-vue-arco` | Arco 字段和布局适配、属性编辑控件、上传视图、样式 | core、Vue 集成接口、Vue、Arco |
+| `@tim-form/form-builder` | 首发便捷入口，组合 Vue 视图和 Arco 适配器，导出常用组件与类型 | Vue 集成包、Arco 适配包 |
 
 主入口默认提供已注册 Arco 的设计器和渲染器。高级使用方可直接使用 Vue 集成包和适配器包进行自定义组合。Vue 与 Arco 由消费项目提供，相关包声明匹配的 peerDependencies。内部包使用同一发布版本策略，避免接口版本错配。
 
@@ -114,8 +114,8 @@ E:\Npm Public\tim-form-builder\
 核心公开 `FormSchema`、`FormValues`、`SchemaIssue`、`MigrationResult`、规则与联动类型及纯函数。Vue 包公开 `FormDesigner`、`FormRenderer`、视图注册接口和相关类型。Arco 包公开适配器工厂及默认注册项。主入口重新导出常用 API。
 
 ```ts
-import { FormDesigner, FormRenderer } from '@tim/form-builder'
-import type { FormSchema, FormValues } from '@tim/form-builder'
+import { FormDesigner, FormRenderer } from '@tim-form/form-builder'
+import type { FormSchema, FormValues } from '@tim-form/form-builder'
 ```
 
 组件通过 `update:schema` 和 `update:modelValue` 传递变更。上传和数据源通过 `FormServices` 注入。框架视图注册允许替换单个字段组件，重复注册需明确指定覆盖。核心 Schema 只保存可序列化配置。
@@ -188,7 +188,7 @@ import type { FormSchema, FormValues } from '@tim/form-builder'
 |---|---|---|
 | A1 | 工作区：pnpm 12 + `pnpm-workspace.yaml`（`packages/*`、`examples/*`），根 `engines.node >=20`、`packageManager` 固定 | 版本依据 `docs/analyze/form-builder-compatibility.md` §6 |
 | A2 | 统一版本：Changesets `fixed` 组覆盖四个包，`access: public` | 步骤 03 §11 第 2 条 |
-| A3 | `vuedraggable ^4.1.0` 作为 `@tim/form-builder-vue` 的 `dependencies` | 审计 D1；设计器专属，随 Vue 集成包发布 |
+| A3 | `vuedraggable ^4.1.0` 作为 `@tim-form/form-builder-vue` 的 `dependencies` | 审计 D1；设计器专属，随 Vue 集成包发布 |
 | A4 | peer 范围：`vue >=3.3.0`、`@arco-design/web-vue >=2.59.0`；devDependencies 固定 `vue ~3.3.13`、`arco ~2.59.0` 与宿主一致 | 兼容性文档 §2 |
 | A5 | core 的 `tsconfig` 仅 `lib: ES2020`、`types: []`，编译期强制"核心无 Vue / Arco / DOM" | 验收标准第 2 条的可执行形式 |
 | A6 | 包内相对导入一律带 `.js` 扩展名 | ESM-only 产物可被 Node 直接执行与测试；Bundler 解析同样兼容 |

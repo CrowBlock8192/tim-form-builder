@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { resolveEffectiveRules, type FieldNode } from '@tim/form-builder-core'
-import { useFieldValue } from '@tim/form-builder-vue'
+import { resolveEffectiveRules, type FieldNode } from '@tim-form/form-builder-core'
+import { useFieldValue } from '@tim-form/form-builder-vue'
 
 /**
  * 字段视图的公共 `a-form-item` 包装：标签、必填星号、tooltip 与核心校验的错误展示。

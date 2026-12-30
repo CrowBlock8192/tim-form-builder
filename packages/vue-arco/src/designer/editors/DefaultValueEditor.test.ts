@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import DefaultValueEditor from './DefaultValueEditor.vue'
-import type { FieldNode } from '@tim/form-builder-vue'
+import type { FieldNode } from '@tim-form/form-builder-vue'
 
 const node = (extra: Partial<FieldNode> = {}): FieldNode =>
   ({ kind: 'field', id: 'a', type: 'radio', label: '单选', ...extra }) as FieldNode

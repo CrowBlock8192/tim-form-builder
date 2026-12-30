@@ -12,7 +12,7 @@
 
 - 可读取 `E:\Workspace\E9\admin-app\e9tech\keystone-deliver-ui\src\components\FormBuilder` 及宿主项目依赖声明。
 - 可取得脱敏的线上 Schema、上传返回结构、联动业务场景和业务应用构建配置。当前已确认存在存量 Schema，样例仍需收集。
-- 包名为 `@tim/form-builder`，旧 Schema 兼容一个主版本周期。许可证建议 MIT，仓库地址与发布维护者待发布准备时落实。
+- 包名为 `@tim-form/form-builder`，旧 Schema 兼容一个主版本周期。许可证建议 MIT，仓库地址与发布维护者待发布准备时落实。
 
 ## 3. 现状分析
 

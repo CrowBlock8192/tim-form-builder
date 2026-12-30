@@ -1,5 +1,5 @@
 export { arcoAdapter, ARCO_NAMESPACE, DATA_SOURCE_MODE_NAMESPACE } from './adapter.js'
 export { default as FormRenderer } from './form-renderer/FormRenderer.vue'
 export { default as FormDesigner } from './designer/FormDesigner.vue'
-export type { FormRendererProps, FormRendererEmits, FormRendererHandle } from '@tim/form-builder-vue'
-export type { FormDesignerProps, FormDesignerEmits, FormDesignerHandle, ImportSchemaResult } from '@tim/form-builder-vue'
+export type { FormRendererProps, FormRendererEmits, FormRendererHandle } from '@tim-form/form-builder-vue'
+export type { FormDesignerProps, FormDesignerEmits, FormDesignerHandle, ImportSchemaResult } from '@tim-form/form-builder-vue'

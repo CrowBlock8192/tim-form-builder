@@ -1,8 +1,8 @@
 {
-  "name": "@tim/example-vue-arco",
+  "name": "@tim-form/example-vue-arco",
   "version": "0.0.0",
   "private": true,
-  "description": "Vue 3 + Arco Design 消费示例：从 @tim/form-builder 公共入口导入导出、类型与样式，验证包产物可被解析",
+  "description": "Vue 3 + Arco Design 消费示例：从 @tim-form/form-builder 公共入口导入导出、类型与样式，验证包产物可被解析",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@arco-design/web-vue": "~2.59.0",
-    "@tim/form-builder": "workspace:*",
+    "@tim-form/form-builder": "workspace:*",
     "vue": "~3.3.13"
   }
 }

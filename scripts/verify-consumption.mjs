@@ -17,17 +17,17 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PACKAGES = [
-  '@tim/form-builder-core',
-  '@tim/form-builder-vue',
-  '@tim/form-builder-vue-arco',
-  '@tim/form-builder',
+  '@tim-form/form-builder-core',
+  '@tim-form/form-builder-vue',
+  '@tim-form/form-builder-vue-arco',
+  '@tim-form/form-builder',
 ]
 /** 包名 → 工作区目录（目录名与包名尾段不一致）。 */
 const PACKAGE_DIRS = {
-  '@tim/form-builder-core': 'core',
-  '@tim/form-builder-vue': 'vue',
-  '@tim/form-builder-vue-arco': 'vue-arco',
-  '@tim/form-builder': 'form-builder',
+  '@tim-form/form-builder-core': 'core',
+  '@tim-form/form-builder-vue': 'vue',
+  '@tim-form/form-builder-vue-arco': 'vue-arco',
+  '@tim-form/form-builder': 'form-builder',
 }
 const HOST_DEPS = { 'vue': '~3.3.13', '@arco-design/web-vue': '~2.59.0' }
 
@@ -103,23 +103,23 @@ try {
     const r = spawnSync('node', ['--input-type=module', '--eval', code], { cwd: tmp, encoding: 'utf8' })
     check(`运行时导入 ${label}`, r.status === 0, (r.stdout + r.stderr).trim())
   }
-  smoke('核心独立导入（无 Vue 依赖）', '@tim/form-builder-core', ['validateSchema', 'SchemaIssueCode', 'ValidationCode', 'builtinTypes'])
-  smoke('Vue 集成层', '@tim/form-builder-vue', ['defineAdapter', 'useFormRenderer', 'useFormDesigner'])
-  smoke('Arco 适配器', '@tim/form-builder-vue-arco', ['FormDesigner', 'FormRenderer', 'arcoAdapter'])
-  smoke('根入口', '@tim/form-builder', ['FormDesigner', 'FormRenderer', 'validateSchema', 'SchemaIssueCode'])
+  smoke('核心独立导入（无 Vue 依赖）', '@tim-form/form-builder-core', ['validateSchema', 'SchemaIssueCode', 'ValidationCode', 'builtinTypes'])
+  smoke('Vue 集成层', '@tim-form/form-builder-vue', ['defineAdapter', 'useFormRenderer', 'useFormDesigner'])
+  smoke('Arco 适配器', '@tim-form/form-builder-vue-arco', ['FormDesigner', 'FormRenderer', 'arcoAdapter'])
+  smoke('根入口', '@tim-form/form-builder', ['FormDesigner', 'FormRenderer', 'validateSchema', 'SchemaIssueCode'])
 
   // ---- 4. 样式产物 ----
-  for (const name of ['@tim/form-builder', '@tim/form-builder-vue-arco']) {
+  for (const name of ['@tim-form/form-builder', '@tim-form/form-builder-vue-arco']) {
     const css = path.join(tmp, 'node_modules', name, 'dist', 'style.css')
     check(`${name}/dist/style.css 存在且非空`, fs.existsSync(css) && fs.statSync(css).size > 0)
   }
 
   // ---- 5. 类型解析：消费工程内以 tsc --noEmit 验证入口/类型/样式声明 ----
   const tscBin = path.join(tmp, 'node_modules', 'typescript', 'bin', 'tsc')
-  fs.writeFileSync(path.join(tmp, 'consumer.ts'), `import { FormDesigner, FormRenderer, validateSchema, type FormSchema, type ValidationIssue } from '@tim/form-builder'
-import { validateSchema as coreValidate, type FormSchema as CoreSchema } from '@tim/form-builder-core'
-import { defineAdapter, type AdapterDefinition } from '@tim/form-builder-vue'
-import { arcoAdapter, ARCO_NAMESPACE } from '@tim/form-builder-vue-arco'
+  fs.writeFileSync(path.join(tmp, 'consumer.ts'), `import { FormDesigner, FormRenderer, validateSchema, type FormSchema, type ValidationIssue } from '@tim-form/form-builder'
+import { validateSchema as coreValidate, type FormSchema as CoreSchema } from '@tim-form/form-builder-core'
+import { defineAdapter, type AdapterDefinition } from '@tim-form/form-builder-vue'
+import { arcoAdapter, ARCO_NAMESPACE } from '@tim-form/form-builder-vue-arco'
 
 const schema: FormSchema = { schemaVersion: 1, form: { layout: 'vertical' }, nodes: [] }
 const coreSchema: CoreSchema = schema
@@ -157,10 +157,10 @@ void [FormDesigner, FormRenderer, defineAdapter, coreValidate, adapter, issues]
 
   // ---- 7. peer 范围：发布清单与工程声明的宿主一致 ----
   const expectPeer = {
-    '@tim/form-builder-core': {},
-    '@tim/form-builder-vue': { vue: '>=3.3.0' },
-    '@tim/form-builder-vue-arco': { vue: '>=3.3.0', '@arco-design/web-vue': '>=2.59.0' },
-    '@tim/form-builder': { vue: '>=3.3.0', '@arco-design/web-vue': '>=2.59.0' },
+    '@tim-form/form-builder-core': {},
+    '@tim-form/form-builder-vue': { vue: '>=3.3.0' },
+    '@tim-form/form-builder-vue-arco': { vue: '>=3.3.0', '@arco-design/web-vue': '>=2.59.0' },
+    '@tim-form/form-builder': { vue: '>=3.3.0', '@arco-design/web-vue': '>=2.59.0' },
   }
   const sorted = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)))
   for (const name of PACKAGES) {

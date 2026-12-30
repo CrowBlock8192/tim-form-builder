@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { LayoutNode } from '@tim/form-builder-core'
-import { NodeView } from '@tim/form-builder-vue'
+import type { LayoutNode } from '@tim-form/form-builder-core'
+import { NodeView } from '@tim-form/form-builder-vue'
 
 /** 标签页布局视图：每个区域一个页签，渲染区域内全部子节点。 */
 defineProps<{ node: LayoutNode }>()

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { FormNode, LayoutNode } from '@tim/form-builder-vue';
+import type { FormNode, LayoutNode } from '@tim-form/form-builder-vue';
 
 /** 布局类型专属编辑器：栅格列（span / 增删）与标签页页签（标题 / 增删）。 */
 const props = defineProps<{

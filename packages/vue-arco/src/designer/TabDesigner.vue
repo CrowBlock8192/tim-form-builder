@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { LayoutNode } from '@tim/form-builder-vue'
+import type { LayoutNode } from '@tim-form/form-builder-vue'
 import RegionDrop from './RegionDrop.vue'
 
 /** 标签页布局的设计器视图：每个页签一个可拖入区域。 */

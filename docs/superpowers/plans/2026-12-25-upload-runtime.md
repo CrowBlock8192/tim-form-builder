@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- 包分层：状态机放 `packages/vue`（禁止 import `@tim/form-builder-vue-arco` 或任何 Arco 组件）；视图仅 `packages/vue-arco`。
+- 包分层：状态机放 `packages/vue`（禁止 import `@tim-form/form-builder-vue-arco` 或任何 Arco 组件）；视图仅 `packages/vue-arco`。
 - 值语义：`FormValues[id]` 始终是 `UploadedFile[]`（仅 done）；`UploadItem[]` 不出现在值或渲染器公共 API 中。
 - 并发默认 3（`props.maxConcurrent` 可调，需 > 0）；`props.maxSizeMb` 缺省或 <= 0 = 不限制。
 - 删除失败：文件保留在列表与值中，条目级提示，**不**阻塞提交。
@@ -238,7 +238,7 @@ const pump = (): void => {
 ```
 
 `onPickerChange(fileList)`：`addFiles(fileList.map((f) => f.file))` 后清空选择器内部列表（绑定其 fileList）；`acceptStr = Array.isArray(p.accept) ? p.accept.join(',') : String(p.accept ?? '')`；`runtimeReady = designing || typeof services.upload === 'function'`（设计态显示禁用选择器，无告警）；视图内定义本地 `const num = (v: unknown) => (typeof v === 'number' ? v : undefined)`，占位文案与 B 系列约定一致；`onBeforeUnmount(stopAll)`。样式段：`.fb-upload-list.is-picture` 网格卡（约 80px 方卡）、`.is-text` 行列表、进度/错误色用 `rgb(var(--danger-6))`，作用域限定 `fb-upload-` 前缀类名。
-- [ ] **Step 4: 运行全绿 + 设计态人工验证** — `pnpm test`（全仓）PASS；`pnpm --filter @tim/example-vue-arco dev` 打开设计器拖入上传字段：禁用选择器可见、无告警（记录到提交说明外的人工清单）。
+- [ ] **Step 4: 运行全绿 + 设计态人工验证** — `pnpm test`（全仓）PASS；`pnpm --filter @tim-form/example-vue-arco dev` 打开设计器拖入上传字段：禁用选择器可见、无告警（记录到提交说明外的人工清单）。
 - [ ] **Step 5: 提交** — `git commit -m "feature(vue-arco): 上传视图自绘列表与提交拦截集成"`。
 
 ### Task 6: 面板「大小限制」行与收尾

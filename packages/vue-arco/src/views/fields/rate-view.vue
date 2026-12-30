@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { FieldNode } from '@tim/form-builder-core'
-import { useFieldValue } from '@tim/form-builder-vue'
+import type { FieldNode } from '@tim-form/form-builder-core'
+import { useFieldValue } from '@tim-form/form-builder-vue'
 import FieldFormItem from '../../common/FieldFormItem.vue'
 
 /** 评分视图，值为 `number`。 */
