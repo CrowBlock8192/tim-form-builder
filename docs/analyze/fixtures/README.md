@@ -28,6 +28,6 @@
 
 ## 值格式备注
 
-- 运行时填写值以 `uid` 为键存放在 `formModel`；上传字段运行时为 Arco `fileList`（`UploadFileItem[]`），持久化时由业务转为逗号分隔 URL 字符串（见 `form-builder-upload-linkage.md` §1.3）。
+- 运行时填写值以 `uid` 为键存放在 `formModel`；上传字段运行时为 Arco `fileList`（`UploadFileItem[]`），持久化时由业务转为逗号分隔 URL 字符串（见 `docs/dev/reference/form-builder-upload-linkage.md` §1.3）。
 - 日期字段运行时为 `Date` 对象（范围模式为 `[Date, Date]`），组件未设置 `value-format`。
 - 业务提交格式由宿主页面自行组装，组件内不存在序列化函数（见能力矩阵 §3.4）。

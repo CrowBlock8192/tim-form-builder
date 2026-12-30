@@ -16,7 +16,7 @@ interface TaskState {
 
 /**
  * 上传字段状态机（框架无关）：`UploadTaskItem[]` 只存在本组合式函数内部，
- * `FormValues[id]` 始终为 done 的 `UploadedFile[]`。契约：docs/analyze/form-builder-api-contract.md §5。
+ * `FormValues[id]` 始终为 done 的 `UploadedFile[]`。契约：docs/dev/reference/form-builder-api-contract.md §5。
  */
 export function useUploadField(node: FieldNode): {
   items: Ref<UploadTaskItem[]>

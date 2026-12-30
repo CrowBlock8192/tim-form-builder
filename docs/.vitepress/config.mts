@@ -72,6 +72,19 @@ export default defineConfig({
             { text: '发布规范', link: '/dev/release' },
           ],
         },
+        {
+          text: '参考资料',
+          items: [
+            { text: '文档地图', link: '/dev/reference/' },
+            { text: 'Schema 规范', link: '/dev/reference/form-builder-schema-spec' },
+            { text: 'API 契约', link: '/dev/reference/form-builder-api-contract' },
+            { text: '迁移规范', link: '/dev/reference/form-builder-migration-spec' },
+            { text: '兼容性', link: '/dev/reference/form-builder-compatibility' },
+            { text: '能力矩阵', link: '/dev/reference/form-builder-capability-matrix' },
+            { text: '依赖审计', link: '/dev/reference/form-builder-dependency-audit' },
+            { text: '上传联动', link: '/dev/reference/form-builder-upload-linkage' },
+          ],
+        },
       ],
     },
 

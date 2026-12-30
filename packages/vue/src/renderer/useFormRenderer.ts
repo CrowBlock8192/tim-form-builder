@@ -19,7 +19,7 @@ import { useReactions } from './useReactions.js'
 
 /**
  * 渲染器运行时：值存储（受控/非受控）、默认值初始化、校验编排与上下文注入。
- * 契约：docs/analyze/form-builder-api-contract.md §2。
+ * 契约：docs/dev/reference/form-builder-api-contract.md §2。
  */
 export function useFormRenderer(
   props: FormRendererProps,

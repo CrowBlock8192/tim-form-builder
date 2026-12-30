@@ -10,11 +10,11 @@
 | `form-builder-dependency-audit.md` | 9 类运行时耦合 + 3 类编译期耦合、Arco 使用面与表单语义、样式、i18n、调试残留、依赖矩阵、处理建议 |
 | `form-builder-upload-linkage.md` | 上传配置与运行时流程、宿主接入点、12 项缺陷、上传/联动首发场景表（现状/目标/差距/验证/归属）、缺失样例、协议问题 |
 | `form-builder-compatibility.md` | 版本矩阵（声明/锁定/待验证）、宿主构建链、ESM 结论、浏览器基线、Node/pnpm、运行环境约束、消费验证清单 V1–V6 |
-| `fixtures/README.md` | 样例来源、阻塞项、值格式说明 |
-| `fixtures/legacy-flat-14-fields.json` | 用户样例：14 个平铺字段（含 divider / upload 默认配置） |
-| `fixtures/legacy-grid-2col.json` | 用户样例：2 列栅格 + 1 个顶层字段 |
-| `fixtures/legacy-tab-2pane.json` | 用户样例：2 标签页 + 1 个顶层字段 |
-| `fixtures/designer-default-nodes.json` | 由源码推导的 18 类默认节点模板、`formConfig` 默认值、挂载时注入的配置 |
+| `docs/analyze/fixtures/README.md` | 样例来源、阻塞项、值格式说明 |
+| `docs/analyze/fixtures/legacy-flat-14-fields.json` | 用户样例：14 个平铺字段（含 divider / upload 默认配置） |
+| `docs/analyze/fixtures/legacy-grid-2col.json` | 用户样例：2 列栅格 + 1 个顶层字段 |
+| `docs/analyze/fixtures/legacy-tab-2pane.json` | 用户样例：2 标签页 + 1 个顶层字段 |
+| `docs/analyze/fixtures/designer-default-nodes.json` | 由源码推导的 18 类默认节点模板、`formConfig` 默认值、挂载时注入的配置 |
 
 ## 步骤 02 交付物（协议定稿，待审阅）
 
@@ -23,7 +23,7 @@
 | `form-builder-schema-spec.md` | 22 个审计问题的决议、节点结构补充、18 类类型注册表（props / 值类型 / 迁移来源）、数据源、校验规则语义、结构问题码与级别、业务确认结果 P1–P4（日期为毫秒时间戳、`accept` 修正、`autoLabel` 取消、`button` 仅展示） |
 | `form-builder-api-contract.md` | `FormDesigner` / `FormRenderer` 的 props、emits、handle；`FormServices`；注册表结构；上传运行时契约；旧 API → 新 API 映射；错误约定 |
 | `form-builder-migration-spec.md` | `migrateSchema` 流程、顶层/节点/按类型映射表、规则映射、`legacy.*` 问题码、值迁移边界、幂等要求 |
-| `fixtures/migrated/*.migrated.json` | 三份旧样例的预期迁移结果与断言数据（`_expected`） |
+| `docs/analyze/fixtures/migrated/*.migrated.json` | 三份旧样例的预期迁移结果与断言数据（`_expected`） |
 
 ## 阻塞项（需用户提供样例）
 

@@ -1,6 +1,6 @@
 import type { FormSchema, SchemaIssue } from '@tim-form/form-builder-core'
 
-/** 设计器 Props。契约：docs/analyze/form-builder-api-contract.md §1。 */
+/** 设计器 Props。契约：docs/dev/reference/form-builder-api-contract.md §1。 */
 export interface FormDesignerProps {
   /** 必填；设计器绝不修改该对象，全部变更经 `update:schema` 发出新快照。 */
   schema: FormSchema

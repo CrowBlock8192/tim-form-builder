@@ -1,6 +1,6 @@
 /**
  * 公共协议类型（schemaVersion 1）。
- * 规范来源：docs/analyze/form-builder-schema-spec.md。
+ * 规范来源：docs/dev/reference/form-builder-schema-spec.md。
  * 本文件只包含可 JSON 序列化的数据契约，禁止出现框架、DOM 与 UI 依赖。
  */
 

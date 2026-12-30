@@ -1,6 +1,6 @@
 # FormBuilder 旧 Schema 迁移规范
 
-> 步骤 02 交付物。依据 `docs/plan/02-public-protocol-api-design.md` §4.8/§4.9，映射来源为 `form-builder-capability-matrix.md` §1/§3/§4。状态：**已实现**（`packages/core/src/migration/`，2026-12-23），实现中修正的条目见 §8。预期结果见 `fixtures/migrated/`。
+> 步骤 02 交付物。依据 `docs/plan/02-public-protocol-api-design.md` §4.8/§4.9，映射来源为 `form-builder-capability-matrix.md` §1/§3/§4。状态：**已实现**（`packages/core/src/migration/`，2026-12-23），实现中修正的条目见 §8。预期结果见 `docs/analyze/fixtures/migrated/`。
 
 ## 1. 入口与流程
 
@@ -141,7 +141,7 @@ Schema 迁移不触碰业务数据。存量值在渲染/提交时由宿主处理
 | §3 `config.required` | 仅列映射 | 明确与 `rules` 合并 | 旧版渲染器有 `rules` 时忽略该开关，但设计器仍按它显示必填星号，新版按并存处理 |
 | §3 `config.trigger` | 值 `change`/`blur` | 旧值为数组且含 `input`/`focus` | 对照 `FB/components/attribute-panel/WidgetConfig.vue` 的多选与 `utils/constants.js#inputEvtNames` |
 | §3.1 `required` | 从 rules 中移除 | 仅移除纯 `{ required: true }` | 带自定义 `message` 的规则移除后会丢失提示文案 |
-| §4 `date-picker` | `valueFormat` 缺省补为 `'timestamp'` | 等于默认即省略 | 与 §3 最小化规则及 `fixtures/migrated/` 一致 |
+| §4 `date-picker` | `valueFormat` 缺省补为 `'timestamp'` | 等于默认即省略 | 与 §3 最小化规则及 `docs/analyze/fixtures/migrated/` 一致 |
 | §4 `upload` | `rules` 列入 `extensions.legacy.upload` | 走通用规则映射 | 旧默认 `'{}'` 静默丢弃，真实规则应映射到节点 `rules` |
 | §4 `grid` | `span` 原样 | 缺省补 24 | 结构校验要求 grid 区域必有 `span`；Arco `Col` 缺省即 24 |
 | §1 入口 | 无 `options` | 增加 `MigrateOptions { registry, declaredNamespaces }` | 宿主扩展类型时保持幂等；`extensions.arco` 需视为已声明 |

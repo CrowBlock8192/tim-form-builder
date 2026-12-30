@@ -2,7 +2,7 @@ import type { DataSourceOption, FieldNode, FormNode, WidgetTypeMeta } from '../s
 
 /**
  * 首发 18 类内置节点的协议元数据。
- * 规范：docs/analyze/form-builder-schema-spec.md §3。默认 props 来自旧设计器 widget.config.js 与审计决议。
+ * 规范：docs/dev/reference/form-builder-schema-spec.md §3。默认 props 来自旧设计器 widget.config.js 与审计决议。
  */
 
 const field = (

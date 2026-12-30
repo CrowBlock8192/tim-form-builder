@@ -2,7 +2,7 @@
 
 > 状态：静态审计，2026-12-23。"决策"列取值：**保留**（行为不变迁入）、**改造**（迁入但修正行为）、**待确认**（需样例或业务答复）、**延期**（不在首发）。UI 专有配置标注适配器归属：`[Arco]`。
 > 路径简写：`HOST/` = `E:\Workspace\E9\admin-app\e9tech\keystone-deliver-ui`，`FB/` = `HOST/src/components/FormBuilder`。
-> 样例：`fixtures/legacy-flat-14-fields.json`、`legacy-grid-2col.json`、`legacy-tab-2pane.json`、`designer-default-nodes.json`。
+> 样例：`docs/analyze/fixtures/legacy-flat-14-fields.json`、`legacy-grid-2col.json`、`legacy-tab-2pane.json`、`designer-default-nodes.json`。
 
 ## 1. 旧 Schema 结构
 

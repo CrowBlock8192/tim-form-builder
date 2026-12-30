@@ -3,7 +3,7 @@ import { ValidationCode } from '../schema/issues.js'
 import type { FormServices } from '../services.js'
 
 /**
- * 运行时值校验（协议语义，框架无关）。规范：docs/analyze/form-builder-schema-spec.md §5。
+ * 运行时值校验（协议语义，框架无关）。规范：docs/dev/reference/form-builder-schema-spec.md §5。
  * - `required` 生成隐含必填规则并排在最前，显式 `rules` 追加其后（合并不替换）。
  * - 隐藏字段跳过；`undefined`/`null`/`''`/`[]` 视为空，`false`/`0` 视为有值。
  * - 仅当 `services.validators` 中的校验器抛出异常时向外抛出（Error 携带 `fieldId`）。

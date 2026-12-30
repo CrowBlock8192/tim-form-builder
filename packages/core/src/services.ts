@@ -29,7 +29,7 @@ export interface UploadContext {
 
 /**
  * 宿主注入的服务；包内不出现 axios、固定 URL 或凭证。
- * 契约：docs/analyze/form-builder-api-contract.md §3。
+ * 契约：docs/dev/reference/form-builder-api-contract.md §3。
  */
 export interface FormServices {
   upload?: (file: File, ctx: UploadContext) => Promise<UploadedFile>

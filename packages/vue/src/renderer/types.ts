@@ -1,6 +1,6 @@
 import type { FormSchema, FormServices, FormValues, ValidationIssue, ValidationResult, ValueChange } from '@tim-form/form-builder-core'
 
-/** 渲染器 Props。契约：docs/analyze/form-builder-api-contract.md §2。 */
+/** 渲染器 Props。契约：docs/dev/reference/form-builder-api-contract.md §2。 */
 export interface FormRendererProps {
   schema: FormSchema
   /** 提供 → 受控模式；缺失 → 非受控（内部管理）。挂载时确定，运行中切换触发警告并重新初始化。 */

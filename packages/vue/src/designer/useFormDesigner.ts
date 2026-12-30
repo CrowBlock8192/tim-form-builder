@@ -19,7 +19,7 @@ const HISTORY_LIMIT = 50
 
 /**
  * 设计器运行时：受控快照（`update:schema` 唯一入口）、选中态、撤销/重做与画布上下文。
- * 契约：docs/analyze/form-builder-api-contract.md §1。
+ * 契约：docs/dev/reference/form-builder-api-contract.md §1。
  */
 export function useFormDesigner(
   props: FormDesignerProps,

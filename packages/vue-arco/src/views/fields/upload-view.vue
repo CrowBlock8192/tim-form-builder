@@ -6,7 +6,7 @@ import FieldFormItem from '../../common/FieldFormItem.vue'
 
 /**
  * 上传视图：a-upload 仅做选择器（auto-upload=false），列表/进度/重试/删除按
- * `UploadTaskItem[]` 自绘——契约 docs/analyze/form-builder-api-contract.md §5。
+ * `UploadTaskItem[]` 自绘——契约 docs/dev/reference/form-builder-api-contract.md §5。
  * 设计态画布无 `services.upload` 时显示禁用选择器（可见不可用）；配置错误告警仅生产渲染态。
  */
 const props = defineProps<{ node: FieldNode }>()
