@@ -26,7 +26,7 @@ export default defineConfig({
     target: 'es2020',
     emptyOutDir: true,
     rollupOptions: {
-      external: [/^vue($|\/)/, 'vuedraggable', /^@tim\/form-builder-/],
+      external: [/^vue($|\/)/, 'vuedraggable', /^@tim-form\/form-builder-/],
     },
   },
 })

@@ -36,7 +36,7 @@ export default defineConfig({
     target: 'es2020',
     emptyOutDir: true,
     rollupOptions: {
-      external: [/^vue($|\/)/, /^@arco-design\/web-vue($|\/)/, /^@tim\/form-builder-/],
+      external: [/^vue($|\/)/, /^@arco-design\/web-vue($|\/)/, /^@tim-form\/form-builder-/],
     },
   },
 })

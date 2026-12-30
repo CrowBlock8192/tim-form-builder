@@ -156,12 +156,11 @@ void [FormDesigner, FormRenderer, defineAdapter, coreValidate, adapter, issues]
   }
 
   // ---- 7. peer 范围：发布清单与工程声明的宿主一致 ----
-  const expectPeer = {
-    '@tim-form/form-builder-core': {},
-    '@tim-form/form-builder-vue': { vue: '>=3.3.0' },
-    '@tim-form/form-builder-vue-arco': { vue: '>=3.3.0', '@arco-design/web-vue': '>=2.59.0' },
-    '@tim-form/form-builder': { vue: '>=3.3.0', '@arco-design/web-vue': '>=2.59.0' },
-  }
+  // 预期值读工作区 package.json（单一事实来源），避免脚本硬编码随声明演进而过期
+  const expectPeer = Object.fromEntries(PACKAGES.map((name) => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'packages', PACKAGE_DIRS[name], 'package.json'), 'utf8'))
+    return [name, manifest.peerDependencies ?? {}]
+  }))
   const sorted = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a.localeCompare(b)))
   for (const name of PACKAGES) {
     const installed = JSON.parse(fs.readFileSync(path.join(tmp, 'node_modules', name, 'package.json'), 'utf8'))

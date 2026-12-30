@@ -13,10 +13,10 @@ const pkg = (name: string, entry = 'src/index.ts') =>
 const sourceAlias = [
   { find: '@tim-form/form-builder/style.css', replacement: pkg('form-builder', 'src/style.css') },
   { find: '@tim-form/form-builder-vue-arco/style.css', replacement: pkg('vue-arco', 'src/style.scss') },
-  { find: /^@tim\/form-builder$/, replacement: pkg('form-builder') },
-  { find: /^@tim\/form-builder-vue-arco$/, replacement: pkg('vue-arco') },
-  { find: /^@tim\/form-builder-vue$/, replacement: pkg('vue') },
-  { find: /^@tim\/form-builder-core$/, replacement: pkg('core') },
+  { find: /^@tim-form\/form-builder$/, replacement: pkg('form-builder') },
+  { find: /^@tim-form\/form-builder-vue-arco$/, replacement: pkg('vue-arco') },
+  { find: /^@tim-form\/form-builder-vue$/, replacement: pkg('vue') },
+  { find: /^@tim-form\/form-builder-core$/, replacement: pkg('core') },
 ]
 
 export default defineConfig(({ mode }) => {

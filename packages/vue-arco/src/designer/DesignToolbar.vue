@@ -9,7 +9,7 @@ import {
   IconMobile,
   IconRedo,
   IconUndo,
-} from '@arco-design/web-vue/es/icon'
+} from '@arco-design/web-vue/es/icon/index.js'
 import { validateSchema, type FormSchema, type FormValues, type SchemaIssue } from '@tim-form/form-builder-vue'
 import { type FormRendererHandle } from '@tim-form/form-builder-vue'
 import FormRenderer from '../form-renderer/FormRenderer.vue'

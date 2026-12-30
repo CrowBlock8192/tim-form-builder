@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import draggable from 'vuedraggable'
-import { IconCaretDown } from '@arco-design/web-vue/es/icon'
+import { IconCaretDown } from '@arco-design/web-vue/es/icon/index.js'
 import { builtinTypes, createNode, generateNodeId, collectIds, type FormNode, type FormSchema, type WidgetTypeMeta } from '@tim-form/form-builder-vue'
 import { widgetIcon } from './widget-icons.js'
 

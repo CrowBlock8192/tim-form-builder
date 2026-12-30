@@ -19,7 +19,7 @@ import {
   IconSwap,
   IconTag,
   IconUpload,
-} from '@arco-design/web-vue/es/icon'
+} from '@arco-design/web-vue/es/icon/index.js'
 
 /**
  * 控件面板图标映射:内置类型 → Arco 图标组件。
