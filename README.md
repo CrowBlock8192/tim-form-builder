@@ -33,7 +33,7 @@
 
 ```bash
 pnpm changeset   # 记录一次变更（交互式选择包与版本档位）
-pnpm version     # 消费 changesets：更新版本号与 CHANGELOG
+pnpm run version # 消费 changesets：更新版本号与 CHANGELOG（version 与 pnpm 内建命令撞名，须带 run）
 pnpm release     # 构建 + 发布（发布前需本机 npm 登录）
 ```
 
