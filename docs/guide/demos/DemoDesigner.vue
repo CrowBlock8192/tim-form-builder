@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue'
+import { ref } from 'vue'
 import { FormDesigner, type FormDesignerHandle, type FormSchema } from '@tim-form/form-builder'
 
-// 以 shallowRef 持有 Schema：FormSchema 为递归 JSON 树，整条替换无需深响应，
-// 且可避免深 ref 的代理包装与设计器内部快照的对象身份不一致（会导致撤销历史被重置）
-const schema = shallowRef<FormSchema>({
+const schema = ref<FormSchema>({
   schemaVersion: 1,
   form: { layout: 'vertical', size: 'medium', labelAlign: 'left' },
   nodes: [{ kind: 'field', id: 'name', type: 'input', label: '姓名' }],

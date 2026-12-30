@@ -41,5 +41,3 @@ const schema = ref<FormSchema>(initialSchema)
 ## 撤销重做
 
 `undo()` / `redo()` 暴露在实例 handle 上，可在自定义工具栏中接线；设计器自带工具栏已内置同款按钮。上方 demo 可实际操作：拖入控件后点「撤销」回退。
-
-> **宿主注意事项**：请以 `shallowRef` 持有 Schema 再经 `v-model:schema` 接入。若使用深响应式的 `ref(...)`，回传给设计器的是代理对象，与设计器内部快照的对象身份不一致，会导致撤销历史在每次回传后被重置（撤销表现为无效）。
