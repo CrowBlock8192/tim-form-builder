@@ -33,6 +33,7 @@ export default defineConfig({
     nav: [
       { text: '首页', link: '/' },
       { text: '使用指南', link: '/guide/introduction' },
+      { text: '开发文档', link: '/dev/setup' },
     ],
 
     sidebar: {
@@ -60,9 +61,29 @@ export default defineConfig({
           ],
         },
       ],
+      '/dev/': [
+        {
+          text: '开发指南',
+          items: [
+            { text: '环境搭建', link: '/dev/setup' },
+            { text: '包架构', link: '/dev/architecture' },
+            { text: '开发规范', link: '/dev/dev-standard' },
+            { text: '测试与质量', link: '/dev/testing' },
+            { text: '发布规范', link: '/dev/release' },
+          ],
+        },
+      ],
     },
 
     outline: [2, 3],
+    socialLinks: [
+      {
+        icon: {
+          svg: '<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M511.6 76.3C264.3 76.2 63.9 276.6 63.8 523.9 63.6 771.2 264 971.6 511.3 971.7c247.3.1 447.7-200.3 447.8-447.6 0-247.3-200.4-447.7-447.5-447.8zm.5 821.2c-205.9-.1-372.8-167-372.7-372.9.1-205.9 167-372.7 372.9-372.7 205.9.1 372.7 167 372.7 372.8-.1 205.9-167 372.8-372.9 372.8z"/></svg>',
+        },
+        link: 'https://github.com/CrowBlock8192/tim-form-builder',
+      },
+    ],
     footer: {
       message: '基于 <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT 许可</a>发布',
       copyright: 'Copyright © 2026 TIM FormBuilder',

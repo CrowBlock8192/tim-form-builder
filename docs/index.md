@@ -8,6 +8,9 @@ hero:
     - theme: brand
       text: 使用指南
       link: /guide/introduction
+    - theme: alt
+      text: 开发文档
+      link: /dev/setup
 
 features:
   - icon: 🧩
