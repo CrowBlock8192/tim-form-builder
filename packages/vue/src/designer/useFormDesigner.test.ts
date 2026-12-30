@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { SchemaIssueCode, type FormNode, type FormSchema } from '@tim-form/form-builder-core'
 import type { AdapterDefinition } from '../adapters/types.js'
@@ -140,6 +140,34 @@ describe('删除与排序', () => {
 })
 
 describe('撤销/重做', () => {
+  it('宿主深 ref 经 v-model 回传代理对象时，撤销历史不被重置', async () => {
+    // 浏览器实测缺陷复现：宿主以深 ref 持有 Schema 并经 v-model:schema 回传时，
+    // 回传值是响应式代理而非原始对象，与设计器内部快照身份不一致，
+    // watch 的 `schema !== top` 分支误清历史，undo 表现为永远无效。
+    // unknown 断开递归树类型（TS2589，见 useFormDesigner 同款注记）；运行时仍是深 ref 代理
+    const host = ref(gridSchema() as unknown)
+    adapterArg = undefined
+    const wrapper = mount(Host, { props: { schema: host.value as FormSchema } })
+    const d = designer!
+    // 模拟 v-model 回环：把每次 update:schema 写回宿主 ref，再回传 props
+    const echo = async () => {
+      const lastValue = last(updates(wrapper))
+      if (lastValue && lastValue !== host.value) {
+        host.value = lastValue
+        await wrapper.setProps({ schema: host.value as FormSchema })
+        await nextTick()
+      }
+    }
+
+    d.addNode('input', null)
+    await echo()
+    expect(idsOf(host.value as FormSchema)).toHaveLength(3)
+
+    d.handle.undo()
+    await echo()
+    expect(idsOf(host.value as FormSchema)).toEqual(idsOf(gridSchema()))
+  })
+
   it('undo 依次回退快照，redo 重放；边界不再发射事件', () => {
     const { wrapper, d } = mountDesigner()
     d.addNode('input', null)

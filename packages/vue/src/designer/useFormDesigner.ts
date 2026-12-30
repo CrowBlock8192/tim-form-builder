@@ -1,4 +1,4 @@
-import { computed, provide, reactive, ref, shallowRef, watch } from 'vue'
+import { computed, provide, reactive, ref, shallowRef, toRaw, watch } from 'vue'
 import {
   builtinTypes,
   cloneNodeWithNewIds,
@@ -56,14 +56,16 @@ export function useFormDesigner(
   // 内部最新 Schema：applyChange 立即更新，保证同一手势内连续操作（跨列表拖放的 removed→added）
   // 都基于最新状态，而 props.schema 要等父组件重渲染才变化。
   // shallowRef：FormSchema 为递归 JSON 树，深层 unwrap 会无限展开（TS2589），整条替换也无需深响应。
-  const current = shallowRef<FormSchema>(props.schema)
+  // toRaw 归一化：宿主以深 ref 持有 Schema 经 v-model 回传时得到的是代理对象，
+  // 与内部快照（原始对象）身份不一致会误触 watch 的重置分支清空撤销历史——入口处统一还原原始引用。
+  const current = shallowRef<FormSchema>(toRaw(props.schema))
   const history = shallowRef<FormSchema[]>([current.value])
   const pointer = ref(0)
   // FormSchema 是递归 JSON 树，Vue 3.3 的 watch 泛型会无限展开（TS2589）；以 unknown 断开推断
   watch(
     () => props.schema as unknown,
     (value) => {
-      const schema = value as FormSchema
+      const schema = toRaw(value) as FormSchema
       if (schema === current.value) return
       current.value = schema
       if (selectedId.value && !hasNode(schema, selectedId.value)) select(null)
