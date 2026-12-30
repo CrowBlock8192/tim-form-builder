@@ -27,6 +27,14 @@
 | `pnpm build` | 构建四包产物到各自 `dist/` |
 | `pnpm verify:consumption` | 独立包消费验证（前置 `pnpm build`：打包 → 工作区外安装 → 入口/类型/样式/包内容检查） |
 
+## 文档站（本地预览）
+
+项目说明文档基于 VitePress 构建（`docs/`，使用指南与开发文档双分区），本地预览：
+
+```bash
+pnpm docs:dev
+```
+
 ## 版本与发布
 
 四包使用 changesets 以 fixed 组合同版本发布：

@@ -15,6 +15,9 @@
     "build": "pnpm -r --workspace-concurrency=1 build",
     "lint": "eslint packages examples --no-warn-ignored",
     "verify:consumption": "node scripts/verify-consumption.mjs",
+    "docs:dev": "pnpm --filter @tim-form/docs dev",
+    "docs:build": "pnpm --filter @tim-form/docs build",
+    "docs:preview": "pnpm --filter @tim-form/docs preview",
     "changeset": "changeset",
     "version": "changeset version",
     "release": "pnpm build && changeset publish"
