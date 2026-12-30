@@ -6,7 +6,7 @@
 pnpm typecheck
 ```
 
-逐包串行执行：core / vue / vue-arco 用 `vue-tsc --noEmit`，其余用 `tsc --noEmit`。提交前必须全绿。
+逐包串行执行：core 用 `tsc --noEmit`（纯 TS 无组件），vue / vue-arco / form-builder 用 `vue-tsc --noEmit`。提交前必须全绿。
 
 ## 单元与组件测试
 
