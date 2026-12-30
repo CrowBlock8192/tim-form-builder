@@ -2,7 +2,7 @@
  * `@tim/form-builder` 默认组合入口：Vue 集成 + Arco 适配。
  * `FormDesigner` / `FormRenderer` 为 Arco 默认组合。
  */
-export { FormDesigner, FormRenderer, arcoAdapter, ARCO_NAMESPACE } from '@tim/form-builder-vue-arco'
+export { FormDesigner, FormRenderer, arcoAdapter, ARCO_NAMESPACE, DATA_SOURCE_MODE_NAMESPACE } from '@tim/form-builder-vue-arco'
 export { defineAdapter } from '@tim/form-builder-vue'
 export {
   validateSchema,

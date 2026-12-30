@@ -40,7 +40,7 @@ provide(designerCanvasKey, {
 // Schema 变化同步结构校验结果（unknown 断开递归类型推断，见 useFormDesigner 注记）
 watch(
   () => props.schema as unknown,
-  (value) => emit('issues-change', validateSchema(value as FormSchema, { reactionsEnabled: true })),
+  (value) => emit('issues-change', validateSchema(value as FormSchema, { reactionsEnabled: true, declaredNamespaces: arcoAdapter.namespaces })),
   { immediate: true },
 )
 

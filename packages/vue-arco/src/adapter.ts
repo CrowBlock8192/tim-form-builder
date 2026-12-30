@@ -22,13 +22,16 @@ import uploadView from './views/fields/upload-view.vue'
 /** Arco 适配器解释的 `extensions` 命名空间。 */
 export const ARCO_NAMESPACE = 'arco'
 
+/** 设计器编辑态扩展命名空间：选项数据源模式（静态/JSON/接口），见 OptionsList。 */
+export const DATA_SOURCE_MODE_NAMESPACE = 'dataSourceMode'
+
 /**
  * Arco Design 适配器定义：渲染器字段/布局/展示视图。
  * 设计器画布与属性面板视图在源码迁移阶段补充 `designer` / `propsEditor`。
  */
 export const arcoAdapter = defineAdapter({
   name: ARCO_NAMESPACE,
-  namespaces: [ARCO_NAMESPACE],
+  namespaces: [ARCO_NAMESPACE, DATA_SOURCE_MODE_NAMESPACE],
   views: {
     'input': { renderer: inputView },
     'textarea': { renderer: textareaView },

@@ -109,7 +109,7 @@ interface WidgetRegistry {
 ```
 
 - 重复注册默认抛错；需覆盖的类型必须在 `overwrite` 中声明。
-- 适配器专有配置放在 `extensions[namespace]`；命名空间需在注册表声明（`declareNamespace(ns)`），否则校验给 `schema.extension.unknownNamespace` 警告。
+- 适配器专有配置放在 `extensions[namespace]`；适配器经 `ViewRegistry.namespaces` 声明命名空间，校验方将其传入 `validateSchema` 的 `declaredNamespaces`（设计器已自动接线）；`legacy` 与 `business:*` 始终放行，未声明则给 `schema.extension.unknownNamespace` 警告。
 
 ## 5. 上传运行时（独立任务实现，契约先定）
 
