@@ -2,8 +2,30 @@
   "name": "@tim/form-builder",
   "version": "0.0.0",
   "description": "表单设计器与渲染器（Vue 3 + Arco Design 默认组合入口）：安装即用的 FormDesigner / FormRenderer 与公共类型",
+  "keywords": [
+    "vue3",
+    "vue",
+    "arco-design",
+    "form",
+    "form-builder",
+    "form-designer",
+    "low-code",
+    "表单设计器"
+  ],
   "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CrowBlock8192/tim-form-builder.git",
+    "directory": "packages/form-builder"
+  },
+  "bugs": {
+    "url": "https://github.com/CrowBlock8192/tim-form-builder/issues"
+  },
+  "homepage": "https://github.com/CrowBlock8192/tim-form-builder#readme",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -34,8 +56,8 @@
     "@tim/form-builder-vue-arco": "workspace:*"
   },
   "peerDependencies": {
-    "@arco-design/web-vue": ">=2.59.0",
-    "vue": ">=3.3.0"
+    "@arco-design/web-vue": ">=2.59.0 <3.0.0",
+    "vue": ">=3.3.0 <4.0.0"
   },
   "devDependencies": {
     "@arco-design/web-vue": "~2.59.0",

@@ -2,8 +2,28 @@
   "name": "@tim/form-builder-core",
   "version": "0.0.0",
   "description": "表单协议核心：Schema 类型、结构校验、旧格式迁移、规则语义与注册元数据（框架无关，纯 TypeScript）",
+  "keywords": [
+    "form",
+    "form-builder",
+    "schema",
+    "validation",
+    "migration",
+    "low-code"
+  ],
   "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CrowBlock8192/tim-form-builder.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/CrowBlock8192/tim-form-builder/issues"
+  },
+  "homepage": "https://github.com/CrowBlock8192/tim-form-builder#readme",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
