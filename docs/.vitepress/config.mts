@@ -45,6 +45,13 @@ export default defineConfig({
             { text: '快速上手', link: '/guide/quickstart' },
           ],
         },
+        {
+          text: '核心功能',
+          items: [
+            { text: '设计器', link: '/guide/designer' },
+            { text: '渲染器', link: '/guide/renderer' },
+          ],
+        },
       ],
     },
 

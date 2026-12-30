@@ -58,4 +58,4 @@ import DemoQuickstart from './demos/DemoQuickstart.vue'
 ## 下一步
 
 - [设计器](./designer)：在画布上拖拽生成上面的 Schema，支持撤销重做与导入导出。
-- 渲染器教学：数据回显、受控取值、联动反应的完整说明（即将上线）。
+- [渲染器](./renderer)：数据回显、受控取值、联动反应的完整说明。
