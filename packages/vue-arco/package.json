@@ -1,6 +1,6 @@
 {
   "name": "@tim-form/form-builder-vue-arco",
-  "version": "1.0.0",
+  "version": "0.0.0",
   "description": "表单设计器与渲染器的 Arco Design 适配层：字段视图、布局、属性编辑器与样式（显式导入 Arco，不依赖自动导入插件）",
   "keywords": [
     "vue3",
