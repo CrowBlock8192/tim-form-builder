@@ -1,6 +1,6 @@
 {
   "name": "@tim-form/form-builder",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "表单设计器与渲染器（Vue 3 + Arco Design 默认组合入口）：安装即用的 FormDesigner / FormRenderer 与公共类型",
   "keywords": [
     "vue3",

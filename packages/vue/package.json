@@ -1,6 +1,6 @@
 {
   "name": "@tim-form/form-builder-vue",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "表单设计器与渲染器的 Vue 3 集成层：状态桥接、拖放、受控事件与视图注册接口（不含任何 UI 库）",
   "keywords": [
     "vue3",

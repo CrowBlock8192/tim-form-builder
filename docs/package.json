@@ -1,7 +1,7 @@
 {
   "name": "@tim-form/docs",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.0.1",
   "type": "module",
   "description": "@tim-form/form-builder 文档站（VitePress）",
   "scripts": {
