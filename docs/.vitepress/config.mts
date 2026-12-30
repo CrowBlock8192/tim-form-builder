@@ -52,6 +52,13 @@ export default defineConfig({
             { text: '渲染器', link: '/guide/renderer' },
           ],
         },
+        {
+          text: '参考',
+          items: [
+            { text: 'Schema 协议', link: '/guide/schema' },
+            { text: '内置字段', link: '/guide/fields' },
+          ],
+        },
       ],
     },
 

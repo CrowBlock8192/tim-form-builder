@@ -43,7 +43,7 @@
 | 属性 | 说明 |
 | --- | --- |
 | `id` | 节点唯一标识，也是 `FormValues` 的键 |
-| `type` | 控件类型，可选值见「内置字段」页 |
+| `type` | 控件类型，可选值见[内置字段](./fields) |
 | `label` | 显示标签，`hideLabel: true` 可隐藏 |
 | `required` | 必填校验 |
 | `defaultValue` | 默认值 |
