@@ -44,6 +44,8 @@ export function useFormDesigner(
 } {
   const metas = { ...builtinTypes, ...adapter?.metas }
   const views = { ...(adapter?.views ?? {}) }
+  // 适配器声明的 extensions 命名空间交给结构校验放行（如 arco / dataSourceMode）
+  const declaredNamespaces = adapter?.namespaces ?? []
 
   const selectedId = ref<string | null>(null)
   const select = (id: string | null): void => {
@@ -166,7 +168,7 @@ export function useFormDesigner(
     } catch (err) {
       return { ok: false, issues: [{ path: '', code: 'schema.json.parse', message: `JSON 解析失败：${(err as Error).message}`, severity: 'error' }] }
     }
-    const issues = validateSchemaStructure(parsed)
+    const issues = validateSchemaStructure(parsed, { declaredNamespaces })
     const blocking = issues.filter((i) => i.severity === 'error')
     if (blocking.length > 0) return { ok: false, issues }
     applyChange(parsed as FormSchema)
@@ -200,7 +202,7 @@ export function useFormDesigner(
 
   const handle: FormDesignerHandle = {
     getSchema: () => JSON.parse(JSON.stringify(current.value)) as FormSchema,
-    validateSchema: () => validateSchemaStructure(current.value),
+    validateSchema: () => validateSchemaStructure(current.value, { declaredNamespaces }),
     importSchema,
     undo,
     redo,

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { mount } from '@vue/test-utils'
-import type { FormNode, FormSchema } from '@tim/form-builder-core'
+import { SchemaIssueCode, type FormNode, type FormSchema } from '@tim/form-builder-core'
+import type { AdapterDefinition } from '../adapters/types.js'
 import { useFormDesigner } from './useFormDesigner.js'
 import type { FormDesignerEmits, FormDesignerProps } from './types.js'
 
@@ -26,15 +27,17 @@ const gridSchema = (): FormSchema =>
 
 /** 宿主组件：为 composable 提供 setup 上下文（provide），并转发 emit 供断言。 */
 let designer: ReturnType<typeof useFormDesigner> | undefined
+let adapterArg: AdapterDefinition | undefined
 const Host = defineComponent({
   props: { schema: { type: Object, required: true } },
   setup(props, { emit }) {
-    designer = useFormDesigner(props as FormDesignerProps, emit as FormDesignerEmits)
+    designer = useFormDesigner(props as FormDesignerProps, emit as FormDesignerEmits, adapterArg)
     return () => h('div')
   },
 })
 
-const mountDesigner = (schema: FormSchema = gridSchema()) => {
+const mountDesigner = (schema: FormSchema = gridSchema(), adapter?: AdapterDefinition) => {
+  adapterArg = adapter
   const wrapper = mount(Host, { props: { schema } })
   return { wrapper, d: designer! }
 }
@@ -183,5 +186,31 @@ describe('导入与重置', () => {
     d.resetSchema()
     expect(last(updates(wrapper))!.nodes).toEqual([])
     expect(d.selectedId.value).toBeNull()
+  })
+})
+
+describe('适配器命名空间声明', () => {
+  const nsNode = (id: string, ns: string): FormNode =>
+    ({ kind: 'field', id, type: 'input', extensions: { [ns]: { keep: true } } }) as FormNode
+  const nsSchema = (): FormSchema =>
+    ({ schemaVersion: 1, form: { layout: 'vertical' }, nodes: [nsNode('ns1', 'mock'), nsNode('ns2', 'other')] }) as unknown as FormSchema
+  const unknownNsPaths = (issues: { code: string; path: string }[]) =>
+    issues.filter((i) => i.code === SchemaIssueCode.ExtensionUnknownNamespace).map((i) => i.path)
+
+  it('handle.validateSchema 放行适配器声明的命名空间，未声明的仍告警', () => {
+    const { d } = mountDesigner(nsSchema(), { name: 'mock', namespaces: ['mock'] })
+    expect(unknownNsPaths(d.handle.validateSchema())).toEqual(['/nodes/1/extensions/other'])
+  })
+
+  it('importSchema 放行声明命名空间，未声明的仍告警', () => {
+    const { d } = mountDesigner(nsSchema(), { name: 'mock', namespaces: ['mock'] })
+    const result = d.handle.importSchema(JSON.stringify(nsSchema()))
+    expect(result.ok).toBe(true)
+    expect(unknownNsPaths(result.issues)).toEqual(['/nodes/1/extensions/other'])
+  })
+
+  it('未传适配器时维持缺省行为（仅 legacy 放行）', () => {
+    const { d } = mountDesigner(nsSchema())
+    expect(unknownNsPaths(d.handle.validateSchema())).toEqual(['/nodes/0/extensions/mock', '/nodes/1/extensions/other'])
   })
 })
